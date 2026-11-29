@@ -26,7 +26,7 @@
     box.innerHTML = '<div class="ccap-head"><div class="ccap-icon">📲</div><div><b></b><p></p></div></div><div class="ccap-actions"><a></a><button type="button">Позже</button></div><small></small>';
     box.querySelector('b').textContent = title;
     box.querySelector('p').textContent = description;
-    var a = box.querySelector('a'); a.textContent = buttonText; a.href = url;
+    var a = box.querySelector('a'); a.textContent = buttonText; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.addEventListener('click', function () { a.textContent = 'Открываем…'; });
     box.querySelector('button').addEventListener('click', function () { box.remove(); });
     box.querySelector('small').textContent = note || 'Установка и обновление подтверждаются самим Android.';
