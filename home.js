@@ -33,7 +33,38 @@
       card.onclick = e => { if (e.target.closest('[data-a=q]')) openQuests(); };
     }
     if (card.nextElementSibling !== list) list.before(card);
+    let games = Q('#gamesHub');
+    if (!games) {
+      games = document.createElement('button'); games.id = 'gamesHub'; games.type = 'button';
+      games.innerHTML = '<span class="gh-ico">🎮</span><span class="gh-copy"><b>Игры</b><small>Все мини-игры CatCrypt</small></span><span class="gh-arrow">›</span>';
+      games.onclick = openGamesHub;
+    }
+    if (games.nextElementSibling !== card) card.before(games);
   }
+
+  function openGamesHub() {
+    const games = [
+      { id: 'place3d', title: '3D-город', sub: 'Гараж, тюнинг и поездки', icon: '🚗', run: () => {
+        if (window.GoldaPlace3D && typeof window.GoldaPlace3D.open === 'function') window.GoldaPlace3D.open();
+        else tst('Игра ещё загружается. Обнови страницу.', 'red');
+      }}
+    ];
+    const ov = document.createElement('div'); ov.className = 'ms-ov games-hub-ov';
+    ov.innerHTML = '<div class="ms-card games-hub"><div class="gh-head"><div><b>Игры</b><small>Запускай игры прямо из CatCrypt</small></div><button class="gh-close" type="button">✕</button></div>' +
+      games.map(g => '<button class="gh-game" data-game="' + g.id + '"><span>' + g.icon + '</span><span><b>' + esc(g.title) + '</b><small>' + esc(g.sub) + '</small></span><i>Играть ›</i></button>').join('') +
+      '<div class="gh-foot">Новые игры будут появляться здесь.</div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('.gh-close').onclick = () => ov.remove();
+    ov.addEventListener('click', e => {
+      if (e.target === ov) { ov.remove(); return; }
+      const b = e.target.closest('[data-game]'); if (!b) return;
+      const game = games.find(g => g.id === b.dataset.game); if (!game) return;
+      ov.remove(); game.run();
+    });
+  }
+  const gameStyle = document.createElement('style');
+  gameStyle.textContent = '#gamesHub{width:100%;display:flex;align-items:center;gap:11px;padding:10px 13px;margin:0 0 9px;border:1px solid var(--line);border-radius:13px;background:var(--p1);color:var(--text);text-align:left;cursor:pointer}#gamesHub .gh-ico{font-size:21px}#gamesHub .gh-copy{display:grid;gap:2px;flex:1}#gamesHub b{font-size:13px}#gamesHub small{font-size:11px;color:var(--mut)}#gamesHub .gh-arrow{font-size:22px;color:var(--mut)}.games-hub{width:min(440px,calc(100vw - 28px));padding:17px}.gh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.gh-head>div{display:grid;gap:3px}.gh-head b{font-size:19px}.gh-head small,.gh-game small,.gh-foot{font-size:12px;color:var(--mut)}.gh-close{border:0;background:var(--p2);color:var(--text);border-radius:10px;padding:8px 11px}.gh-game{display:flex;align-items:center;gap:12px;width:100%;padding:13px;margin:7px 0;border:1px solid var(--line);border-radius:13px;background:var(--p1);color:var(--text);text-align:left}.gh-game>span:first-child{font-size:26px}.gh-game>span:nth-child(2){display:grid;gap:4px;flex:1}.gh-game i{font-style:normal;font-size:12px;color:var(--mut)}.gh-foot{padding:10px 2px 0}';
+  document.head.appendChild(gameStyle);
   const obs = new MutationObserver(() => { place(); obs.takeRecords(); });
   obs.observe(document.body, { childList: true, subtree: true });
 
