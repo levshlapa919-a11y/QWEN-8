@@ -316,21 +316,27 @@
   /* ================= Рынок NFT ================= */
   const art = (g, sn) => { const url = g && /^https:\/\//i.test(String(g.image_url || '')) ? String(g.image_url) : ''; const detailed = G(() => window.giftSVG && window.giftSVG(g && g.name)); return `<div class="mx-art r-${E(g && g.rarity)}" style="background:${bgOf(g)}">${url ? `<img class="mx-art-img" src="${E(url)}" alt="${E(g.name || 'Коллекционный подарок')}" loading="lazy" decoding="async" onerror="this.style.display='none'">` : ''}${detailed || svg(g)}${sn ? `<span class="mx-sn">#${sn}</span>` : ''}</div>`; };
   function market() {
-    const S = { tab: 'shop', q: '', rar: '', sort: 'new', items: [], mine: [], st: null, bal: null };
+    const S = { tab: 'shop', q: '', rar: '', sort: 'new', items: [], mine: [], collections: [], st: null, bal: null };
     PG().open('market', {
       title: 'Рынок NFT', big: 1, sub: 'Покупка и продажа за TIX · комиссия 5%', tab: 'set', async render(body) {
         const load = async () => {
           const [a, b, c, d, h] = await Promise.all([rpc('market_browse', { p_q: S.q, p_rarity: S.rar, p_sort: S.sort, p_limit: 60, p_off: 0 }), rpc('market_mine'), rpc('market_stats'), rpc('tix_state'), rpc('market_recent', { p_limit: 60 })]);
           S.items = a.data || []; S.mine = b.data || []; S.st = c.data; S.bal = d.data ? d.data.tix : null; S.hist = h.data || [];
+          const catalog = await sb.from('gifts').select('id,name,kind,rarity,supply,sold,bg1,bg2,image_url,collection,price').eq('kind', 'nft').order('collection').order('name');
+          S.collections = catalog && catalog.data ? catalog.data : [];
         };
         const draw = () => {
           const st = S.st || {};
           let h = `<div class="mx mx-st"><div><b>${fm(st.listed || 0)}</b><small>в продаже</small></div><div><b>${fm(st.sales24 || 0)}</b><small>продаж за сутки</small></div><div><b>${fm(st.vol24 || 0)}</b><small>оборот, TIX</small></div></div>
-            <div class="mx mx-seg tabs">${[['shop', 'Каталог'], ['mine', 'Мои NFT'], ['hist', 'Продажи']].map(x => `<button data-tab="${x[0]}" class="${S.tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`;
+            <div class="mx mx-seg tabs">${[['shop', 'Маркет'], ['collections', 'Коллекции'], ['mine', 'Мои NFT'], ['hist', 'История']].map(x => `<button data-tab="${x[0]}" class="${S.tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`;
           if (S.tab === 'shop') {
             h += `<input class="s2in mx-q" id="mxQ" placeholder="Название или номер, например #12" value="${E(S.q)}" autocomplete="off"><div class="mx mx-ch">${[['', 'Все'], ['common', 'Обычные'], ['uncommon', 'Необычные'], ['rare', 'Редкие'], ['epic', 'Эпические'], ['legendary', 'Легендарные']].map(x => `<button data-r="${x[0]}" class="${S.rar === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
               <div class="mx mx-ch">${[['new', 'Новые'], ['cheap', 'Дешевле'], ['rich', 'Дороже']].map(x => `<button data-s="${x[0]}" class="${S.sort === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}<span class="mx-bal">${S.bal != null ? fm(S.bal) + ' TIX' : ''}</span></div>`;
             h += S.items.length ? `<div class="mx mx-grid">${S.items.map(l => `<button type="button" class="mx-n" data-l="${E(l.id)}">${art(l, l.serial)}<div class="mx-nm">${E(l.name)}</div><div class="mx-pr">${fm(l.price)} TIX${l.mine ? '<em>ваш лот</em>' : ''}</div></button>`).join('')}</div>` : '<div class="s2empty">Лотов по этому запросу нет</div>';
+          } else if (S.tab === 'collections') {
+            const q = S.q.toLowerCase(); const rows = S.collections.filter(g => !q || String(g.name || '').toLowerCase().includes(q) || String(g.collection || '').toLowerCase().includes(q));
+            h += `<input class="s2in mx-q" id="mxQ" placeholder="Поиск по коллекциям и подаркам" value="${E(S.q)}" autocomplete="off"><div class="mx-catalog-head"><b>${fm(rows.length)} предметов</b><span>Все коллекционные NFT из каталога</span></div>`;
+            h += rows.length ? `<div class="mx mx-grid mx-collection-grid">${rows.map(g => `<article class="mx-n mx-collection-card">${art(g)}<div class="mx-nm">${E(g.name)}</div><div class="mx-collection-meta">${E(g.collection || 'Коллекция Telegram')} · ${E(RAR[g.rarity] || g.rarity || 'Коллекционный')}</div>${g.supply ? `<div class="mx-pr">Выпуск ${fm(g.supply)}</div>` : ''}</article>`).join('')}</div>` : '<div class="s2empty">Пока нет предметов в каталоге</div>';
           } else if (S.tab === 'mine') {
             h += S.mine.length ? `<div class="mx mx-grid">${S.mine.map(u => `<button type="button" class="mx-n" data-u="${E(u.ug)}">${art(u, u.serial)}<div class="mx-nm">${E(u.name)}</div><div class="mx-pr ${u.listing ? '' : 'mut'}">${u.listing ? fm(u.price) + ' TIX' : u.locked ? 'Занят' : 'Не в продаже'}</div></button>`).join('')}</div>` : '<div class="s2empty">У вас пока нет NFT. Их можно купить на рынке или получить в подарок.</div>';
           } else {
