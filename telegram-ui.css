@@ -50,7 +50,7 @@ button,input,textarea{font-family:inherit}
 .badge{background:var(--tg-blue)!important;color:white!important;border-radius:12px!important;min-width:20px!important;height:20px!important;padding:0 6px!important;display:grid!important;place-items:center!important;font-size:11px!important}
 .me{display:none!important}
 #app .main{display:flex!important;min-width:0!important;height:100%!important;background:var(--tg-chat)!important;border:0!important;border-radius:0!important;overflow:hidden!important}
-#emptyState.empty{display:flex!important;flex:1!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;background:var(--tg-chat)!important;color:var(--tg-muted)!important;text-align:center!important;padding:30px!important}
+#emptyState.empty:not(.hidden){display:flex!important;#emptyState.hidden{display:none!important;flex:1!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;background:var(--tg-chat)!important;color:var(--tg-muted)!important;text-align:center!important;padding:30px!important}
 #emptyState .big-g{width:92px!important;height:92px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:var(--tg-blue)!important;color:#fff!important;font-size:40px!important;font-weight:800!important;box-shadow:none!important}
 #emptyState p{max-width:340px!important;font-size:14px!important;line-height:1.55!important;color:var(--tg-muted)!important;margin:22px 0!important}
 #emptyState .btn{border-radius:22px!important;background:var(--tg-blue)!important;color:#fff!important;border:0!important;padding:10px 20px!important}
