@@ -136,7 +136,7 @@
       title: t('profile'), tab: 'user', hero: '<div class="s2hero" id="s2ph"></div>', render(body) {
         const draw = () => {
           const m = ME_(); if (!m) return;
-          Q('#s2ph').innerHTML = `<div class="s2av">${avatarHTML(m, 'l')}</div><h2>${E(m.display_name || m.username)}</h2><p>@${E(m.username || '')}${m.about ? ' · ' + E(m.about) : ''}</p>`; G(() => window.GoldaPlates && window.GoldaPlates.decorateOwn());
+          Q('#s2ph').innerHTML = `<div class="s2av">${avatarHTML(m, 'l')}</div><h2>${E(m.display_name || m.username)}</h2><p class="tg-profile-handle">@${E(m.username || '')}</p>${m.about ? `<p class="tg-profile-about">${E(m.about)}</p>` : '<p class="tg-profile-about">Добавь немного информации о себе</p>'}<button type="button" class="tg-profile-edit" id="tgProfileEdit">${ic('edit',16)} Изменить профиль</button>`; const eb=Q('#tgProfileEdit');if(eb)eb.onclick=()=>editProfile(); G(() => window.GoldaPlates && window.GoldaPlates.decorateOwn());
         }; draw();
         body.innerHTML = '<div id="s2bal"></div>' + row({ id: 'edit', ic: 'user', t: t('edit_profile'), s: t('name_about') }) +
           row({ id: 'tix', ic: 'wallet', t: 'Кошелёк TIX', s: 'Баланс, обмен gold, переводы' }) + row({ id: 'market', ic: 'chart', t: 'Рынок NFT', s: 'Купить и продать за TIX' }) + row({ id: 'hub', ic: 'check', t: 'Награды и коллекция', s: 'Серия, достижения, витрина, крафт' }) + row({ id: 'plates', ic: 'brush', t: 'Номера и украшения', s: 'Рубли, рулетка номеров, фон профиля' }) + row({ id: 'wallet', ic: 'wallet', t: t('wallet'), s: t('wallet_s') }) + row({ id: 'stats', ic: 'chart', t: t('stats') }) +
@@ -396,6 +396,7 @@
         <div class="tg-create-head"><span class="tg-create-mark">${ic('plus',22,2.4)}</span><div><h3>Создать</h3><p>Начни новое общение</p></div></div>
         <button class="tg-create-option" type="button" data-create="chat"><span class="tg-create-icon blue">${ic('user',23)}</span><span><b>Новый чат</b><small>Написать человеку лично</small></span>${ic('chev',19)}</button>
         <button class="tg-create-option" type="button" data-create="group"><span class="tg-create-icon green">${ic('users',23)}</span><span><b>Новая группа</b><small>Общаться вместе с друзьями</small></span>${ic('chev',19)}</button>
+        <button class="tg-create-option" type="button" data-create="channel"><span class="tg-create-icon violet">${ic('megaphone',23)}</span><span><b>Создать канал</b><small>Публиковать новости для подписчиков</small></span>${ic('chev',19)}</button>
         <button class="tg-create-option" type="button" data-create="story"><span class="tg-create-icon violet">${ic('image',23)}</span><span><b>Добавить историю</b><small>Поделиться фото или моментом</small></span>${ic('chev',19)}</button>
       `, (ov, close) => {
         ov.addEventListener('click', e => {
@@ -403,6 +404,7 @@
           const action = b.dataset.create; close();
           if (action === 'chat') Q('#btnNewChat') && Q('#btnNewChat').click();
           else if (action === 'group') Q('#btnNewGroup') && Q('#btnNewGroup').click();
+          else if (action === 'channel') window.F4 && window.F4.channels();
           else if (action === 'story') storiesPage();
         });
       });
