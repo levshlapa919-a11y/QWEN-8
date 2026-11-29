@@ -789,7 +789,38 @@ function renderBlockBanner(){const chat=CHATS.find(c=>c.id===CURRENT);const bb=$
 function updateRestrictionUI(){if(!ME)return;const muted=ME.muted_until&&Date.parse(ME.muted_until)>Date.now();$('#banBanner').classList.toggle('hidden',!ME.is_banned);$('#muteBanner').classList.toggle('hidden',!(!ME.is_banned&&muted));if(muted&&ME.muted_until)$('#muteBanner').innerHTML='🔇 У тебя мут до <b>&nbsp;'+new Date(ME.muted_until).toLocaleString('ru-RU')+'</b>';$('#inputBar').classList.toggle('hidden',ME.is_banned||muted);}
 
 function restricted(){if(ME.is_banned){toast('Аккаунт заблокирован администратором','red');return true;}if(ME.muted_until&&Date.parse(ME.muted_until)>Date.now()){toast('У тебя мут до '+new Date(ME.muted_until).toLocaleString('ru-RU'),'red');return true;}return false;}
-async function send(){const text=$('#msgInput').value.trim();if(!text||!CURRENT||restricted())return;const chat=CHATS.find(c=>c.id===CURRENT);if(chat.type==='direct'&&BLOCKED.includes(otherOf(chat).id)){toast('Сначала разблокируй пользователя');return;}$('#msgInput').value='';$('#msgInput').style.height='auto';const senderId=IMPERSONATE_USER?IMPERSONATE_USER.id:ME.id;const {data,error}=await sb.from('messages').insert({chat_id:CURRENT,sender_id:senderId,content:text}).select().single();if(error){toast('Ошибка: '+ru(error.message),'red');return;}if(!MSG_IDS.has(data.id)){MSG_IDS.add(data.id);appendMsg(data,chat);scrollBottom();}}
+async function send(){
+  const input=$('#msgInput'),text=input.value.trim(),chatId=CURRENT;
+  if(!text||!chatId||restricted())return;
+  const chat=CHATS.find(c=>c.id===chatId);if(!chat)return;
+  if(chat.type==='direct'&&BLOCKED.includes(otherOf(chat).id)){toast('Сначала разблокируй пользователя');return;}
+  const senderId=IMPERSONATE_USER?IMPERSONATE_USER.id:ME.id;
+  const tempId='pending-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+  const temp={id:tempId,chat_id:chatId,sender_id:senderId,content:text,created_at:new Date().toISOString(),__pending:true};
+  const previousLast=chat.lastMsg;
+  const row={chat_id:chatId,sender_id:senderId,content:text};
+  if(window.V3&&V3.sendExtra)Object.assign(row,V3.sendExtra());
+  input.value='';input.style.height='auto';
+  chat.lastMsg=temp;
+  appendMsg(temp,chat);
+  const pendingNode=document.querySelector('.msg[data-id="'+tempId+'"]');
+  if(pendingNode)pendingNode.classList.add('is-pending');
+  scrollBottom();renderChatList();
+  try{
+    const {data,error}=await sb.from('messages').insert(row).select().single();
+    if(error)throw error;
+    const ghost=document.querySelector('.msg[data-id="'+tempId+'"]');if(ghost)ghost.remove();
+    if(!MSG_IDS.has(data.id)){MSG_IDS.add(data.id);if(CURRENT===chatId)appendMsg(data,chat);}
+    if(chat.lastMsg===temp)chat.lastMsg=data;
+    if(window.V3&&V3.afterSend)V3.afterSend();
+    renderChatList();if(CURRENT===chatId)scrollBottom();
+  }catch(error){
+    const ghost=document.querySelector('.msg[data-id="'+tempId+'"]');if(ghost)ghost.remove();
+    if(chat.lastMsg===temp)chat.lastMsg=previousLast;
+    if(CURRENT===chatId&&input.value==='')input.value=text;
+    renderChatList();toast('Не удалось отправить: '+ru(error.message||error),'red');
+  }
+}
 $('#sendBtn').onclick=send;
 $('#msgInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
 $('#msgInput').addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,140)+'px';});
