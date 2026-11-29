@@ -64,7 +64,7 @@ public class Main extends Activity {
             }
             if(code>=400&&code<500)throw new ApiException(text.isEmpty()?"HTTP "+code:text);
             if(code>=500)throw new Exception(text.isEmpty()?"HTTP "+code:text);
-            if(text.isEmpty())return new JSONObject();return text.trim().startsWith("[")?new JSONObject().put("array",new JSONArray(text)):new JSONObject(text);
+            if(text.isEmpty())return new JSONObject();String trimmed=text.trim();if(trimmed.startsWith("["))return new JSONObject().put("array",new JSONArray(trimmed));if(trimmed.startsWith("{"))return new JSONObject(trimmed);if("true".equals(trimmed))return new JSONObject().put("ok",true).put("value",true);if("false".equals(trimmed))return new JSONObject().put("ok",false).put("value",false);return new JSONObject().put("value",trimmed);
         }catch(ApiException e){throw e;}catch(Exception e){last=e;}finally{if(c!=null)c.disconnect();}}
         throw last==null?new Exception("Нет соединения с сервером"):last;
     }
