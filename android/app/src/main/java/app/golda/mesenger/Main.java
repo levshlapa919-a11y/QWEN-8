@@ -20,7 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.regex.*;
 
-public class Main extends Activity {
+public class Main extends Activity {\n    static class ApiException extends Exception { ApiException(String m){super(m);} }
     static volatile boolean fg;
     static final String KEY="sb_publishable_crUm-uK9Hs0o_xgD5eVdyg_TaOgO3lH";
     static final String DIRECT="https://zuxvcqdttptahwinlnpz.supabase.co";
@@ -58,9 +58,9 @@ public class Main extends Activity {
                     String nt=rr.optString("access_token");if(!nt.isEmpty()){saveSession(nt,uid,rr.optString("refresh_token",refresh),base);return request(path,method,data,true);}
                 }
             }
-            if(code<200||code>=300)throw new Exception(text.isEmpty()?"HTTP "+code:text);
+            if(code>=400&&code<500)throw new ApiException(text.isEmpty()?"HTTP "+code:text);\n            if(code>=500)throw new Exception(text.isEmpty()?"HTTP "+code:text);
             if(text.isEmpty())return new JSONObject();return text.trim().startsWith("[")?new JSONObject().put("array",new JSONArray(text)):new JSONObject(text);
-        }catch(Exception e){last=e;}finally{if(c!=null)c.disconnect();}}
+        }catch(ApiException e){throw e;}catch(Exception e){last=e;}finally{if(c!=null)c.disconnect();}}
         throw last==null?new Exception("Нет соединения с сервером"):last;
     }
     JSONArray array(String path)throws Exception{JSONObject r=request(path,"GET",null,true);return r.optJSONArray("array")==null?new JSONArray():r.optJSONArray("array");}
@@ -109,7 +109,7 @@ public class Main extends Activity {
     Button btn(String s){Button b=new Button(this);b.setText(s);b.setTextColor(BG);b.setTextSize(14);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setAllCaps(false);b.setBackground(shape(GREEN,16));return b;}
     LinearLayout.LayoutParams lp(int w,int h){return new LinearLayout.LayoutParams(w,h);}
     void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
-    void top(String title,String action,Runnable click){header=row();header.setPadding(18,8,12,8);header.setBackgroundColor(PANEL);TextView t=txt(title,22,GREEN,true);header.addView(t,new LinearLayout.LayoutParams(0,58,1));if(action!=null){Button b=btn(action);b.setOnClickListener(v->click.run());header.addView(b,lp(-2,46));}root.addView(header);}
+    void top(String title,String action,Runnable click){header=row();header.setPadding(18,8,12,8);header.setBackgroundColor(PANEL);TextView t=txt(title,22,GREEN,true);header.addView(t,new LinearLayout.LayoutParams(0,58,1));if(title.startsWith("‹"))t.setOnClickListener(v->{chatId=null;showChats();});if(action!=null){Button b=btn(action);b.setOnClickListener(v->click.run());header.addView(b,lp(-2,46));}root.addView(header);}
     void showChats(){if(me==null){loadMe();return;}chatId=null;root=baseRoot();top("YZITK","＋",this::newChat);TextView who=txt((me.optString("display_name",me.optString("username"))+"  ·  @"+me.optString("username")),13,MUTED,false);who.setPadding(18,12,18,12);root.addView(who);scroll=new ScrollView(this);body=column();body.setPadding(12,4,12,24);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));Button logout=btn("Выйти из аккаунта");logout.setOnClickListener(v->{clearSession();me=null;showAuth();});root.addView(logout,lp(-1,48));setContentView(root);loadChats();}
     void loadChats(){if(token.isEmpty())return;runBg(()->{JSONArray rows=array("rest/v1/chat_members?select=chat_id,chats(id,type,name,created_at,chat_members(user_id,profiles(id,username,display_name,avatar_url)))&user_id=eq."+enc(uid));JSONArray parsed=new JSONArray();for(int i=0;i<rows.length();i++){JSONObject chat=rows.getJSONObject(i).optJSONObject("chats");if(chat!=null)parsed.put(chat);}chats=parsed;runOnUiThread(()->paintChats());});}
     String chatTitle(JSONObject c){if("group".equals(c.optString("type")))return c.optString("name","Группа");JSONArray ms=c.optJSONArray("chat_members");if(ms!=null)for(int i=0;i<ms.length();i++){JSONObject p=ms.optJSONObject(i).optJSONObject("profiles");if(p!=null&&!uid.equals(p.optString("id")))return p.optString("display_name",p.optString("username","Чат"));}return "Личный чат";}
