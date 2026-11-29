@@ -1,0 +1,37 @@
+/* Fresh Telegram-inspired collectible gallery */
+#market .mx-st,#market .mx-seg,#market .mx-q,#market .mx-grid{box-sizing:border-box}
+#market .mx-st{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:4px 0 18px!important}
+#market .mx-st>div{min-width:0!important;padding:14px 10px!important;border:1px solid var(--tg-line,#e6ebf0)!important;border-radius:16px!important;background:var(--tg-side,#fff)!important;text-align:center!important}
+#market .mx-st b{display:block!important;font-size:19px!important;line-height:1.2!important;font-weight:750!important;color:var(--tg-text,#182533)!important}
+#market .mx-st small{display:block!important;margin-top:5px!important;font-size:11px!important;color:var(--tg-muted,#81909d)!important}
+#market .mx-seg{display:flex!important;gap:5px!important;padding:5px!important;margin:0 0 14px!important;border-radius:15px!important;background:var(--tg-hover,#f1f4f6)!important;overflow-x:auto!important;scrollbar-width:none!important}
+#market .mx-seg button{flex:1 0 auto!important;min-height:39px!important;padding:0 13px!important;border:0!important;border-radius:11px!important;background:transparent!important;color:var(--tg-muted,#778795)!important;font-size:13px!important;font-weight:650!important;white-space:nowrap!important}
+#market .mx-seg button.on{background:var(--tg-side,#fff)!important;color:var(--tg-blue,#3390ec)!important;box-shadow:0 1px 5px rgba(30,60,90,.09)!important}
+#market .mx-q{width:100%!important;min-height:46px!important;margin:0 0 12px!important;padding:0 15px!important;border:1px solid var(--tg-line,#e6ebf0)!important;border-radius:14px!important;background:var(--tg-side,#fff)!important;color:var(--tg-text,#182533)!important;font-size:14px!important;outline:none!important}
+#market .mx-ch{display:flex!important;gap:7px!important;align-items:center!important;overflow-x:auto!important;padding:2px 0 9px!important;scrollbar-width:none!important}
+#market .mx-ch button{flex:none!important;min-height:32px!important;padding:0 12px!important;border:1px solid var(--tg-line,#e6ebf0)!important;border-radius:20px!important;background:var(--tg-side,#fff)!important;color:var(--tg-muted,#81909d)!important;font-size:12px!important;font-weight:600!important}
+#market .mx-ch button.on{border-color:transparent!important;background:var(--tg-blue-soft,#e8f3ff)!important;color:var(--tg-blue,#3390ec)!important}
+#market .mx-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:8px 0 24px!important}
+@media(min-width:620px){#market .mx-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}}
+@media(min-width:960px){#market .mx-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+#market .mx-n{display:flex!important;min-width:0!important;flex-direction:column!important;gap:0!important;overflow:hidden!important;padding:8px!important;border:1px solid var(--tg-line,#e6ebf0)!important;border-radius:19px!important;background:var(--tg-side,#fff)!important;color:var(--tg-text,#182533)!important;text-align:left!important;box-shadow:0 2px 8px rgba(25,55,80,.035)!important;transition:transform .16s ease,box-shadow .16s ease!important}
+#market .mx-n:active{transform:scale(.975)!important}
+#market .mx-n:hover{box-shadow:0 7px 22px rgba(25,55,80,.10)!important}
+#market .mx-art{position:relative!important;display:grid!important;place-items:center!important;width:100%!important;aspect-ratio:1/1!important;overflow:hidden!important;margin:0 0 10px!important;border-radius:14px!important;background:linear-gradient(145deg,#eaf4ff,#f8eefe)!important;isolation:isolate!important}
+#market .mx-art:before{content:""!important;position:absolute!important;inset:8% 12%!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:50%!important;box-shadow:0 0 36px rgba(255,255,255,.35)!important;pointer-events:none!important;z-index:1!important}
+#market .mx-art:after{content:"✦"!important;position:absolute!important;top:9px!important;right:12px!important;color:rgba(255,255,255,.85)!important;font-size:18px!important;text-shadow:0 1px 6px rgba(0,0,0,.12)!important;z-index:3!important}
+#market .mx-art>svg{position:relative!important;z-index:2!important;width:76%!important;height:76%!important;max-width:180px!important;max-height:180px!important;filter:drop-shadow(0 10px 12px rgba(30,45,75,.22))!important}
+#market .mx-art-img{position:absolute!important;inset:0!important;z-index:2!important;width:100%!important;height:100%!important;object-fit:contain!important;padding:12%!important;filter:drop-shadow(0 9px 10px rgba(30,45,75,.18))!important}
+#market .mx-sn{position:absolute!important;z-index:4!important;bottom:8px!important;left:8px!important;padding:4px 8px!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:20px!important;background:rgba(20,35,55,.42)!important;color:#fff!important;font-size:10px!important;font-weight:700!important;backdrop-filter:blur(8px)!important}
+#market .mx-nm{display:block!important;width:100%!important;padding:0 3px!important;overflow:hidden!important;color:var(--tg-text,#182533)!important;font-size:13px!important;font-weight:700!important;line-height:1.35!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+#market .mx-pr{display:flex!important;align-items:center!important;gap:5px!important;margin:5px 3px 2px!important;color:var(--tg-blue,#3390ec)!important;font-size:12px!important;font-weight:700!important}
+#market .mx-pr.mut{color:var(--tg-muted,#81909d)!important}
+#market .mx-collection-meta{margin:5px 3px 2px!important;color:var(--tg-muted,#81909d)!important;font-size:11px!important;line-height:1.35!important}
+#market .mx-catalog-head{display:flex!important;justify-content:space-between!important;gap:8px!important;align-items:baseline!important;margin:4px 2px 12px!important}
+#market .mx-catalog-head b{font-size:14px!important;color:var(--tg-text,#182533)!important}
+#market .mx-catalog-head span{font-size:11px!important;color:var(--tg-muted,#81909d)!important}
+#market .tg-nft-loading{display:flex!important;min-height:210px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;color:var(--tg-muted,#81909d)!important}
+#market .tg-nft-loading>span{width:28px!important;height:28px!important;border:3px solid var(--tg-blue-soft,#e8f3ff)!important;border-top-color:var(--tg-blue,#3390ec)!important;border-radius:50%!important;animation:tgNftSpin .75s linear infinite!important}
+#market .tg-nft-loading b{font-size:14px!important;color:var(--tg-text,#182533)!important}
+#market .tg-nft-loading small{font-size:12px!important}
+@keyframes tgNftSpin{to{transform:rotate(360deg)}}
