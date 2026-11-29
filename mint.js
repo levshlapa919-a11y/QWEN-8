@@ -376,6 +376,60 @@
   }
 
 
+  /* ================= Крафт NFT ================= */
+  function craftSheet(uid, done) {
+    sheet('<h3>Улучшение NFT</h3><div class="mx mx-hint">Выберите ровно три NFT одной редкости. Они будут обменяны на один NFT следующего уровня.</div><div id="mxCraftList" class="mx mx-grid"></div><div class="mx mx-hint" id="mxCraftInfo">Выбрано: 0 из 3</div><button class="go" id="mxCraftGo" disabled>Создать NFT</button>', async (ov, close) => {
+      const list = Q('#mxCraftList', ov), info = Q('#mxCraftInfo', ov), go = Q('#mxCraftGo', ov);
+      list.innerHTML = '<div class="s2empty">Загрузка NFT…</div>';
+      const r = await sb.from('user_gifts').select('id,serial,locked,gifts(name,kind,rarity,collection,supply)').eq('owner_id', uid).order('created_at', { ascending: false });
+      if (r.error || !r.data) { list.innerHTML = '<div class="s2empty">Не удалось загрузить NFT</div>'; return; }
+      const items = r.data.filter(x => x.gifts && x.gifts.kind === 'nft' && !x.locked);
+      const selected = [];
+      const next = { uncommon: 'rare', rare: 'epic', epic: 'legendary' };
+      const label = { uncommon: 'Необычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный' };
+      const draw = () => {
+        list.innerHTML = items.length ? items.map(x => {
+          const g = x.gifts, on = selected.includes(x.id);
+          return '<button type="button" class="mx-n' + (on ? ' on' : '') + '" data-craft="' + E(x.id) + '">' +
+            art({ name: g.name, rarity: g.rarity, collection: g.collection }, x.serial) +
+            '<div class="mx-nm">' + E(g.name) + '</div><div class="mx-pr">' + E(label[g.rarity] || g.rarity || '') + (on ? ' · выбрано' : '') + '</div></button>';
+        }).join('') : '<div class="s2empty">Нет свободных NFT для крафта</div>';
+        const rarities = [...new Set(selected.map(id => { const x = items.find(v => v.id === id); return x && x.gifts.rarity; }))];
+        const same = selected.length === 3 && rarities.length === 1;
+        const rarity = same ? rarities[0] : null;
+        info.textContent = 'Выбрано: ' + selected.length + ' из 3' + (rarity ? ' · результат: ' + (label[next[rarity]] || 'недоступно') : '');
+        go.disabled = !same || !next[rarity];
+      };
+      list.onclick = e => {
+        const b = e.target.closest('[data-craft]'); if (!b) return;
+        const id = b.dataset.craft, x = items.find(v => v.id === id);
+        if (!x) return;
+        const at = selected.indexOf(id);
+        if (at >= 0) selected.splice(at, 1);
+        else {
+          if (selected.length >= 3) return;
+          if (selected.length && items.find(v => v.id === selected[0]).gifts.rarity !== x.gifts.rarity) return tst('Выбирайте NFT одной редкости', 'red');
+          selected.push(id);
+        }
+        draw();
+      };
+      go.onclick = async () => {
+        if (selected.length !== 3) return;
+        go.disabled = true; go.textContent = 'Создаём…';
+        const result = await rpc('craft_nft', { p_ids: selected.slice() });
+        if (result.data && result.data.ok) {
+          tst('Получен NFT: ' + (result.data.name || 'новый предмет'));
+          close(); done && done();
+          return;
+        }
+        const errors = { need3: 'Нужно выбрать три свободных NFT', same_rarity: 'Выберите три NFT одной редкости', max: 'Эту редкость улучшить нельзя', none: 'Нет доступных NFT следующей редкости' };
+        tst(errors[result.data && result.data.error] || eMsg(result), 'red');
+        go.disabled = false; go.textContent = 'Создать NFT';
+      };
+      draw();
+    });
+  }
+
   /* ================= Подарки и NFT в профиле ================= */
   async function gifts(el, uid) {
     if (!el) return; el.innerHTML = '<div class="s2empty">Загрузка…</div>';
@@ -386,8 +440,9 @@
     const nft = all.filter(x => x.gifts && x.gifts.kind === 'nft').length;
     const draw = () => {
       if (!all.length) { el.innerHTML = '<div class="s2empty">Подарков и NFT пока нет</div>'; return; }
-      el.innerHTML = `<div class="mx mx-hint" style="margin:0 4px 8px">NFT: ${nft} · подарков: ${all.length - nft}</div><div class="mx mx-grid g3">${all.slice(0, shown).map(x => { const g = x.gifts || {}; return `<button type="button" class="mx-n" data-ug="${E(x.id)}">${art(g, x.serial)}<div class="mx-nm">${E(g.name)}</div>${x.locked ? '<div class="mx-pr mut">На рынке</div>' : ''}</button>`; }).join('')}</div>${all.length > shown ? '<button type="button" class="go mx-ghost" id="mxMore" style="margin-top:10px">Показать ещё</button>' : ''}`;
+      el.innerHTML = `<div class="mx mx-hint" style="margin:0 4px 8px">NFT: ${nft} · подарков: ${all.length - nft}</div>${own ? '<button type="button" class="go mx-ghost" id="mxCraftOpen" style="margin:0 0 10px">Улучшить NFT · крафт из 3</button>' : ''}<div class="mx mx-grid g3">${all.slice(0, shown).map(x => { const g = x.gifts || {}; return `<button type="button" class="mx-n" data-ug="${E(x.id)}">${art(g, x.serial)}<div class="mx-nm">${E(g.name)}</div>${x.locked ? '<div class="mx-pr mut">На рынке</div>' : ''}</button>`; }).join('')}</div>${all.length > shown ? '<button type="button" class="go mx-ghost" id="mxMore" style="margin-top:10px">Показать ещё</button>' : ''}`;
       const m = Q('#mxMore', el); if (m) m.onclick = () => { shown += 60; draw(); };
+      const craft = Q('#mxCraftOpen', el); if (craft) craft.onclick = () => craftSheet(uid, () => gifts(el, uid));
     };
     el.onclick = e => { const b = e.target.closest('[data-ug]'); if (!b) return; const ug = all.find(x => x.id === b.dataset.ug); if (ug && window.showGiftSheet) window.showGiftSheet(ug, () => gifts(el, uid)); };
     draw();
