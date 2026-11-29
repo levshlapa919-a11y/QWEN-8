@@ -1,11 +1,11 @@
-name: Build APK
+name: Build and publish YZITK Android APK
 on:
   workflow_dispatch:
   push:
     branches: [main]
 concurrency:
-  group: apk
-  cancel-in-progress: true
+  group: yz it k-android-release
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -14,35 +14,57 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
-      - name: SDK
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || yes | "$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | head -1)/sdkmanager" --licenses >/dev/null 2>&1 || true
-          "$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | head -1)/sdkmanager" "platforms;android-34" "build-tools;34.0.0" | tail -3
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | head -1)/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.9' }
-      - name: Упаковать сайт в приложение
+        with:
+          gradle-version: '8.9'
+      - name: Prepare app assets and version
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
         run: |
+          set -e
           W=android/app/src/main/assets/www
-          mkdir -p $W/vendor
-          cp -r index.html manifest.json sw.js *.js *.css *.png *.svg *.mp3 *.jpg gifts $W/ 2>/dev/null || true
-          curl -fsSL https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js -o $W/vendor/supabase.js
+          mkdir -p "$W/vendor"
+          cp -r index.html manifest.json sw.js *.js *.css *.png *.svg *.mp3 *.jpg gifts "$W/" 2>/dev/null || true
+          curl -fsSL https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js -o "$W/vendor/supabase.js"
           python3 - <<'PY'
-          import re
+          import json, os, re
           p='android/app/src/main/assets/www/index.html'
-          t=open(p).read()
+          t=open(p, encoding='utf-8').read()
           t=t.replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>','<script src="vendor/supabase.js"></script>')
-          open(p,'w').write(t)
+          open(p,'w',encoding='utf-8').write(t)
+          n=int(os.environ['BUILD_NUMBER'])
+          with open('android/app/src/main/assets/www/app-version.json','w',encoding='utf-8') as f:
+              json.dump({'build':n,'version':'3.8.'+str(n)},f)
+          p='android/app/build.gradle'
+          g=open(p,encoding='utf-8').read()
+          g,a=re.subn(r'versionCode\\s+\\d+', 'versionCode '+str(n), g, count=1)
+          g,b=re.subn(r'versionName\\s+"[^"]+"', 'versionName "3.8.'+str(n)+'"', g, count=1)
+          if not a or not b:
+              raise SystemExit('Could not update Android versionCode/versionName')
+          open(p,'w',encoding='utf-8').write(g)
           PY
-          ls $W | wc -l
-      - name: Build
+          test -f "$W/android-app.js"
+          grep -q 'BUILD_NUMBER' "$W/app-version.json" && exit 1 || true
+          cat "$W/app-version.json"
+      - name: Build signed release APK
         working-directory: android
         run: gradle --no-daemon assembleRelease
-      - uses: actions/upload-artifact@v4
-        with: { name: golda-apk, path: android/app/build/outputs/apk/release/app-release.apk }
-      - name: Release
-        env: { GH_TOKEN: '${{ github.token }}' }
+      - name: Verify APK output
         run: |
+          test -s android/app/build/outputs/apk/release/app-release.apk
           cp android/app/build/outputs/apk/release/app-release.apk yzitk.apk
-          gh release delete apk-latest -y --cleanup-tag || true
-          gh release create apk-latest yzitk.apk --title "YZITK Chats APK" --notes "Скачай yzitk.apk и установи на Android"
+          ls -lh yzitk.apk
+      - name: Publish latest APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          gh release delete apk-latest --cleanup-tag -y || true
+          gh release create apk-latest yzitk.apk --title "YZITK Chats Android 3.8.$BUILD_NUMBER" --notes "BUILD_NUMBER=$BUILD_NUMBER\n\nУстанови yzitk.apk на Android." --latest
