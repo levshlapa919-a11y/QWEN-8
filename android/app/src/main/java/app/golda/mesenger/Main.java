@@ -2,6 +2,9 @@ package app.golda.mesenger;
 
 import android.Manifest;
 import android.app.*;
+import android.app.DownloadManager;
+import android.net.Uri;
+import android.os.Environment;
 import android.content.*;
 import android.os.*;
 import android.graphics.Color;
@@ -15,6 +18,7 @@ import java.net.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.regex.*;
 
 public class Main extends Activity {
     static volatile boolean fg;
@@ -29,7 +33,7 @@ public class Main extends Activity {
 
     @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);getWindow().getDecorView().setSystemUiVisibility(0);getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},1);
         android.content.SharedPreferences p=getSharedPreferences("golda",MODE_PRIVATE);token=p.getString("tok","");uid=p.getString("uid","");base=p.getString("base",DIRECT);if(!p.getString("key","").isEmpty()){} 
-        if(token.isEmpty())showAuth();else loadMe();
+        if(token.isEmpty())showAuth();else loadMe();checkUpdate();
     }
     @Override protected void onResume(){super.onResume();fg=true;handler.postDelayed(poll,10000);}
     @Override protected void onPause(){fg=false;handler.removeCallbacks(poll);super.onPause();}
@@ -47,6 +51,13 @@ public class Main extends Activity {
             if(auth&&!token.isEmpty())c.setRequestProperty("Authorization","Bearer "+token);else c.setRequestProperty("Authorization","Bearer "+KEY);
             if(data!=null){c.setDoOutput(true);try(OutputStream o=c.getOutputStream()){o.write(data.toString().getBytes(StandardCharsets.UTF_8));}}
             int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();if(in!=null){byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);}String text=out.toString("UTF-8");
+            if(code==401&&auth&&!path.startsWith("auth/v1/token")){
+                String refresh=getSharedPreferences("golda",MODE_PRIVATE).getString("refresh","");
+                if(!refresh.isEmpty()){
+                    JSONObject rr=request("auth/v1/token?grant_type=refresh_token","POST",new JSONObject().put("refresh_token",refresh),false);
+                    String nt=rr.optString("access_token");if(!nt.isEmpty()){saveSession(nt,uid,rr.optString("refresh_token",refresh),base);return request(path,method,data,true);}
+                }
+            }
             if(code<200||code>=300)throw new Exception(text.isEmpty()?"HTTP "+code:text);
             if(text.isEmpty())return new JSONObject();return text.trim().startsWith("[")?new JSONObject().put("array",new JSONArray(text)):new JSONObject(text);
         }catch(Exception e){last=e;}finally{if(c!=null)c.disconnect();}}
@@ -54,6 +65,23 @@ public class Main extends Activity {
     }
     JSONArray array(String path)throws Exception{JSONObject r=request(path,"GET",null,true);return r.optJSONArray("array")==null?new JSONArray():r.optJSONArray("array");}
     String enc(String s){try{return URLEncoder.encode(s,"UTF-8");}catch(Exception e){return s;}}
+
+    void checkUpdate(){
+        new Thread(()->{HttpURLConnection c=null;try{
+            c=(HttpURLConnection)new URL("https://api.github.com/repos/levshlapa919-a11y/QWEN-8/releases/tags/apk-latest").openConnection();
+            c.setConnectTimeout(7000);c.setReadTimeout(7000);c.setRequestProperty("Accept","application/vnd.github+json");
+            if(c.getResponseCode()!=200)return;
+            ByteArrayOutputStream out=new ByteArrayOutputStream();try(InputStream in=c.getInputStream()){byte[] b=new byte[2048];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}
+            JSONObject rel=new JSONObject(out.toString("UTF-8"));String notes=rel.optString("body","");Matcher m=Pattern.compile("BUILD_NUMBER=(\\d+)").matcher(notes);
+            if(!m.find())return;int remote=Integer.parseInt(m.group(1));int current=BuildConfig.VERSION_CODE;if(remote<=current)return;
+            JSONArray assets=rel.optJSONArray("assets");if(assets==null||assets.length()==0)return;String url=assets.getJSONObject(0).optString("browser_download_url","");
+            if(url.isEmpty())return;runOnUiThread(()->new AlertDialog.Builder(this).setTitle("Доступно обновление YZITK").setMessage("Новая версия 4.0."+remote+". Скачать и установить?").setNegativeButton("Позже",null).setPositiveButton("Обновить",(d,w)->downloadUpdate(url)).show());
+        }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}},"native-update-check").start();
+    }
+    void downloadUpdate(String url){
+        try{DownloadManager.Request q=new DownloadManager.Request(Uri.parse(url));q.setTitle("Обновление YZITK");q.setDescription("Загрузка новой версии приложения");q.setMimeType("application/vnd.android.package-archive");q.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);q.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,"yzitk-update.apk");((DownloadManager)getSystemService(DOWNLOAD_SERVICE)).enqueue(q);toast("Обновление загружается. Открой уведомление после завершения загрузки.");}
+        catch(Exception e){toast("Не удалось начать загрузку обновления");}
+    }
     void showAuth(){chatId=null;root=baseRoot();LinearLayout card=column();card.setPadding(24,28,24,24);TextView logo=txt("YZITK",34,GREEN,true);logo.setGravity(Gravity.CENTER);card.addView(logo,lp(-1,58));TextView sub=txt("Личные сообщения без лишнего",14,MUTED,false);sub.setGravity(Gravity.CENTER);card.addView(sub,lp(-1,32));
         email=field("Почта",false);pass=field("Пароль",true);username=field("Юзернейм (для регистрации)",false);card.addView(email);card.addView(pass);
         Button mode=btn(register?"Уже есть аккаунт · Войти":"Создать аккаунт");mode.setOnClickListener(v->{register=!register;showAuth();});card.addView(mode,lp(-1,50));
