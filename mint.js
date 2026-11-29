@@ -316,20 +316,29 @@
   /* ================= Рынок NFT ================= */
   const art = (g, sn) => { const url = g && /^https:\/\//i.test(String(g.image_url || '')) ? String(g.image_url) : ''; const detailed = G(() => window.giftSVG && window.giftSVG(g && g.name)); return `<div class="mx-art r-${E(g && g.rarity)}" style="background:${bgOf(g)}">${url ? `<img class="mx-art-img" src="${E(url)}" alt="${E(g.name || 'Коллекционный подарок')}" loading="lazy" decoding="async" onerror="this.style.display='none'">` : ''}${detailed || svg(g)}${sn ? `<span class="mx-sn">#${sn}</span>` : ''}</div>`; };
   function market() {
-    const S = { tab: 'shop', q: '', rar: '', sort: 'new', items: [], mine: [], collections: [], st: null, bal: null };
+    const S = { tab: 'shop', q: '', rar: '', sort: 'new', items: [], mine: [], collections: [], st: null, bal: null, hist: [], req: 0, coreLoaded: false, loaded: {}, loading: true };
     PG().open('market', {
-      title: 'Рынок NFT', big: 1, sub: 'Покупка и продажа за TIX · комиссия 5%', tab: 'set', async render(body) {
-        const load = async () => {
-          const [a, b, c, d, h] = await Promise.all([rpc('market_browse', { p_q: S.q, p_rarity: S.rar, p_sort: S.sort, p_limit: 60, p_off: 0 }), rpc('market_mine'), rpc('market_stats'), rpc('tix_state'), rpc('market_recent', { p_limit: 60 })]);
-          S.items = a.data || []; S.mine = b.data || []; S.st = c.data; S.bal = d.data ? d.data.tix : null; S.hist = h.data || [];
-          const catalog = await sb.from('gifts').select('id,name,kind,rarity,supply,sold,bg1,bg2,image_url,collection,price').eq('kind', 'nft').order('collection').order('name');
-          S.collections = catalog && catalog.data ? catalog.data : [];
+      title: 'Рынок NFT', big: 1, sub: 'Коллекционные подарки · каталог и ваша коллекция', tab: 'set', async render(body) {
+        const load = async (target = S.tab) => {
+          const seq = ++S.req, jobs = [];
+          if (!S.coreLoaded) jobs.push(Promise.all([rpc('market_stats'), rpc('tix_state')]).then(([c, d]) => {
+            if (seq !== S.req) return;
+            S.st = c.data; S.bal = d.data ? d.data.tix : null; S.coreLoaded = true;
+          }));
+          if (target === 'shop') jobs.push(rpc('market_browse', { p_q: S.q, p_rarity: S.rar, p_sort: S.sort, p_limit: 48, p_off: 0 }).then(a => { if (seq === S.req) S.items = a.data || []; }));
+          if (target === 'mine') jobs.push(rpc('market_mine').then(b => { if (seq === S.req) S.mine = b.data || []; }));
+          if (target === 'hist') jobs.push(rpc('market_recent', { p_limit: 40 }).then(h => { if (seq === S.req) S.hist = h.data || []; }));
+          if (target === 'collections') jobs.push(sb.from('gifts').select('id,name,kind,rarity,supply,sold,bg1,bg2,image_url,collection,price').eq('kind', 'nft').order('collection').order('name').then(catalog => { if (seq === S.req) S.collections = catalog && catalog.data ? catalog.data : []; }));
+          await Promise.all(jobs);
+          if (seq === S.req) { S.loaded[target] = true; S.loading = false; }
         };
         const draw = () => {
           const st = S.st || {};
           let h = `<div class="mx mx-st"><div><b>${fm(st.listed || 0)}</b><small>в продаже</small></div><div><b>${fm(st.sales24 || 0)}</b><small>продаж за сутки</small></div><div><b>${fm(st.vol24 || 0)}</b><small>оборот, TIX</small></div></div>
             <div class="mx mx-seg tabs">${[['shop', 'Маркет'], ['collections', 'Коллекции'], ['mine', 'Мои NFT'], ['hist', 'История']].map(x => `<button data-tab="${x[0]}" class="${S.tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`;
-          if (S.tab === 'shop') {
+          if (S.loading && !S.loaded[S.tab]) {
+            h += '<div class="tg-nft-loading"><span></span><b>Загружаем коллекцию</b><small>Это займёт немного времени</small></div>';
+          } else if (S.tab === 'shop') {
             h += `<input class="s2in mx-q" id="mxQ" placeholder="Название или номер, например #12" value="${E(S.q)}" autocomplete="off"><div class="mx mx-ch">${[['', 'Все'], ['common', 'Обычные'], ['uncommon', 'Необычные'], ['rare', 'Редкие'], ['epic', 'Эпические'], ['legendary', 'Легендарные']].map(x => `<button data-r="${x[0]}" class="${S.rar === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
               <div class="mx mx-ch">${[['new', 'Новые'], ['cheap', 'Дешевле'], ['rich', 'Дороже']].map(x => `<button data-s="${x[0]}" class="${S.sort === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}<span class="mx-bal">${S.bal != null ? fm(S.bal) + ' TIX' : ''}</span></div>`;
             h += S.items.length ? `<div class="mx mx-grid">${S.items.map(l => `<button type="button" class="mx-n" data-l="${E(l.id)}">${art(l, l.serial)}<div class="mx-nm">${E(l.name)}</div><div class="mx-pr">${fm(l.price)} TIX${l.mine ? '<em>ваш лот</em>' : ''}</div></button>`).join('')}</div>` : '<div class="s2empty">Лотов по этому запросу нет</div>';
@@ -344,9 +353,9 @@
           }
           body.innerHTML = h;
         };
-        const reload = async () => { await load(); draw(); };
+        const reload = async (target = S.tab) => { S.loading = true; draw(); await load(target); if (S.tab === target) draw(); };
         body.onclick = async e => {
-          const t = e.target.closest('[data-tab]'); if (t) { S.tab = t.dataset.tab; draw(); return; }
+          const t = e.target.closest('[data-tab]'); if (t) { S.tab = t.dataset.tab; S.loading = !S.loaded[S.tab]; draw(); if (!S.loaded[S.tab]) reload(S.tab); return; }
           const r = e.target.closest('[data-r]'); if (r) { S.rar = r.dataset.r; await reload(); return; }
           const s = e.target.closest('[data-s]'); if (s) { S.sort = s.dataset.s; await reload(); return; }
           const l = e.target.closest('[data-l]'); if (l) { const it = S.items.find(x => x.id === l.dataset.l); if (it) buySheet(it, reload); return; }
@@ -354,7 +363,7 @@
         };
         body.addEventListener('input', e => { if (e.target.id === 'mxQ') S.q = e.target.value.trim(); });
         body.addEventListener('keydown', e => { if (e.target.id === 'mxQ' && e.key === 'Enter') { S.q = e.target.value.trim(); reload().then(() => { const i = Q('#mxQ', body); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }); } });
-        body.innerHTML = '<div class="s2empty">Загрузка…</div>'; await reload();
+        body.innerHTML = '<div class="s2empty">Загрузка каталога…</div>'; draw(); reload('shop');
       }
     });
   }
