@@ -17,13 +17,27 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Install Android SDK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           "$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | head -1)/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+      - name: Prepare complete messenger assets
+        env:
+          CATCRYPT_BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          node scripts/prepare-web.mjs
+          mkdir -p android/app/src/main/assets/www
+          cp -a www/. android/app/src/main/assets/www/
+          test -s android/app/src/main/assets/www/index.html
+          test -s android/app/src/main/assets/www/mint.js
+          test -s android/app/src/main/assets/www/gifticons.js
+          echo "Bundled web app size:"
+          du -sh android/app/src/main/assets/www
+          echo "Bundled file count:"
+          find android/app/src/main/assets/www -type f | wc -l
       - name: Set Android version
         env:
           BUILD_NUMBER: ${{ github.run_number }}
@@ -33,19 +47,24 @@ jobs:
           n=int(os.environ['BUILD_NUMBER'])
           p='android/app/build.gradle'
           g=open(p,encoding='utf-8').read()
-          g,a=re.subn(r'versionCode\s+\d+', 'versionCode '+str(n), g, count=1)
-          g,b=re.subn(r'versionName\s+"[^"]+"', 'versionName "4.0.'+str(n)+'"', g, count=1)
+          g,a=re.subn(r'versionCode\\s+\\d+', 'versionCode '+str(n), g, count=1)
+          g,b=re.subn(r'versionName\\s+"[^"]+"', 'versionName "4.1.'+str(n)+'"', g, count=1)
           if not a or not b:
               raise SystemExit('Could not update Android versionCode/versionName')
           open(p,'w',encoding='utf-8').write(g)
           PY
       - name: Build signed release APK
         working-directory: android
-        run: gradle --no-daemon assembleRelease
-      - name: Verify APK output
+        run: |
+          gradle --no-daemon assembleRelease
+      - name: Verify APK contains full app
         run: |
           test -s android/app/build/outputs/apk/release/app-release.apk
-          cp android/app/build/outputs/apk/release/app-release.apk yzitk.apk
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          unzip -l "$APK" | grep -q 'assets/www/index.html'
+          unzip -l "$APK" | grep -q 'assets/www/mint.js'
+          unzip -l "$APK" | grep -q 'assets/www/gifts/'
+          cp "$APK" yzitk.apk
           ls -lh yzitk.apk
       - name: Publish latest APK
         env:
@@ -53,4 +72,6 @@ jobs:
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           gh release delete apk-latest --cleanup-tag -y || true
-          gh release create apk-latest yzitk.apk --title "YZITK Chats Native Android 4.0.$BUILD_NUMBER" --notes "BUILD_NUMBER=$BUILD_NUMBER\n\nУстанови yzitk.apk на Android." --latest
+          gh release create apk-latest yzitk.apk --title "YZITK Chats Android 4.1.$BUILD_NUMBER" --notes "BUILD_NUMBER=$BUILD_NUMBER
+
+          Полноценный интерфейс YZITK Chats упакован внутрь APK. Установка на Android." --latest
