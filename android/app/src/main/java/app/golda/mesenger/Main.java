@@ -37,7 +37,8 @@ public class Main extends Activity {
     void startNotif(){try{Intent s=new Intent(this,Notif.class);if(Build.VERSION.SDK_INT>=26)startForegroundService(s);else startService(s);}catch(Exception ignored){}}
     void saveSession(String t,String u,String refresh,String b){token=t;uid=u;base=b;getSharedPreferences("golda",MODE_PRIVATE).edit().putString("tok",t).putString("uid",u).putString("base",b).putString("key",KEY).putString("refresh",refresh==null?"":refresh).putString("last","").apply();startNotif();}
     void clearSession(){token="";uid="";chatId=null;getSharedPreferences("golda",MODE_PRIVATE).edit().clear().apply();stopService(new Intent(this,Notif.class));}
-    interface BgTask { void run() throws Exception; }\n    void runBg(BgTask r){busy=true;new Thread(()->{try{r.run();}catch(Exception e){runOnUiThread(()->toast(msg(e)));}finally{busy=false;}},"native-api").start();}
+    interface BgTask { void run() throws Exception; }
+    void runBg(BgTask r){busy=true;new Thread(()->{try{r.run();}catch(Exception e){runOnUiThread(()->toast(msg(e)));}finally{busy=false;}},"native-api").start();}
     String msg(Exception e){String s=e.getMessage()==null?"Ошибка соединения":e.getMessage();if(s.contains("Invalid login credentials"))return "Неверная почта или пароль";if(s.contains("User already registered"))return "Эта почта уже зарегистрирована";if(s.contains("duplicate key"))return "Этот юзернейм уже занят";return s;}
     JSONObject request(String path,String method,JSONObject data,boolean auth)throws Exception{
         Exception last=null;String[] hosts=new String[]{base,DIRECT,PROXIES[0],PROXIES[1],PROXIES[2]};
