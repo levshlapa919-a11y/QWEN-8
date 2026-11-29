@@ -1,4 +1,4 @@
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const root = process.cwd();
@@ -16,4 +16,7 @@ for (const entry of await (await import('node:fs/promises')).readdir(root, { wit
   });
 }
 
-const build = Number(process.env.CATCRYPT_BUILD_NUMBER || 0);\nawait (await import('node:fs/promises')).writeFile(resolve(output, 'app-version.json'), JSON.stringify({ build, version: '1.0.' + build }) + '\\n');\n\nconsole.log('Web assets prepared in ./www for the CatCrypt Android app, build ' + build + '.');
+const build = Number(process.env.CATCRYPT_BUILD_NUMBER || 0);
+await writeFile(resolve(output, 'app-version.json'), JSON.stringify({ build, version: '1.0.' + build }) + '\n');
+
+console.log('Web assets prepared in ./www for the CatCrypt Android app, build ' + build + '.');
