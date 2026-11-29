@@ -1,15 +1,12 @@
-name: Build CatCrypt Android APK
+name: Build and publish CatCrypt Android APK
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - '**'
-      - '.github/workflows/android-apk.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -32,14 +29,41 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      # Keep the debug signing identity between builds so Android can install
+      # each APK as an update instead of treating it as a different app.
+      - name: Restore stable test signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: catcrypt-debug-signing-key-v1
+
       - name: Install dependencies
         run: npm install
 
       - name: Prepare app assets
         run: npm run prepare:web
+        env:
+          CATCRYPT_BUILD_NUMBER: ${{ github.run_number }}
 
       - name: Create Android project
         run: npx cap add android
+
+      - name: Set Android version
+        working-directory: android
+        run: |
+          python3 - <<'PY'
+          import os, re
+          p = 'app/build.gradle'
+          s = open(p, encoding='utf-8').read()
+          n = os.environ['GITHUB_RUN_NUMBER']
+          s, a = re.subn(r'versionCode\\s+\\d+', 'versionCode ' + n, s, count=1)
+          s, b = re.subn(r'versionName\\s+"[^"]+"', 'versionName "1.0.' + n + '"', s, count=1)
+          if not a or not b:
+              raise SystemExit('Could not set Android version in app/build.gradle')
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
 
       - name: Sync Android project
         run: npx cap sync android
@@ -48,10 +72,14 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Publish latest APK release
+        uses: softprops/action-gh-release@v2
         with:
-          name: CatCrypt-debug-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
+          tag_name: android-${{ github.run_number }}
+          name: CatCrypt Android 1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          generate_release_notes: true
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
