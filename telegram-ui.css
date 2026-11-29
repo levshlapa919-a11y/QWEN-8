@@ -187,3 +187,36 @@ button,input,textarea{font-family:inherit}
 #chatList .chat-item.active{background:var(--tg-blue-soft)!important}
 @media(min-width:901px){#s2 .s2w{max-width:560px!important;margin-left:auto!important;margin-right:auto!important}}
 @media(max-width:600px){.s2sh{padding:8px!important}.s2sh>div{border-radius:20px!important;padding:16px 12px calc(14px + env(safe-area-inset-bottom))!important}#s2 .s2hero{min-height:220px!important}}
+
+
+/* Messenger usability pass: channel action, polished profile, responsive message flow */
+#s2 .tg-profile-handle{margin:0!important;padding:5px 12px!important;border-radius:20px!important;background:var(--tg-blue-soft)!important;color:var(--tg-blue)!important;font-size:13px!important;font-weight:650!important}
+#s2 .tg-profile-about{max-width:440px!important;margin:3px auto 0!important;padding:0 12px!important;color:var(--tg-muted)!important;font-size:13px!important;line-height:1.45!important}
+#s2 .tg-profile-edit{position:relative!important;z-index:2!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:39px!important;margin:5px auto 0!important;padding:0 16px!important;border:0!important;border-radius:20px!important;background:var(--tg-blue,#3390ec)!important;color:white!important;font-size:13px!important;font-weight:700!important;box-shadow:0 4px 12px rgba(51,144,236,.2)!important;cursor:pointer!important}
+#s2 .tg-profile-edit:active{transform:scale(.97)!important}
+#s2 .s2hero{gap:8px!important;padding-top:24px!important;padding-bottom:22px!important}
+#s2 .s2hero h2{margin-top:5px!important}
+#s2 .s2b{display:flex!important;flex-direction:column!important;gap:7px!important;padding:4px 14px 30px!important}
+#s2 .s2b>.s2r{width:100%!important;min-height:68px!important;margin:0!important;padding:11px 13px!important;border:1px solid var(--tg-line)!important;border-radius:16px!important;background:var(--tg-side)!important;transition:background .14s ease,transform .14s ease!important}
+#s2 .s2b>.s2r:active{transform:scale(.99)!important;background:var(--tg-hover)!important}
+#s2 .s2lbl{margin-top:10px!important;padding:14px 5px 5px!important;font-weight:750!important}
+.s2sh{touch-action:pan-y!important}
+.s2sh>div{transform:translateZ(0)!important;will-change:transform,opacity!important}
+.tg-create-option{transition:background .14s ease,transform .14s ease!important}
+.tg-create-option:active{transform:scale(.99)!important}
+#messages{overscroll-behavior:contain!important}
+#messages .msg{animation:tgMessageIn .16s ease-out both!important}
+#messages .msg.is-pending{opacity:.68!important;filter:saturate(.8)!important}
+#messages .msg.is-pending .m-time:after{content:" · отправка…"!important;color:var(--tg-muted)!important;font-size:10px!important}
+@keyframes tgMessageIn{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+#msgInput{transition:height .12s ease!important}
+#sendBtn{transition:transform .13s ease,background .13s ease!important;touch-action:manipulation!important}
+#sendBtn:active{transform:scale(.93)!important}
+@media(max-width:600px){
+ #s2 .s2hero{min-height:225px!important}
+ #s2 .tg-profile-edit{min-height:37px!important}
+ #messages .msg{animation-duration:.12s!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #messages .msg,.tg-create-option,#s2 .s2b>.s2r,#sendBtn{animation:none!important;transition:none!important}
+}
