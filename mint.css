@@ -207,3 +207,15 @@ body:not(.auth-off) #m3Nav,body:not(.auth-off) #slimNav{display:none!important}
 
 /* Изображения подарков и аккуратная витрина коллекций */
 .mx-art-img{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:contain;padding:7%;box-sizing:border-box;filter:drop-shadow(0 10px 14px rgba(0,0,0,.24))}
+
+
+/* Полный каталог коллекционных подарков */
+.mx-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.mx-collection-card{display:block;min-width:0;text-align:left;cursor:default;padding:9px!important}
+.mx-collection-card .mx-art{width:100%;margin-bottom:9px;border-radius:17px!important}
+.mx-collection-card .mx-nm{font-size:13px;line-height:1.25;min-height:2.4em}
+.mx-collection-meta{margin-top:5px;color:var(--mut);font:500 11px/1.35 var(--font);overflow-wrap:anywhere}
+.mx-catalog-head{display:flex;flex-direction:column;gap:3px;margin:2px 4px 12px}
+.mx-catalog-head b{font:800 16px var(--font);color:var(--tx)}
+.mx-catalog-head span{font:500 12px var(--font);color:var(--mut)}
+@media(min-width:560px){.mx-collection-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
