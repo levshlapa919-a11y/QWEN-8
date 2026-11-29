@@ -314,7 +314,27 @@
   }
 
   /* ================= Рынок NFT ================= */
-  const art = (g, sn) => { const url = g && /^https:\/\//i.test(String(g.image_url || '')) ? String(g.image_url) : ''; const detailed = G(() => window.giftSVG && window.giftSVG(g && g.name)); return `<div class="mx-art r-${E(g && g.rarity)}" style="background:${bgOf(g)}">${url ? `<img class="mx-art-img" src="${E(url)}" alt="${E(g.name || 'Коллекционный подарок')}" loading="lazy" decoding="async" onerror="this.style.display='none'">` : ''}${detailed || svg(g)}${sn ? `<span class="mx-sn">#${sn}</span>` : ''}</div>`; };
+  const art = (g, sn) => {
+    const name = String(g && g.name || 'Collectible');
+    let hash = 2166136261;
+    for (let i = 0; i < name.length; i++) hash = Math.imul(hash ^ name.charCodeAt(i), 16777619) >>> 0;
+    const palettes = {
+      common: ['#9bb9d2','#e8f4ff','#477ba8'], uncommon: ['#75cdb7','#e4fff5','#278b75'],
+      rare: ['#829df7','#e9edff','#5368ca'], epic: ['#bd8af0','#f7eaff','#8050bd'],
+      legendary: ['#f0bd68','#fff1d2','#b87924']
+    };
+    const p = palettes[g && g.rarity] || palettes.rare, id = 'gift' + hash.toString(36);
+    const family = hash % 6;
+    const motifs = [
+      '<path d="M90 34 130 76 112 139 68 139 50 76Z" fill="url(#' + id + 'g)" stroke="white" stroke-opacity=".8" stroke-width="3"/><path d="m90 34 0 105M50 76h80M50 76l40 63 40-63" fill="none" stroke="white" stroke-opacity=".62" stroke-width="3"/>',
+      '<rect x="48" y="76" width="84" height="62" rx="13" fill="url(#' + id + 'g)" stroke="white" stroke-opacity=".8" stroke-width="3"/><path d="M90 76v62M48 98h84M90 76c-29 0-38-27-20-30 15-3 20 30 20 30Zm0 0c29 0 38-27 20-30-15-3-20 30-20 30Z" fill="none" stroke="white" stroke-width="5" stroke-linejoin="round"/>',
+      '<circle cx="90" cy="91" r="48" fill="none" stroke="white" stroke-opacity=".82" stroke-width="7"/><circle cx="90" cy="91" r="29" fill="url(#' + id + 'g)"/><path d="m90 51 9 28 29 12-29 10-9 29-10-29-28-10 28-12Z" fill="white" fill-opacity=".72"/>',
+      '<path d="m42 117 12-59 35 25 35-25 14 59Z" fill="url(#' + id + 'g)" stroke="white" stroke-width="3" stroke-linejoin="round"/><path d="M50 117h80v17H50z" fill="white" fill-opacity=".82"/><circle cx="54" cy="55" r="7" fill="white"/><circle cx="90" cy="75" r="7" fill="white"/><circle cx="126" cy="55" r="7" fill="white"/>',
+      '<path d="m90 34 14 37 39 3-30 25 10 38-33-22-33 22 10-38-30-25 39-3Z" fill="url(#' + id + 'g)" stroke="white" stroke-width="3" stroke-linejoin="round"/>',
+      '<g fill="url(#' + id + 'g)" stroke="white" stroke-opacity=".9" stroke-width="3"><ellipse cx="90" cy="61" rx="18" ry="31"/><ellipse cx="90" cy="121" rx="18" ry="31"/><ellipse cx="60" cy="91" rx="31" ry="18"/><ellipse cx="120" cy="91" rx="31" ry="18"/></g><circle cx="90" cy="91" r="16" fill="white" fill-opacity=".85"/>'
+    ];
+    return `<div class="mx-art r-${E(g && g.rarity)}" style="background:radial-gradient(circle at 50% 38%,${p[1]},${p[0]})"><svg viewBox="0 0 180 180" role="img" aria-label="${E(name)}"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/></linearGradient><radialGradient id="${id}b"><stop stop-color="white" stop-opacity=".8"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient></defs><circle cx="90" cy="90" r="72" fill="url(#${id}b)"/><circle cx="90" cy="90" r="64" fill="none" stroke="white" stroke-opacity=".42" stroke-width="1.5" stroke-dasharray="3 7"/><g>${motifs[family]}</g><path d="m35 40 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z M145 119l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="white" fill-opacity=".88"/></svg>${sn ? `<span class="mx-sn">#${E(sn)}</span>` : ''}</div>`;
+  };
   function market() {
     const S = { tab: 'shop', q: '', rar: '', sort: 'new', items: [], mine: [], collections: [], st: null, bal: null, hist: [], req: 0, coreLoaded: false, loaded: {}, loading: true };
     PG().open('market', {
