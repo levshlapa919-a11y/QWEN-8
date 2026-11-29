@@ -1,8 +1,9 @@
 /* CatCrypt Android install prompt + APK update checker */
 (function () {
   'use strict';
-  var RELEASE = 'https://github.com/levshlapa919-a11y/QWEN-8/releases/latest';
-  var APK = RELEASE + '/download/CatCrypt.apk';
+  var RELEASE = 'https://github.com/levshlapa919-a11y/QWEN-8/releases';
+  // Open the releases page instead of assuming the APK asset already exists.
+  var APK = RELEASE;
   var style = `
     #ccAndroidPrompt{position:fixed;z-index:1000000;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:520px;margin:auto;padding:17px;background:linear-gradient(145deg,#10251a,#07120c);border:1px solid rgba(61,255,133,.48);border-radius:20px;box-shadow:0 18px 60px #000b;color:#e5ffed;font:14px system-ui,sans-serif}
     #ccAndroidPrompt .ccap-head{display:flex;align-items:center;gap:12px}
@@ -34,7 +35,7 @@
   }
   function offerInstall() {
     if (!/Android/i.test(navigator.userAgent || '') || nativeApp()) return;
-    show('Установи CatCrypt на Android', 'Приложение удобнее сайта: отдельное окно, быстрый запуск и будущие обновления.', 'Скачать APK', APK, 'После скачивания открой файл и подтверди установку. Android может попросить разрешить установку из браузера.');
+    show('Установи CatCrypt на Android', 'Приложение удобнее сайта: отдельное окно, быстрый запуск и будущие обновления.', 'Открыть загрузки', APK, 'На странице выбери последний релиз CatCrypt и файл CatCrypt.apk. После скачивания открой файл и подтверди установку.');
   }
   async function checkNativeUpdate() {
     if (!nativeApp()) return;
@@ -44,7 +45,7 @@
       if (!local || !latest || !latest.tag_name) return;
       var match = latest.tag_name.match(/^android-(\d+)$/);
       if (!match || Number(match[1]) <= Number(local.build || 0)) return;
-      show('Доступно обновление CatCrypt', 'Вышла новая версия приложения. Скачай APK и подтверди обновление.', 'Обновить APK', APK, 'Текущая сборка: ' + (local.build || '?') + ' · Новая: ' + match[1] + '. Android не устанавливает APK без твоего подтверждения.');
+      show('Доступно обновление CatCrypt', 'Вышла новая версия приложения. Скачай APK и подтверди обновление.', 'Открыть обновления', APK, 'Текущая сборка: ' + (local.build || '?') + ' · Новая: ' + match[1] + '. Android не устанавливает APK без твоего подтверждения.');
     } catch (_) {}
   }
   function start() {
