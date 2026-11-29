@@ -19,7 +19,7 @@
     const e = im.dataset.e; if (im.dataset.t === '0' && /fe0f/.test(im.src)) { im.dataset.t = '1'; im.src = im.src.replace(/_fe0f/g, ''); return; }
     const sp = document.createElement('span'); sp.className = 'ae-fb'; sp.textContent = e; im.replaceWith(sp);
   }, true);
-  const gi = g => g.image_url ? `<img class="ae gi" alt="${E(g.name)}" src="${E(g.image_url)}" loading="lazy">` : (window.GoldaArt ? window.GoldaArt.svg(g) : '');
+  const gi = g => g && g.kind === 'nft' && window.GoldaMint && window.GoldaMint.art ? window.GoldaMint.art(g) : (g.image_url ? `<img class="ae gi" alt="${E(g.name)}" src="${E(g.image_url)}" loading="lazy">` : (window.GoldaArt ? window.GoldaArt.svg(g) : ''));
   const bgOf = g => (window.GoldaArt ? window.GoldaArt.bg(g) : '#1b2430');
   const say = (t, k) => { try { toast(t, k); } catch (e) { } };
 
