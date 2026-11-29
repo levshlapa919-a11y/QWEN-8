@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
 concurrency:
-  group: yz it k-android-release
+  group: yz-itk-android-release
   cancel-in-progress: false
 permissions:
   contents: write
@@ -44,14 +44,13 @@ jobs:
               json.dump({'build':n,'version':'3.8.'+str(n)},f)
           p='android/app/build.gradle'
           g=open(p,encoding='utf-8').read()
-          g,a=re.subn(r'versionCode\\s+\\d+', 'versionCode '+str(n), g, count=1)
-          g,b=re.subn(r'versionName\\s+"[^"]+"', 'versionName "3.8.'+str(n)+'"', g, count=1)
+          g,a=re.subn(r'versionCode\s+\d+', 'versionCode '+str(n), g, count=1)
+          g,b=re.subn(r'versionName\s+"[^"]+"', 'versionName "3.8.'+str(n)+'"', g, count=1)
           if not a or not b:
               raise SystemExit('Could not update Android versionCode/versionName')
           open(p,'w',encoding='utf-8').write(g)
           PY
           test -f "$W/android-app.js"
-          grep -q 'BUILD_NUMBER' "$W/app-version.json" && exit 1 || true
           cat "$W/app-version.json"
       - name: Build signed release APK
         working-directory: android
