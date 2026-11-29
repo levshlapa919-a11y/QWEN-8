@@ -113,7 +113,7 @@
 <ellipse cx="50" cy="79" rx="21" ry="3.400" fill="#000" opacity=".32"/>
 <g transform="translate(50 49) scale(1.5) translate(-50 -50)" stroke-linecap="round" stroke-linejoin="round">${model.closed}${model.open ? `<g fill="none"><g stroke="#05080c" stroke-opacity=".5" stroke-width="3.400">${model.open}</g><g stroke="url(#${id}l)" stroke-width="2.200">${model.open}</g></g>` : ''}</g>
 <rect width="100" height="100" fill="url(#${id}g)"/>`;
-    return (ART[key] = `<svg class="ga" viewBox="0 0 100 100" aria-hidden="true">${o}</svg>`);
+    return (ART[key] = `<svg class="ga" viewBox="0 0 100 100" role="img" aria-label="${E(nm)}">${o}</svg>`);
   }
 
   /* ===== Коллекционные предметы: огранённые камни, орбы, кристаллы, медальоны, кольца ===== */
@@ -202,9 +202,11 @@
     return o;
   }
   function svg(g) {
-    g = g || {}; const nm = String(g.name || ''), rar = g.rarity || 'common', key = nm + '|' + rar;
+    g = g || {}; const nm = String(g.name || ''), rar = g.rarity || 'common';
+    const seed = [nm, g.collection || '', g.bg1 || '', g.bg2 || '', g.id || ''].join('|');
+    const key = seed + '|' + rar;
     if (ART2[key]) return ART2[key];
-    const hsh = h32(nm), id = 'q' + hsh.toString(36), T = tone(rar, hsh), ln = nm.toLowerCase();
+    const hsh = h32(seed), id = 'q' + hsh.toString(36), T = tone(rar, hsh), ln = nm.toLowerCase();
     let kind = ['gem','orb','crystal','medal','ring','crown','flower','lantern','clock','shell','butterfly','scepter'][hsh % 12];
     if (/ring|signet|bracelet/.test(ln)) kind = 'ring';
     else if (/orb|ball|globe|moon|eye|planet|галакт|jar|crystal ball/.test(ln)) kind = 'orb';
@@ -220,7 +222,7 @@
 <radialGradient id="${id}s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
 <rect width="100" height="100" fill="url(#${id}b)"/><g fill="${hsl(hb, 70, 75)}" opacity=".16">${pat}</g><g fill="#fff" opacity=".07">${rays}</g>
 <ellipse cx="50" cy="86" rx="25" ry="4.500" fill="url(#${id}s)"/>
-<g style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))">${model(kind, T, id, hsh)}</g>
+<g>${model(kind, T, id, hsh)}</g>
 <rect width="100" height="100" fill="url(#${id}h)"/>${leg ? `<rect x=".5" y=".5" width="99" height="99" fill="none" stroke="${hsl(44, 85, 70)}" stroke-opacity=".5"/>` : ''}`;
     return (ART2[key] = `<svg class="ga" viewBox="0 0 100 100" aria-hidden="true">${o}</svg>`);
   }
