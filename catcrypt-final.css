@@ -1,0 +1,42 @@
+/* CatCrypt / YZITK unified Telegram-quality pass — loaded last */
+:root{--tg-ease:cubic-bezier(.22,.72,.18,1);--tg-fast:150ms;--tg-mid:230ms}
+html,body{scroll-behavior:smooth}
+body{transition:background-color .24s var(--tg-ease),color .24s var(--tg-ease)!important}
+button,a,[role=button],.chat-item,.menu-i,.tab,.icon-btn,.np button,.modal,.overlay .modal{transition:background-color var(--tg-mid) var(--tg-ease),color var(--tg-mid) var(--tg-ease),border-color var(--tg-mid) var(--tg-ease),box-shadow var(--tg-mid) var(--tg-ease),transform var(--tg-mid) var(--tg-ease),opacity var(--tg-mid) var(--tg-ease)!important}
+#app .side,#app .main,.chat-head,.input-bar,.chat-item,.bubble,.modal,.chat-menu{backdrop-filter:none}
+#app .side{border-right:1px solid var(--tg-border)!important}
+#s2Top{height:62px!important;min-height:62px!important}
+#s2Top .tb button:active,.chat-head .icon-btn:active,.input-bar button:active{transform:scale(.94)!important}
+.chat-item{will-change:background-color}
+.chat-item:active{transform:scale(.992)!important}
+.msg{animation:ccMessageIn 190ms var(--tg-ease) both!important}
+@keyframes ccMessageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.bubble{transition:background-color .18s ease,box-shadow .18s ease!important}
+#msgScroll{overscroll-behavior:contain;scroll-behavior:smooth}
+#msgInput{transition:background-color .18s ease,border-color .18s ease!important}
+.ib-inner:focus-within{border-color:var(--tg-blue)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--tg-blue) 13%,transparent)!important}
+#sendBtn{transition:transform .16s var(--tg-ease),filter .16s ease!important}
+#sendBtn:hover{filter:brightness(1.06)}
+#sendBtn:active{transform:scale(.92)!important}
+.overlay{opacity:0;transition:opacity .2s ease!important}
+.overlay.open{opacity:1}
+.overlay .modal{transform:translateY(10px) scale(.985);transition:transform .22s var(--tg-ease)!important}
+.overlay.open .modal{transform:translateY(0) scale(1)}
+#chatMenu{transform:translateY(-5px) scale(.98);transform-origin:top right;transition:opacity .16s ease,transform .16s var(--tg-ease)!important}
+#chatMenu.open{transform:translateY(0) scale(1)}
+#tgFolders button{white-space:nowrap;transition:background .18s ease,color .18s ease!important}
+#tgFolders button:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--tg-blue);outline-offset:2px}
+@media(max-width:760px){
+ #app.app{grid-template-columns:minmax(0,1fr)!important}
+ #app .side{width:100%!important;border-right:0!important}
+ #app .main{position:absolute!important;inset:0!important;width:100%!important;transform:translateX(100%);transition:transform .24s var(--tg-ease)!important;z-index:10}
+ #app.chat-open .main,#app .main.chat-open{transform:translateX(0)}
+ #app .back{display:grid!important}
+ #msgScroll{padding:12px 10px max(12px,env(safe-area-inset-bottom))!important}
+ .msg{max-width:88%!important}
+ .input-bar{padding:8px 9px max(8px,env(safe-area-inset-bottom))!important}
+ #s2Top{padding:0 14px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
