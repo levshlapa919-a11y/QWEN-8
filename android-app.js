@@ -32,9 +32,8 @@
     box.querySelector('small').textContent = note || 'Установка и обновление подтверждаются самим Android.';
     document.body.appendChild(box);
   }
-  function isAndroid() { return /Android/i.test(navigator.userAgent || ''); }
   function offerInstall() {
-    if (!isAndroid() || nativeApp()) return;
+    if (!/Android/i.test(navigator.userAgent || '') || nativeApp()) return;
     show('Установи CatCrypt на Android', 'Приложение удобнее сайта: отдельное окно, быстрый запуск и будущие обновления.', 'Скачать APK', APK, 'После скачивания открой файл и подтверди установку. Android может попросить разрешить установку из браузера.');
   }
   async function checkNativeUpdate() {
@@ -43,7 +42,7 @@
       var local = await fetch('./app-version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; });
       var latest = await fetch('https://api.github.com/repos/levshlapa919-a11y/QWEN-8/releases/latest', { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } }).then(function (r) { return r.ok ? r.json() : null; });
       if (!local || !latest || !latest.tag_name) return;
-      var match = latest.tag_name.match(/^android-(\\d+)$/);
+      var match = latest.tag_name.match(/^android-(\d+)$/);
       if (!match || Number(match[1]) <= Number(local.build || 0)) return;
       show('Доступно обновление CatCrypt', 'Вышла новая версия приложения. Скачай APK и подтверди обновление.', 'Обновить APK', APK, 'Текущая сборка: ' + (local.build || '?') + ' · Новая: ' + match[1] + '. Android не устанавливает APK без твоего подтверждения.');
     } catch (_) {}
