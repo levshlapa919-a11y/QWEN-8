@@ -17,8 +17,17 @@
     #ccAndroidPrompt small{display:block;color:#86a893;margin-top:9px;line-height:1.35}
   `;
   function nativeApp() {
-    try { return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()); }
-    catch (_) { return false; }
+    try {
+      var cap = window.Capacitor;
+      if (cap) {
+        if (typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) return true;
+        if (typeof cap.getPlatform === 'function' && cap.getPlatform() !== 'web') return true;
+        if (cap.platform && cap.platform !== 'web') return true;
+      }
+      // Capacitor serves bundled app files from its local WebView origin.
+      if ((location.protocol === 'https:' || location.protocol === 'http:') && /^(localhost|127\\.0\\.0\\.1)$/i.test(location.hostname)) return true;
+      return false;
+    } catch (_) { return false; }
   }
   function show(title, description, buttonText, url, note) {
     if (document.getElementById('ccAndroidPrompt')) return;
