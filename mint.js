@@ -365,7 +365,7 @@
           } else if (S.tab === 'collections') {
             const q = S.q.toLowerCase(); const rows = S.collections.filter(g => !q || String(g.name || '').toLowerCase().includes(q) || String(g.collection || '').toLowerCase().includes(q));
             h += `<input class="s2in mx-q" id="mxQ" placeholder="Поиск по коллекциям и подаркам" value="${E(S.q)}" autocomplete="off"><div class="mx-catalog-head"><b>${fm(rows.length)} предметов</b><span>Все коллекционные NFT из каталога</span></div>`;
-            h += rows.length ? `<div class="mx mx-grid mx-collection-grid">${rows.map(g => `<article class="mx-n mx-collection-card">${art(g)}<div class="mx-nm">${E(g.name)}</div><div class="mx-collection-meta">${E(g.collection || 'Коллекция Telegram')} · ${E(RAR[g.rarity] || g.rarity || 'Коллекционный')}</div>${g.supply ? `<div class="mx-pr">Выпуск ${fm(g.supply)}</div>` : ''}</article>`).join('')}</div>` : '<div class="s2empty">Пока нет предметов в каталоге</div>';
+            h += rows.length ? `<div class="mx mx-grid mx-collection-grid">${rows.map(g => `<button type="button" class="mx-n mx-collection-card" data-catalog="${E(g.id)}">${art(g)}<div class="mx-nm">${E(g.name)}</div><div class="mx-collection-meta">${E(g.collection || 'Коллекция Telegram')} · ${E(RAR[g.rarity] || g.rarity || 'Коллекционный')}</div>${g.supply ? `<div class="mx-pr">Выпуск ${fm(g.supply)}</div>` : ''}</button>`).join('')}</div>` : '<div class="s2empty">Пока нет предметов в каталоге</div>';
           } else if (S.tab === 'mine') {
             h += S.mine.length ? `<div class="mx mx-grid">${S.mine.map(u => `<button type="button" class="mx-n" data-u="${E(u.ug)}">${art(u, u.serial)}<div class="mx-nm">${E(u.name)}</div><div class="mx-pr ${u.listing ? '' : 'mut'}">${u.listing ? fm(u.price) + ' TIX' : u.locked ? 'Занят' : 'Не в продаже'}</div></button>`).join('')}</div>` : '<div class="s2empty">У вас пока нет NFT. Их можно купить на рынке или получить в подарок.</div>';
           } else {
@@ -380,6 +380,7 @@
           const s = e.target.closest('[data-s]'); if (s) { S.sort = s.dataset.s; await reload(); return; }
           const l = e.target.closest('[data-l]'); if (l) { const it = S.items.find(x => x.id === l.dataset.l); if (it) buySheet(it, reload); return; }
           const u = e.target.closest('[data-u]'); if (u) { const it = S.mine.find(x => x.ug === u.dataset.u); if (it) mySheet(it, reload); }
+          const c = e.target.closest('[data-catalog]'); if (c) { const it = S.collections.find(x => String(x.id) === c.dataset.catalog); if (it) catalogSheet(it); }
         };
         body.addEventListener('input', e => { if (e.target.id === 'mxQ') S.q = e.target.value.trim(); });
         body.addEventListener('keydown', e => { if (e.target.id === 'mxQ' && e.key === 'Enter') { S.q = e.target.value.trim(); reload().then(() => { const i = Q('#mxQ', body); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }); } });
@@ -388,6 +389,16 @@
     });
   }
   const rows = a => `<div class="mx mx-rows">${a.map(r => `<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>`;
+  function catalogSheet(g) {
+    sheet('<div class="mx-detail"><div class="mx-big">' + art(g) + '</div><h3>' + E(g.name) + '</h3>' + rows([
+      ['Коллекция', E(g.collection || 'Коллекционные подарки')],
+      ['Редкость', E(RAR[g.rarity] || g.rarity || 'Коллекционный')],
+      ['Выпуск', g.supply ? fm(g.supply) : 'Не указан'],
+      ['Выпущено', g.sold != null ? fm(g.sold) : '—']
+    ]) + '<button type="button" class="mx-close" id="mxCatalogClose">Закрыть</button></div>', (ov, close) => {
+      const b = Q('#mxCatalogClose', ov); if (b) b.onclick = close;
+    });
+  }
   function buySheet(l, done) {
     const mine = l.mine;
     sheet(`<div class="mx mx-big">${art(l, l.serial)}</div><h3 style="text-align:center">${E(l.name)}</h3>` + rows([['Редкость', E(RAR[l.rarity] || '')], ['Коллекция', E(l.collection || '')], ['Номер', '#' + l.serial + (l.supply ? ' из ' + l.supply : '')], ['Продавец', E(l.seller_name || '')], ['Минимальная цена', fm(l.floor) + ' TIX'], ['Цена', '<u>' + fm(l.price) + ' TIX</u>']]) + `<button class="go" id="mxGo">${mine ? 'Снять с продажи' : 'Купить за ' + fm(l.price) + ' TIX'}</button>`, (ov, close) => {
