@@ -1,0 +1,17 @@
+{
+  "name": "catcrypt-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CatCrypt Android application wrapper",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "build:android:web": "npm run prepare:web && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
