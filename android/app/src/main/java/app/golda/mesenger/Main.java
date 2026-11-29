@@ -73,7 +73,7 @@ public class Main extends Activity {
             if(c.getResponseCode()!=200)return;
             ByteArrayOutputStream out=new ByteArrayOutputStream();try(InputStream in=c.getInputStream()){byte[] b=new byte[2048];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}
             JSONObject rel=new JSONObject(out.toString("UTF-8"));String notes=rel.optString("body","");Matcher m=Pattern.compile("BUILD_NUMBER=(\\d+)").matcher(notes);
-            if(!m.find())return;int remote=Integer.parseInt(m.group(1));int current=BuildConfig.VERSION_CODE;if(remote<=current)return;
+            if(!m.find())return;int remote=Integer.parseInt(m.group(1));int current=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;if(remote<=current)return;
             JSONArray assets=rel.optJSONArray("assets");if(assets==null||assets.length()==0)return;String url=assets.getJSONObject(0).optString("browser_download_url","");
             if(url.isEmpty())return;runOnUiThread(()->new AlertDialog.Builder(this).setTitle("Доступно обновление YZITK").setMessage("Новая версия 4.0."+remote+". Скачать и установить?").setNegativeButton("Позже",null).setPositiveButton("Обновить",(d,w)->downloadUpdate(url)).show());
         }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}},"native-update-check").start();
