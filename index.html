@@ -852,7 +852,7 @@ function recUiOn(){$('#msgInput').classList.add('hidden');$('#attachBtn').classL
 function recUiOff(){$('#recUi').classList.add('hidden');$('#msgInput').classList.remove('hidden');$('#attachBtn').classList.remove('hidden');$('#sendBtn').classList.remove('hidden');$('#micBtn').classList.remove('mic-rec');}
 
 function bump(c){const i=CHATS.indexOf(c);if(i>0){CHATS.splice(i,1);CHATS.unshift(c);}}
-function onMsgInsert(m){const chat=CHATS.find(c=>c.id===m.chat_id);if(!chat||MSG_IDS.has(m.id))return;MSG_IDS.add(m.id);chat.lastMsg=m;bump(chat);if(CURRENT===m.chat_id){appendMsg(m,chat);scrollBottom();}else if(m.sender_id!==ME.id){UNREAD[m.chat_id]=(UNREAD[m.chat_id]||0)+1;sendNotif(m,chat);if(PREFS.sound)playNotifSound();if(PREFS.vibrate&&navigator.vibrate)navigator.vibrate([200,100,200]);}renderChatList();}
+function onMsgInsert(m){const chat=CHATS.find(c=>c.id===m.chat_id);if(!chat||MSG_IDS.has(m.id))return;MSG_IDS.add(m.id);chat.lastMsg=m;bump(chat);if(CURRENT===m.chat_id){const pending=m.sender_id===ME.id?[...document.querySelectorAll('.msg.is-pending')].find(n=>{const t=n.querySelector('.m-text');return t&&t.textContent===m.content;}):null;if(pending)pending.outerHTML=msgHTML(m,chat);else appendMsg(m,chat);scrollBottom();}else if(m.sender_id!==ME.id){UNREAD[m.chat_id]=(UNREAD[m.chat_id]||0)+1;sendNotif(m,chat);if(PREFS.sound)playNotifSound();if(PREFS.vibrate&&navigator.vibrate)navigator.vibrate([200,100,200]);}updateChatPreviewFast(chat);}
 function onMsgDelete(old){document.querySelector(`.msg[data-id="${old.id}"]`)?.remove();}
 function onProfileUpdate(p){PROFILES[p.id]=p;checkUpdateFlag(p);if(ME&&p.id===ME.id){const wasBanned=ME.is_banned;ME={...ME,...p};updateRestrictionUI();renderMe();if(p.is_banned&&!wasBanned){showBanScreen();}if(!p.is_banned&&wasBanned){location.reload();}if(p.muted_until&&Date.parse(p.muted_until)>Date.now()&&!wasBanned)toast('Администратор включил тебе мут 🔇','red');}renderChatList();if(CURRENT)renderChatHeader();if($('#adminOverlay').classList.contains('open'))refreshAdminUsers();}
 function removeChatLocal(id){const i=CHATS.findIndex(c=>c.id===id);if(i>-1)CHATS.splice(i,1);if(CURRENT===id)closeChat();renderChatList();}
@@ -976,7 +976,7 @@ d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;
 <script src="duel.js?v=1"></script>
 <script src="voice.js?v=1"></script>
 <script src="transcribe.js?v=1"></script>
-<script src="mint.js?v=17"></script>
+<script src="mint.js?v=18"></script>
 <script src="reset.js?v=1"></script>
 <script src="otp.js?v=1"></script>
 <script src="delight.js?v=1"></script>
