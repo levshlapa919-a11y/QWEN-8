@@ -81,10 +81,12 @@
       <div id="plAct"></div>
       <button class="pl-reg-btn" id="plReg"><span><small>Регион</small><b id="plRegT">${E(regionLabel())}</b></span><span class="pl-chev">›</span></button>
       <button class="ev-btn" id="plGo">Крутить · ${fm(costOf())} ₽</button>
+      <button class="pl-play3d" id="plPlay3d" type="button"><span>🚗</span><span><b>Играть в плейс</b><small>Открытый 3D-город · гараж · гонки</small></span><i>›</i></button>
       <div class="pl-odds">${RK.map(k => `<span><b style="color:${RC[k]}">${RN[k]}</b> ${ODDS[k]}</span>`).join('')}</div></div>
       <div class="ev-card"><div class="ev-h">Задания на сегодня</div><div class="ev-sub">Обновляются каждый день, за каждое награда в рублях.</div><div style="margin-top:8px">${st.tasks.map(tk => `<div class="pl-task"><div><b>${E(tk.title)}</b><small>${tk.have} / ${tk.goal} · ${fm(tk.rub)} ₽</small></div><button data-task="${tk.id}" ${tk.claimed || tk.have < tk.goal ? 'disabled' : ''}>${tk.claimed ? 'Получено' : tk.have < tk.goal ? 'В процессе' : 'Забрать'}</button></div>`).join('')}</div></div>
       ${OWN() ? '<div id="plOwn"></div>' : ''}`;
     Q('#plGo', b).onclick = spin; Q('#plReg', b).onclick = regionSheet;
+    Q('#plPlay3d', b).onclick = () => { if (window.GoldaPlace3D && window.GoldaPlace3D.open) window.GoldaPlace3D.open(); else tst('3D-плейс ещё загружается. Обновите страницу через несколько секунд.', 'red'); };
     b.onclick = async e => {
       const t = e.target.closest('[data-task]'); if (!t || t.disabled) return; t.disabled = true;
       const r = await rpc('pl_task_claim', { p_task: t.dataset.task });
@@ -337,4 +339,8 @@
     const w = function (u) { const r = o.apply(this, arguments); try { u && u.id && decorateModal(u.id); } catch (e) { } return r; }; w._pl = 1; window.openUserModal = w;
   }, 500);
   window.GoldaPlates = { open, decorateOwn, plate };
+
+  #plPlay3d{width:100%;display:flex;align-items:center;gap:12px;margin:12px 0;padding:13px 15px;border:1px solid rgba(86,166,255,.42);border-radius:15px;background:linear-gradient(115deg,#183b58,#182b42);color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  #plPlay3d>span:first-child{font-size:27px}#plPlay3d>span:nth-child(2){display:grid;gap:3px;flex:1}#plPlay3d b{font-size:15px}#plPlay3d small{font-size:11px;opacity:.72}#plPlay3d i{font-size:25px;font-style:normal;opacity:.8}
+
 })();
