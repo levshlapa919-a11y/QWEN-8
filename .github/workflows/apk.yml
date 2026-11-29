@@ -33,8 +33,8 @@ jobs:
           n=int(os.environ['BUILD_NUMBER'])
           p='android/app/build.gradle'
           g=open(p,encoding='utf-8').read()
-          g,a=re.subn(r'versionCode\\s+\\d+', 'versionCode '+str(n), g, count=1)
-          g,b=re.subn(r'versionName\\s+"[^"]+"', 'versionName "4.0.'+str(n)+'"', g, count=1)
+          g,a=re.subn(r'versionCode\s+\d+', 'versionCode '+str(n), g, count=1)
+          g,b=re.subn(r'versionName\s+"[^"]+"', 'versionName "4.0.'+str(n)+'"', g, count=1)
           if not a or not b:
               raise SystemExit('Could not update Android versionCode/versionName')
           open(p,'w',encoding='utf-8').write(g)
