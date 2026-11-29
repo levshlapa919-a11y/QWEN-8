@@ -32,7 +32,7 @@ public class Main extends Activity {
     static final int PICK_FILE=741;
     LinearLayout root, body, header; EditText email,pass,username,composer; ScrollView scroll,msgScroll;
     String token="",uid="",base=DIRECT,chatId=null; JSONObject me; JSONArray chats=new JSONArray(), messages=new JSONArray();
-    Handler handler=new Handler(Looper.getMainLooper()); boolean register=false, busy=false;
+    Handler handler=new Handler(Looper.getMainLooper()); boolean register=false, phoneMode=false, busy=false;
     Runnable poll=()->{if(!token.isEmpty()&&!busy){if(chatId==null)loadChats();else loadMessages(chatId);}handler.postDelayed(this.poll,10000);};
 
     @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);getWindow().getDecorView().setSystemUiVisibility(0);getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},1);
@@ -88,12 +88,12 @@ public class Main extends Activity {
         catch(Exception e){toast("Не удалось начать загрузку обновления");}
     }
     void showAuth(){chatId=null;root=baseRoot();LinearLayout card=column();card.setPadding(24,28,24,24);TextView logo=txt("YZITK",34,GREEN,true);logo.setGravity(Gravity.CENTER);card.addView(logo,lp(-1,58));TextView sub=txt("Личные сообщения без лишнего",14,MUTED,false);sub.setGravity(Gravity.CENTER);card.addView(sub,lp(-1,32));
-        email=field("Почта",false);pass=field("Пароль",true);username=field("Юзернейм (для регистрации)",false);card.addView(email);card.addView(pass);
-        Button mode=btn(register?"Уже есть аккаунт · Войти":"Создать аккаунт");mode.setOnClickListener(v->{register=!register;showAuth();});card.addView(mode,lp(-1,50));
+        email=field(phoneMode?"Телефон в международном формате (+49...)":"Почта",false);pass=field("Пароль",true);username=field("Юзернейм (для регистрации)",false);card.addView(email);if(!phoneMode)card.addView(pass);
+        Button mode=btn(register?"Уже есть аккаунт · Войти":"Создать аккаунт");mode.setOnClickListener(v->{register=!register;showAuth();});card.addView(mode,lp(-1,50));Button phone=btn(phoneMode?"Использовать почту":"Войти / зарегистрироваться по телефону");phone.setOnClickListener(v->{phoneMode=!phoneMode;showAuth();});card.addView(phone,lp(-1,48));
         if(register)card.addView(username);
         Button go=btn(register?"Зарегистрироваться":"Войти");go.setOnClickListener(v->auth());card.addView(go,lp(-1,52));root.addView(card,new LinearLayout.LayoutParams(-1,-2));setContentView(root);
     }
-    void auth(){String em=email.getText().toString().trim(),pw=pass.getText().toString(),un=register?username.getText().toString().trim().toLowerCase():"";if(em.isEmpty()||pw.isEmpty()||(register&&!un.matches("[a-z0-9_]{3,20}"))){toast("Проверь почту, пароль и юзернейм (3–20 символов)");return;}final boolean reg=register;runBg(()->{
+    void auth(){String em=email.getText().toString().trim(),pw=phoneMode?"":pass.getText().toString(),un=register?username.getText().toString().trim().toLowerCase():"";if(em.isEmpty()||(!phoneMode&&pw.isEmpty())||(phoneMode&&!em.matches("\\+[1-9][0-9]{7,14}"))||(register&&!un.matches("[a-z0-9_]{3,20}"))){toast(phoneMode?"Укажи номер в международном формате, например +491234567890":"Проверь почту, пароль и юзернейм (3–20 символов)");return;}final boolean reg=register;if(phoneMode){sendPhoneCode(em,un,reg);return;}runBg(()->{
         String b=DIRECT;JSONObject body=new JSONObject().put("email",em).put("password",pw);JSONObject r=requestOn(b,reg?"auth/v1/signup":"auth/v1/token?grant_type=password",body);
         JSONObject user=r.optJSONObject("user");if(user==null)user=r;String u=user.optString("id");String t=r.optString("access_token");String refresh=r.optString("refresh_token");
         if(t.isEmpty()){runOnUiThread(()->toast("Проверь почту для подтверждения регистрации, затем войди"));return;}
@@ -102,6 +102,7 @@ public class Main extends Activity {
         loadProfileBlocking();
         runOnUiThread(()->showChats());
     });}
+    void sendPhoneCode(String phone,String nick,boolean create){runBg(()->{requestOn(DIRECT,"auth/v1/otp",new JSONObject().put("phone",phone).put("create_user",true));runOnUiThread(()->{EditText code=field("Код из SMS",false);new AlertDialog.Builder(this).setTitle("Подтверждение номера").setMessage("Введи код из SMS, отправленного на "+phone).setView(code).setNegativeButton("Отмена",null).setPositiveButton("Подтвердить",(d,w)->runBg(()->{JSONObject r=requestOn(DIRECT,"auth/v1/verify",new JSONObject().put("phone",phone).put("token",code.getText().toString().trim()).put("type","sms"));String t=r.optString("access_token");JSONObject user=r.optJSONObject("user");String id=user==null?"":user.optString("id");if(t.isEmpty()||id.isEmpty())throw new Exception("Сервер не вернул сессию");saveSession(t,id,r.optString("refresh_token"),DIRECT);if(create){request("rest/v1/profiles","POST",new JSONObject().put("id",id).put("username",nick).put("display_name",nick),true);}loadProfileBlocking();runOnUiThread(()->showChats());})).show();});});}
     JSONObject requestOn(String host,String path,JSONObject data)throws Exception{String old=base;base=host;try{return request(path,"POST",data,false);}finally{base=old;}}
     void loadProfileBlocking()throws Exception{JSONArray a=array("rest/v1/profiles?select=*&id=eq."+enc(uid)+"&limit=1");if(a.length()==0)throw new Exception("Профиль не найден. Обратись к администратору.");me=a.getJSONObject(0);}
     void loadMe(){runBg(()->{loadProfileBlocking();runOnUiThread(()->showChats());});}
