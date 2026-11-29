@@ -1,92 +1,95 @@
 package app.golda.mesenger;
 
 import android.Manifest;
-import android.app.Activity;
-import android.content.Intent;
-import android.net.Uri;
-import android.os.Build;
-import android.os.Bundle;
-import android.view.View;
-import android.app.DownloadManager;
-import android.os.Environment;
-import android.content.Context;
-import android.webkit.*;
+import android.app.*;
+import android.content.*;
+import android.os.*;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.*;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.*;
+import org.json.*;
+import java.net.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
 
 public class Main extends Activity {
-    static final String URL = "https://appassets.androidplatform.net/assets/www/index.html";
-    androidx.webkit.WebViewAssetLoader loader;
-    WebView w;
-    ValueCallback<Uri[]> cb;
     static volatile boolean fg;
+    static final String KEY="sb_publishable_crUm-uK9Hs0o_xgD5eVdyg_TaOgO3lH";
+    static final String DIRECT="https://zuxvcqdttptahwinlnpz.supabase.co";
+    static final String[] PROXIES={"https://d5dgkfm514j6f8gd2fsi.g2n58e0c.apigw.yandexcloud.net","https://qwen-8-na41ghp7kcc8.levshlapa919-a11y.deno.net","https://golda-api.levshlapa919.workers.dev"};
+    static final int BG=Color.rgb(5,11,7), PANEL=Color.rgb(13,25,17), GREEN=Color.rgb(61,255,133), MUTED=Color.rgb(145,164,150);
+    LinearLayout root, body, header; EditText email,pass,username,composer; ScrollView scroll,msgScroll;
+    String token="",uid="",base=DIRECT,chatId=null; JSONObject me; JSONArray chats=new JSONArray(), messages=new JSONArray();
+    Handler handler=new Handler(Looper.getMainLooper()); boolean register=false, busy=false;
+    Runnable poll=()->{if(!token.isEmpty()&&!busy){if(chatId==null)loadChats();else loadMessages(chatId);}handler.postDelayed(this.poll,10000);};
 
-    class Bridge {
-        @JavascriptInterface public String token() { return getSharedPreferences("golda", MODE_PRIVATE).getString("tok", ""); }
-        @JavascriptInterface public String uid() { return getSharedPreferences("golda", MODE_PRIVATE).getString("uid", ""); }
-        @JavascriptInterface public void setup(String base, String key, String tok, String uid) {
-            android.content.SharedPreferences p = getSharedPreferences("golda", MODE_PRIVATE);
-            if (!tok.equals(p.getString("tok", ""))) p.edit().putString("last", "").apply();
-            p.edit().putString("base", base).putString("key", key).putString("tok", tok).putString("uid", uid).apply();
-            startSvc();
-        }
-        @JavascriptInterface public void muted(String csv) { getSharedPreferences("golda", MODE_PRIVATE).edit().putString("muted", csv).apply(); }
-        @JavascriptInterface public void logout() { getSharedPreferences("golda", MODE_PRIVATE).edit().clear().apply(); stopService(new Intent(Main.this, Notif.class)); }
+    @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);getWindow().getDecorView().setSystemUiVisibility(0);getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},1);
+        android.content.SharedPreferences p=getSharedPreferences("golda",MODE_PRIVATE);token=p.getString("tok","");uid=p.getString("uid","");base=p.getString("base",DIRECT);if(!p.getString("key","").isEmpty()){} 
+        if(token.isEmpty())showAuth();else loadMe();
     }
-    void startSvc() {
-        try { Intent s = new Intent(this, Notif.class); if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s); } catch (Throwable e) { }
+    @Override protected void onResume(){super.onResume();fg=true;handler.postDelayed(poll,10000);}
+    @Override protected void onPause(){fg=false;handler.removeCallbacks(poll);super.onPause();}
+    @Override public void onBackPressed(){if(chatId!=null){chatId=null;showChats();}else super.onBackPressed();}
+    void startNotif(){try{Intent s=new Intent(this,Notif.class);if(Build.VERSION.SDK_INT>=26)startForegroundService(s);else startService(s);}catch(Exception ignored){}}
+    void saveSession(String t,String u,String refresh,String b){token=t;uid=u;base=b;getSharedPreferences("golda",MODE_PRIVATE).edit().putString("tok",t).putString("uid",u).putString("base",b).putString("key",KEY).putString("refresh",refresh==null?"":refresh).putString("last","").apply();startNotif();}
+    void clearSession(){token="";uid="";chatId=null;getSharedPreferences("golda",MODE_PRIVATE).edit().clear().apply();stopService(new Intent(this,Notif.class));}
+    void runBg(Runnable r){if(busy)return;busy=true;new Thread(()->{try{r.run();}catch(Exception e){runOnUiThread(()->toast(msg(e)));}finally{busy=false;}},"native-api").start();}
+    String msg(Exception e){String s=e.getMessage()==null?"Ошибка соединения":e.getMessage();if(s.contains("Invalid login credentials"))return "Неверная почта или пароль";if(s.contains("User already registered"))return "Эта почта уже зарегистрирована";if(s.contains("duplicate key"))return "Этот юзернейм уже занят";return s;}
+    JSONObject request(String path,String method,JSONObject data,boolean auth)throws Exception{
+        Exception last=null;String[] hosts=new String[]{base,DIRECT,PROXIES[0],PROXIES[1],PROXIES[2]};
+        for(String host:hosts){if(host==null||host.isEmpty())continue;HttpURLConnection c=null;try{
+            URL u=new URL(host.replaceAll("/+$","")+"/"+path.replaceAll("^/+",""));c=(HttpURLConnection)u.openConnection();c.setRequestMethod(method);c.setConnectTimeout(9000);c.setReadTimeout(12000);c.setRequestProperty("apikey",KEY);c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("Accept","application/json");
+            if(auth&&!token.isEmpty())c.setRequestProperty("Authorization","Bearer "+token);else c.setRequestProperty("Authorization","Bearer "+KEY);
+            if(data!=null){c.setDoOutput(true);try(OutputStream o=c.getOutputStream()){o.write(data.toString().getBytes(StandardCharsets.UTF_8));}}
+            int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();if(in!=null){byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);}String text=out.toString("UTF-8");
+            if(code<200||code>=300)throw new Exception(text.isEmpty()?"HTTP "+code:text);
+            if(text.isEmpty())return new JSONObject();return text.trim().startsWith("[")?new JSONObject().put("array",new JSONArray(text)):new JSONObject(text);
+        }catch(Exception e){last=e;}finally{if(c!=null)c.disconnect();}}
+        throw last==null?new Exception("Нет соединения с сервером"):last;
     }
-    @Override protected void onResume() { super.onResume(); fg = true; }
-    @Override protected void onPause() { fg = false; super.onPause(); }
-
-    @Override protected void onCreate(Bundle b) {
-        super.onCreate(b);
-        if (Build.VERSION.SDK_INT >= 23) requestPermissions(Build.VERSION.SDK_INT >= 33 ? new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA, "android.permission.POST_NOTIFICATIONS"} : new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA}, 1);
-        w = new WebView(this);
-        setContentView(w);
-        loader = new androidx.webkit.WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", new androidx.webkit.WebViewAssetLoader.AssetsPathHandler(this)).build();
-        WebSettings s = w.getSettings();
-        s.setUserAgentString(s.getUserAgentString() + " GoldaApp/1.4");
-        s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
-        s.setAllowFileAccess(true); s.setAllowContentAccess(true); s.setDatabaseEnabled(true);
-        CookieManager.getInstance().setAcceptCookie(true);
-        w.setBackgroundColor(0xFF050B07);
-        w.setWebViewClient(new WebViewClient() {
-            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                return loader.shouldInterceptRequest(r.getUrl());
-            }
-            @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-                if (r.isForMainFrame() && !r.getUrl().getHost().equals("appassets.androidplatform.net")) v.loadUrl("file:///android_asset/offline.html");
-            }
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                Uri u = r.getUrl();
-                if (u.getHost() != null && (u.getHost().equals("appassets.androidplatform.net") || u.getHost().endsWith("supabase.co"))) return false;
-                startActivity(new Intent(Intent.ACTION_VIEW, u)); return true;
-            }
-        });
-        w.setWebChromeClient(new WebChromeClient() {
-            @Override public void onPermissionRequest(PermissionRequest r) { runOnUiThread(() -> r.grant(r.getResources())); }
-            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> c, FileChooserParams p) {
-                if (cb != null) cb.onReceiveValue(null);
-                cb = c;
-                try { startActivityForResult(p.createIntent(), 7); } catch (Exception e) { cb = null; return false; }
-                return true;
-            }
-        });
-        w.setDownloadListener((url, ua, cd, mime, len) -> {
-            try {
-                DownloadManager.Request q = new DownloadManager.Request(Uri.parse(url));
-                q.setMimeType(mime); q.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                q.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, URLUtil.guessFileName(url, cd, mime));
-                ((DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE)).enqueue(q);
-            } catch (Exception e) { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
-        });
-        w.addJavascriptInterface(new Bridge(), "GoldaNative");
-        w.loadUrl(URL);
+    JSONArray array(String path)throws Exception{JSONObject r=request(path,"GET",null,true);return r.optJSONArray("array")==null?new JSONArray():r.optJSONArray("array");}
+    String enc(String s){try{return URLEncoder.encode(s,"UTF-8");}catch(Exception e){return s;}}
+    void showAuth(){chatId=null;root=baseRoot();LinearLayout card=column();card.setPadding(24,28,24,24);TextView logo=txt("YZITK",34,GREEN,true);logo.setGravity(Gravity.CENTER);card.addView(logo,lp(-1,58));TextView sub=txt("Личные сообщения без лишнего",14,MUTED,false);sub.setGravity(Gravity.CENTER);card.addView(sub,lp(-1,32));
+        email=field("Почта",false);pass=field("Пароль",true);username=field("Юзернейм (для регистрации)",false);card.addView(email);card.addView(pass);
+        Button mode=btn(register?"Уже есть аккаунт · Войти":"Создать аккаунт");mode.setOnClickListener(v->{register=!register;showAuth();});card.addView(mode,lp(-1,50));
+        if(register)card.addView(username);
+        Button go=btn(register?"Зарегистрироваться":"Войти");go.setOnClickListener(v->auth());card.addView(go,lp(-1,52));root.addView(card,new LinearLayout.LayoutParams(-1,-2));setContentView(root);
     }
-
-    @Override protected void onActivityResult(int rq, int rs, Intent d) {
-        if (rq == 7 && cb != null) { cb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(rs, d)); cb = null; }
-    }
-
-    @Override public void onBackPressed() { if (w.canGoBack()) w.goBack(); else super.onBackPressed(); }
+    void auth(){String em=email.getText().toString().trim(),pw=pass.getText().toString(),un=register?username.getText().toString().trim().toLowerCase():"";if(em.isEmpty()||pw.isEmpty()||(register&&!un.matches("[a-z0-9_]{3,20}"))){toast("Проверь почту, пароль и юзернейм (3–20 символов)");return;}final boolean reg=register;runBg(()->{
+        String b=DIRECT;JSONObject body=new JSONObject().put("email",em).put("password",pw);JSONObject r=requestOn(b,reg?"auth/v1/signup":"auth/v1/token?grant_type=password",body);
+        JSONObject user=r.optJSONObject("user");if(user==null)user=r;String u=user.optString("id");String t=r.optString("access_token");String refresh=r.optString("refresh_token");
+        if(t.isEmpty()){runOnUiThread(()->toast("Проверь почту для подтверждения регистрации, затем войди"));return;}
+        base=b;saveSession(t,u,refresh,b);
+        if(reg){JSONObject p=new JSONObject().put("id",u).put("email",em).put("username",un).put("display_name",un);request("rest/v1/profiles","POST",p,true);}
+        loadProfileBlocking();
+        runOnUiThread(()->showChats());
+    });}
+    JSONObject requestOn(String host,String path,JSONObject data)throws Exception{String old=base;base=host;try{return request(path,"POST",data,false);}finally{base=old;}}
+    void loadProfileBlocking()throws Exception{JSONArray a=array("rest/v1/profiles?select=*&id=eq."+enc(uid)+"&limit=1");if(a.length()==0)throw new Exception("Профиль не найден. Обратись к администратору.");me=a.getJSONObject(0);}
+    void loadMe(){runBg(()->{loadProfileBlocking();runOnUiThread(()->showChats());});}
+    LinearLayout baseRoot(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setBackgroundColor(BG);return l;}
+    LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);return l;}
+    LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.HORIZONTAL);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
+    TextView txt(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);return t;}
+    EditText field(String hint,boolean secret){EditText e=new EditText(this);e.setSingleLine(true);e.setHint(hint);e.setHintTextColor(MUTED);e.setTextColor(Color.WHITE);e.setTextSize(16);e.setPadding(16,8,16,8);e.setBackground(shape(PANEL,14));LinearLayout.LayoutParams p=lp(-1,54);p.bottomMargin=12;e.setLayoutParams(p);if(secret)e.setInputType(129);return e;}
+    GradientDrawable shape(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(radius);return d;}
+    Button btn(String s){Button b=new Button(this);b.setText(s);b.setTextColor(BG);b.setTextSize(14);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setAllCaps(false);b.setBackground(shape(GREEN,16));return b;}
+    LinearLayout.LayoutParams lp(int w,int h){return new LinearLayout.LayoutParams(w,h);}
+    void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
+    void top(String title,String action,Runnable click){header=row();header.setPadding(18,8,12,8);header.setBackgroundColor(PANEL);TextView t=txt(title,22,GREEN,true);header.addView(t,new LinearLayout.LayoutParams(0,58,1));if(action!=null){Button b=btn(action);b.setOnClickListener(v->click.run());header.addView(b,lp(-2,46));}root.addView(header);}
+    void showChats(){if(me==null){loadMe();return;}chatId=null;root=baseRoot();top("YZITK","＋",this::newChat);TextView who=txt((me.optString("display_name",me.optString("username"))+"  ·  @"+me.optString("username")),13,MUTED,false);who.setPadding(18,12,18,12);root.addView(who);scroll=new ScrollView(this);body=column();body.setPadding(12,4,12,24);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));Button logout=btn("Выйти из аккаунта");logout.setOnClickListener(v->{clearSession();me=null;showAuth();});root.addView(logout,lp(-1,48));setContentView(root);loadChats();}
+    void loadChats(){if(token.isEmpty())return;runBg(()->{JSONArray rows=array("rest/v1/chat_members?select=chat_id,chats(id,type,name,created_at,chat_members(user_id,profiles(id,username,display_name,avatar_url)))&user_id=eq."+enc(uid));JSONArray parsed=new JSONArray();for(int i=0;i<rows.length();i++){JSONObject chat=rows.getJSONObject(i).optJSONObject("chats");if(chat!=null)parsed.put(chat);}chats=parsed;runOnUiThread(()->paintChats());});}
+    String chatTitle(JSONObject c){if("group".equals(c.optString("type")))return c.optString("name","Группа");JSONArray ms=c.optJSONArray("chat_members");if(ms!=null)for(int i=0;i<ms.length();i++){JSONObject p=ms.optJSONObject(i).optJSONObject("profiles");if(p!=null&&!uid.equals(p.optString("id")))return p.optString("display_name",p.optString("username","Чат"));}return "Личный чат";}
+    void paintChats(){if(body==null)return;body.removeAllViews();if(chats.length()==0){TextView empty=txt("Пока нет чатов. Нажми ＋, чтобы найти человека.",15,MUTED,false);empty.setPadding(16,32,16,32);body.addView(empty);return;}for(int i=0;i<chats.length();i++){JSONObject c=chats.optJSONObject(i);String id=c.optString("id");LinearLayout item=row();item.setPadding(14,12,14,12);item.setBackground(shape(PANEL,16));LinearLayout.LayoutParams ip=lp(-1,76);ip.bottomMargin=8;TextView avatar=txt(chatTitle(c).substring(0,1).toUpperCase(),22,GREEN,true);avatar.setGravity(Gravity.CENTER);avatar.setBackground(shape(BG,40));item.addView(avatar,lp(48,48));LinearLayout info=column();info.setPadding(14,0,0,0);info.addView(txt(chatTitle(c),16,Color.WHITE,true));info.addView(txt("Открыть переписку",12,MUTED,false));item.addView(info,new LinearLayout.LayoutParams(0,-2,1));item.setOnClickListener(v->openChat(id,chatTitle(c)));body.addView(item,ip);}}
+    void openChat(String id,String title){chatId=id;root=baseRoot();top("‹  "+title,"Обновить",()->loadMessages(id));msgScroll=new ScrollView(this);body=column();body.setPadding(12,12,12,12);msgScroll.addView(body);root.addView(msgScroll,new LinearLayout.LayoutParams(-1,0,1));LinearLayout bar=row();bar.setPadding(8,6,8,8);composer=field("Сообщение…",false);bar.addView(composer,new LinearLayout.LayoutParams(0,52,1));Button send=btn("➤");send.setOnClickListener(v->sendMessage());bar.addView(send,lp(64,50));root.addView(bar);setContentView(root);loadMessages(id);}
+    void loadMessages(String id){runBg(()->{JSONArray a=array("rest/v1/messages?select=*&chat_id=eq."+enc(id)+"&order=created_at.asc&limit=300");messages=a;runOnUiThread(()->paintMessages());});}
+    void paintMessages(){if(body==null)return;body.removeAllViews();for(int i=0;i<messages.length();i++){JSONObject m=messages.optJSONObject(i);boolean own=uid.equals(m.optString("sender_id"));LinearLayout wrap=row();wrap.setGravity(own?Gravity.RIGHT:Gravity.LEFT);TextView bubble=txt(m.optString("content"),15,Color.WHITE,false);bubble.setPadding(14,10,14,10);bubble.setMaxWidth((int)(getResources().getDisplayMetrics().widthPixels*.78));bubble.setBackground(shape(own?Color.rgb(20,65,39):PANEL,16));wrap.addView(bubble);LinearLayout.LayoutParams p=lp(-1,-2);p.bottomMargin=8;body.addView(wrap,p);}msgScroll.post(()->msgScroll.fullScroll(View.FOCUS_DOWN));}
+    void sendMessage(){String text=composer.getText().toString().trim(),id=chatId;if(text.isEmpty()||id==null)return;composer.setText("");runBg(()->{JSONObject d=new JSONObject().put("chat_id",id).put("sender_id",uid).put("content",text);request("rest/v1/messages","POST",d,true);loadMessages(id);});}
+    void newChat(){LinearLayout box=column();EditText q=field("Юзернейм человека",false);box.addView(q);new AlertDialog.Builder(this).setTitle("Новый чат").setView(box).setNegativeButton("Отмена",null).setPositiveButton("Найти", (d,w)->searchUser(q.getText().toString().trim().toLowerCase())).show();}
+    void searchUser(String q){if(q.length()<2){toast("Введи минимум 2 символа");return;}runBg(()->{JSONArray a=array("rest/v1/profiles?select=id,username,display_name&id=neq."+enc(uid)+"&username=ilike.*"+enc(q)+"*&limit=20");if(a.length()==0){runOnUiThread(()->toast("Пользователь не найден"));return;}String[] labels=new String[a.length()];for(int i=0;i<a.length();i++){JSONObject p=a.getJSONObject(i);labels[i]=p.optString("display_name",p.optString("username"))+"  @"+p.optString("username");}runOnUiThread(()->new AlertDialog.Builder(this).setTitle("Выбери пользователя").setItems(labels,(d,n)->createDirect(a.optJSONObject(n))).show());});}
+    void createDirect(JSONObject user){runBg(()->{JSONObject c=request("rest/v1/chats?select=id","POST",new JSONObject().put("type","direct").put("created_by",uid),true);JSONArray ar=new JSONArray().put(new JSONObject().put("chat_id",c.getString("id")).put("user_id",uid)).put(new JSONObject().put("chat_id",c.getString("id")).put("user_id",user.getString("id")));request("rest/v1/chat_members","POST",new JSONObject().put("rows",ar),true);runOnUiThread(()->openChat(c.optString("id"),user.optString("display_name",user.optString("username"))));});}
 }
