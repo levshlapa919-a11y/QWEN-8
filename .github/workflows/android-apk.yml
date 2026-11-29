@@ -29,8 +29,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      # Keep the debug signing identity between builds so Android can install
-      # each APK as an update instead of treating it as a different app.
+      # Reuse the same test signing key so Android accepts each APK as an update.
       - name: Restore stable test signing key
         uses: actions/cache@v4
         with:
@@ -56,8 +55,8 @@ jobs:
           p = 'app/build.gradle'
           s = open(p, encoding='utf-8').read()
           n = os.environ['GITHUB_RUN_NUMBER']
-          s, a = re.subn(r'versionCode\\s+\\d+', 'versionCode ' + n, s, count=1)
-          s, b = re.subn(r'versionName\\s+"[^"]+"', 'versionName "1.0.' + n + '"', s, count=1)
+          s, a = re.subn(r'versionCode\s+\d+', 'versionCode ' + n, s, count=1)
+          s, b = re.subn(r'versionName\s+"[^"]+"', 'versionName "1.0.' + n + '"', s, count=1)
           if not a or not b:
               raise SystemExit('Could not set Android version in app/build.gradle')
           open(p, 'w', encoding='utf-8').write(s)
