@@ -20,7 +20,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.regex.*;
 
-public class Main extends Activity {\n    static class ApiException extends Exception { ApiException(String m){super(m);} }
+public class Main extends Activity {
+    static class ApiException extends Exception { ApiException(String m){super(m);} }
     static volatile boolean fg;
     static final String KEY="sb_publishable_crUm-uK9Hs0o_xgD5eVdyg_TaOgO3lH";
     static final String DIRECT="https://zuxvcqdttptahwinlnpz.supabase.co";
