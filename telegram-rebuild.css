@@ -146,3 +146,14 @@ button{font-family:inherit; -webkit-tap-highlight-color:transparent}
 }
 @media(min-width:761px){#app .main{display:flex!important}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+#s2Top .tb .tg-quick-create{width:38px!important;height:38px!important;border-radius:50%!important;background:var(--tg-hover)!important;color:var(--tg-blue)!important;border:0!important;display:grid!important;place-items:center!important}
+#s2Top .tb .tg-quick-create:hover{background:color-mix(in srgb,var(--tg-blue) 15%,transparent)!important}
+#s2Top .tb .tg-quick-create svg{stroke:currentColor!important}
+#profileOverlay .modal{max-height:min(90dvh,760px)!important;overflow:auto!important;padding:20px!important}
+#profileOverlay .pf-ava{padding:10px 0 18px!important}
+#profileOverlay .pf-ava .ava.l{width:104px!important;height:104px!important;border-radius:50%!important}
+#profileOverlay .lbl{font-size:12px!important;letter-spacing:0!important;text-transform:none!important;color:var(--tg-muted)!important}
+#profileOverlay .inp{min-height:44px!important}
+#profileOverlay #pfSave{margin-top:16px!important}
+@media(max-width:760px){#s2Top .tb .tg-quick-create{width:34px!important;height:34px!important}#s2Top .tb{gap:2px!important}}
