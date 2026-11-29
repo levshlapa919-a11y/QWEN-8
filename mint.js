@@ -332,8 +332,10 @@
 
   /* ================= Рынок NFT ================= */
   const art = (g, sn) => {
-    const item = svg(g || {});
-    return '<div class="mx-art mx-art-v2" style="--gift-bg:'+ (g && g.bg1 ? E(g.bg1) : 'hsl('+tone(g && g.rarity || 'common',h32(g && g.name || '')).bd+' 52% 23%)') +'">' + item + (sn ? '<span class="mx-sn">#'+E(sn)+'</span>' : '') + '</div>';
+    g = g || {};
+    const url = /^https?:\/\//i.test(String(g.image_url || '')) ? String(g.image_url) : '';
+    const item = url ? '<img class="mx-art-img mx-art-real" src="'+E(url)+'" alt="'+E(g.name || 'NFT')+'" loading="lazy" decoding="async">' : svg(g);
+    return '<div class="mx-art mx-art-v2" style="--gift-bg:'+ (g.bg1 ? E(g.bg1) : 'hsl('+tone(g.rarity || 'common',h32(g.name || '')).bd+' 52% 23%)') +'">' + item + (sn ? '<span class="mx-sn">#'+E(sn)+'</span>' : '') + '</div>';
   };
   function market() {
     const S = { tab: 'shop', q: '', rar: '', sort: 'new', items: [], mine: [], collections: [], st: null, bal: null, hist: [], req: 0, coreLoaded: false, loaded: {}, loading: true };
