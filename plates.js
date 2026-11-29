@@ -340,7 +340,6 @@
   }, 500);
   window.GoldaPlates = { open, decorateOwn, plate };
 
-  #plPlay3d{width:100%;display:flex;align-items:center;gap:12px;margin:12px 0;padding:13px 15px;border:1px solid rgba(86,166,255,.42);border-radius:15px;background:linear-gradient(115deg,#183b58,#182b42);color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-  #plPlay3d>span:first-child{font-size:27px}#plPlay3d>span:nth-child(2){display:grid;gap:3px;flex:1}#plPlay3d b{font-size:15px}#plPlay3d small{font-size:11px;opacity:.72}#plPlay3d i{font-size:25px;font-style:normal;opacity:.8}
+  const style = document.createElement('style'); style.textContent = "  #plPlay3d{width:100%;display:flex;align-items:center;gap:12px;margin:12px 0;padding:13px 15px;border:1px solid rgba(86,166,255,.42);border-radius:15px;background:linear-gradient(115deg,#183b58,#182b42);color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18)}\n  #plPlay3d>span:first-child{font-size:27px}#plPlay3d>span:nth-child(2){display:grid;gap:3px;flex:1}#plPlay3d b{font-size:15px}#plPlay3d small{font-size:11px;opacity:.72}#plPlay3d i{font-size:25px;font-style:normal;opacity:.8}"; document.head.appendChild(style);
 
 })();
