@@ -391,9 +391,21 @@
     d.innerHTML = `<h1 id="s2H">${t('chats')}</h1><div class="tb"><button id="s2News" type="button" aria-label="${t('news')}">${ic('news', 28, 2)}<b class="bd" hidden></b></button><button id="s2Plus" type="button" aria-label="${t('new_chat')}">${ic('plus', 30, 2.6)}</button></div>`;
     side.insertBefore(d, side.firstChild);
     Q('#s2News').onclick = () => { const c = feedChat(); if (c) G(() => openChat(c.id)); else tst(t('no_feed')); };
-    Q('#s2Plus').onclick = async () => {
-      const v = await choose(t('new_chat'), [['chat', t('new_chat')], ['group', t('new_group')], ['story', t('add_story')]]);
-      if (v === 'chat') Q('#btnNewChat') && Q('#btnNewChat').click(); else if (v === 'group') Q('#btnNewGroup') && Q('#btnNewGroup').click(); else if (v === 'story') storiesPage();
+    Q('#s2Plus').onclick = () => {
+      sheet(`
+        <div class="tg-create-head"><span class="tg-create-mark">${ic('plus',22,2.4)}</span><div><h3>Создать</h3><p>Начни новое общение</p></div></div>
+        <button class="tg-create-option" type="button" data-create="chat"><span class="tg-create-icon blue">${ic('user',23)}</span><span><b>Новый чат</b><small>Написать человеку лично</small></span>${ic('chev',19)}</button>
+        <button class="tg-create-option" type="button" data-create="group"><span class="tg-create-icon green">${ic('users',23)}</span><span><b>Новая группа</b><small>Общаться вместе с друзьями</small></span>${ic('chev',19)}</button>
+        <button class="tg-create-option" type="button" data-create="story"><span class="tg-create-icon violet">${ic('image',23)}</span><span><b>Добавить историю</b><small>Поделиться фото или моментом</small></span>${ic('chev',19)}</button>
+      `, (ov, close) => {
+        ov.addEventListener('click', e => {
+          const b = e.target.closest('[data-create]'); if (!b) return;
+          const action = b.dataset.create; close();
+          if (action === 'chat') Q('#btnNewChat') && Q('#btnNewChat').click();
+          else if (action === 'group') Q('#btnNewGroup') && Q('#btnNewGroup').click();
+          else if (action === 'story') storiesPage();
+        });
+      });
     };
   }
   function storyCard() {
