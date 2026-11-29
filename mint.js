@@ -211,7 +211,7 @@
   }
   window.GoldaArt = { svg, h32, bg: bgc };
   /* старый набор мультяшных значков больше не нужен */
-  window.giftSVG = n => svg({ name: n, rarity: 'rare' });
+  /* giftSVG is provided by gifticons.js; preserve the real collection-specific illustrations. */
 
   /* ================= Очистка интерфейса от эмодзи (только элементы интерфейса, не переписка) ================= */
   const EMO = /(?:\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*|\uFE0F)/gu;
@@ -314,7 +314,7 @@
   }
 
   /* ================= Рынок NFT ================= */
-  const art = (g, sn) => { const detailed = G(() => window.giftSVG && window.giftSVG(g && g.name)); return `<div class="mx-art r-${E(g.rarity)}" style="background:${bgOf(g)}">${detailed || svg(g)}${sn ? `<span class="mx-sn">#${sn}</span>` : ''}</div>`; };
+  const art = (g, sn) => { const url = g && /^https:\/\//i.test(String(g.image_url || '')) ? String(g.image_url) : ''; const detailed = G(() => window.giftSVG && window.giftSVG(g && g.name)); return `<div class="mx-art r-${E(g && g.rarity)}" style="background:${bgOf(g)}">${url ? `<img class="mx-art-img" src="${E(url)}" alt="${E(g.name || 'Коллекционный подарок')}" loading="lazy" decoding="async" onerror="this.style.display='none'">` : ''}${detailed || svg(g)}${sn ? `<span class="mx-sn">#${sn}</span>` : ''}</div>`; };
   function market() {
     const S = { tab: 'shop', q: '', rar: '', sort: 'new', items: [], mine: [], st: null, bal: null };
     PG().open('market', {
