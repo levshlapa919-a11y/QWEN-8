@@ -179,8 +179,23 @@
       o += `<defs>${metalDefs(id, T)}<radialGradient id="${id}f" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${hsl(g, s - 10, 62)}"/><stop offset="1" stop-color="${hsl(g, s, 16)}"/></radialGradient></defs>
 <circle cx="50" cy="48" r="33" fill="url(#${id}m)"/><circle cx="50" cy="48" r="29.500" fill="url(#${id}n)"/><circle cx="50" cy="48" r="25" fill="url(#${id}f)"/>${studs}
 <polygon points="${P2(st)}" fill="url(#${id}m)" stroke="rgba(0,0,0,.35)" stroke-width=".6"/><circle cx="50" cy="48" r="4.200" fill="${hsl(g + 10, 90, 78)}"/><circle cx="48.800" cy="46.800" r="1.400" fill="#fff"/>`;
-    } else { // ring
-      o += `<defs>${metalDefs(id, T)}<radialGradient id="${id}t" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${hsl(g, s - 10, 90)}"/><stop offset="1" stop-color="${hsl(g, s, 58)}"/></radialGradient></defs>
+    } else if (kind === 'crown') {
+      const pts=[]; for(let i=0;i<9;i++){const x=25+i*6.25,y=[62,47,62,39,62,47,62,39,62][i];pts.push(x+','+y);}
+      o += `<defs>${metalDefs(id,T)}</defs><path d="M25 62 20 34 39 48 50 24 61 48 80 34 75 62Z" fill="url(#${id}m)" stroke="${hsl(g, s, 88)}" stroke-width="1.2"/><path d="M25 62h50v10H25z" fill="url(#${id}n)"/><circle cx="50" cy="24" r="4" fill="${hsl(g+35,90,82)}"/><circle cx="20" cy="34" r="3" fill="#fff"/><circle cx="80" cy="34" r="3" fill="#fff"/>`;
+    } else if (kind === 'flower') {
+      o += `<defs><radialGradient id="${id}p"><stop stop-color="${hsl(g+35,95,88)}"/><stop offset="1" stop-color="${hsl(g,s,54)}"/></radialGradient></defs><g fill="url(#${id}p)" stroke="#fff" stroke-opacity=".55" stroke-width=".8">${Array.from({length:8},(_,i)=>`<ellipse cx="50" cy="31" rx="9" ry="19" transform="rotate(${i*45} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="11" fill="${hsl(g+45,85,78)}"/><circle cx="50" cy="50" r="4" fill="#fff"/>`;
+    } else if (kind === 'lantern') {
+      o += `<defs>${metalDefs(id,T)}<radialGradient id="${id}fl"><stop stop-color="#fff8c4"/><stop offset="1" stop-color="${hsl(g+28,95,62)}" stop-opacity=".2"/></radialGradient></defs><path d="M39 31Q50 22 61 31L68 42V67L61 77H39L32 67V42Z" fill="url(#${id}m)"/><path d="M38 43h24v23H38z" fill="url(#${id}fl)" stroke="#fff" stroke-opacity=".65"/><path d="M44 31q6-13 12 0M50 24v-7M35 42h30M35 68h30" fill="none" stroke="url(#${id}n)" stroke-width="3" stroke-linecap="round"/>`;
+    } else if (kind === 'clock') {
+      o += `<defs>${metalDefs(id,T)}</defs><circle cx="50" cy="49" r="30" fill="url(#${id}m)"/><circle cx="50" cy="49" r="24" fill="${hsl(g,s,22)}" stroke="${hsl(g,s,88)}" stroke-width="1.5"/><circle cx="50" cy="49" r="19" fill="none" stroke="#fff" stroke-opacity=".45" stroke-dasharray="1 4" stroke-width="2"/><path d="M50 33v17l12 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="49" r="3" fill="#fff"/><path d="M42 19h16" stroke="url(#${id}m)" stroke-width="5" stroke-linecap="round"/>`;
+    } else if (kind === 'shell') {
+      let ribs='';for(let i=0;i<9;i++){const x=28+i*5.5;ribs+=`<path d="M50 73Q${x} 49 ${x} 32"/>`;}
+      o += `<path d="M24 70Q18 40 50 25Q82 40 76 70Q50 86 24 70Z" fill="${hsl(g,s,50)}" stroke="#fff" stroke-width="1.4"/><path d="M24 70Q18 40 50 25Q82 40 76 70Q50 86 24 70Z" fill="url(#${id}n)" opacity=".55"/><g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5">${ribs}</g><ellipse cx="50" cy="72" rx="26" ry="5" fill="${hsl(g,s,78)}"/>`;
+    } else if (kind === 'butterfly') {
+      o += `<defs><linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${hsl(g+30,s,82)}"/><stop offset="1" stop-color="${hsl(g,s,42)}"/></linearGradient></defs><path d="M48 47C28 15 13 29 22 51Q29 68 48 55C31 66 29 84 41 80Q50 75 50 56C69 15 87 29 78 51Q71 68 52 55C69 66 71 84 59 80Q50 75 50 56Z" fill="url(#${id}w)" stroke="#fff" stroke-opacity=".7" stroke-width="1.4"/><path d="M50 42v35M49 43q-8-12-10-10M51 43q8-12 10-10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="46" r="4" fill="#fff" opacity=".6"/><circle cx="66" cy="46" r="4" fill="#fff" opacity=".6"/>`;
+    } else if (kind === 'scepter') {
+      o += `<defs>${metalDefs(id,T)}</defs><path d="M47 36h6v42h-6z" fill="url(#${id}m)"/><path d="M42 75h16v6H42z" fill="url(#${id}n)"/><path d="M50 18 58 31 50 44 42 31Z" fill="${hsl(g+25,s,72)}" stroke="#fff" stroke-width="1.5"/><circle cx="50" cy="31" r="4" fill="#fff" opacity=".7"/><path d="M39 44h22" stroke="url(#${id}m)" stroke-width="4" stroke-linecap="round"/>`;
+    } else if (kind === 'ring') {      o += `<defs>${metalDefs(id, T)}<radialGradient id="${id}t" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${hsl(g, s - 10, 90)}"/><stop offset="1" stop-color="${hsl(g, s, 58)}"/></radialGradient></defs>
 <circle cx="50" cy="60" r="23" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="9"/><circle cx="50" cy="58" r="23" fill="none" stroke="url(#${id}m)" stroke-width="8"/><circle cx="50" cy="58" r="19.500" fill="none" stroke="url(#${id}n)" stroke-width="1.500" opacity=".8"/>
 <path d="M42 38 L50 33 L58 38 L56 44 L44 44Z" fill="url(#${id}m)"/><g>${gemShape(50, 28, 13, T, id)}</g>`;
     }
@@ -190,7 +205,7 @@
     g = g || {}; const nm = String(g.name || ''), rar = g.rarity || 'common', key = nm + '|' + rar;
     if (ART2[key]) return ART2[key];
     const hsh = h32(nm), id = 'q' + hsh.toString(36), T = tone(rar, hsh), ln = nm.toLowerCase();
-    let kind = ['gem', 'orb', 'crystal', 'medal', 'ring'][hsh % 5];
+    let kind = ['gem','orb','crystal','medal','ring','crown','flower','lantern','clock','shell','butterfly','scepter'][hsh % 12];
     if (/ring|signet|bracelet/.test(ln)) kind = 'ring';
     else if (/orb|ball|globe|moon|eye|planet|галакт|jar|crystal ball/.test(ln)) kind = 'orb';
     else if (/shard|crystal|ion|astral|frost|star|спектр/.test(ln)) kind = 'crystal';
@@ -315,25 +330,8 @@
 
   /* ================= Рынок NFT ================= */
   const art = (g, sn) => {
-    const name = String(g && g.name || 'Collectible');
-    let hash = 2166136261;
-    for (let i = 0; i < name.length; i++) hash = Math.imul(hash ^ name.charCodeAt(i), 16777619) >>> 0;
-    const palettes = {
-      common: ['#9bb9d2','#e8f4ff','#477ba8'], uncommon: ['#75cdb7','#e4fff5','#278b75'],
-      rare: ['#829df7','#e9edff','#5368ca'], epic: ['#bd8af0','#f7eaff','#8050bd'],
-      legendary: ['#f0bd68','#fff1d2','#b87924']
-    };
-    const p = palettes[g && g.rarity] || palettes.rare, id = 'gift' + hash.toString(36);
-    const family = hash % 6;
-    const motifs = [
-      '<path d="M90 34 130 76 112 139 68 139 50 76Z" fill="url(#' + id + 'g)" stroke="white" stroke-opacity=".8" stroke-width="3"/><path d="m90 34 0 105M50 76h80M50 76l40 63 40-63" fill="none" stroke="white" stroke-opacity=".62" stroke-width="3"/>',
-      '<rect x="48" y="76" width="84" height="62" rx="13" fill="url(#' + id + 'g)" stroke="white" stroke-opacity=".8" stroke-width="3"/><path d="M90 76v62M48 98h84M90 76c-29 0-38-27-20-30 15-3 20 30 20 30Zm0 0c29 0 38-27 20-30-15-3-20 30-20 30Z" fill="none" stroke="white" stroke-width="5" stroke-linejoin="round"/>',
-      '<circle cx="90" cy="91" r="48" fill="none" stroke="white" stroke-opacity=".82" stroke-width="7"/><circle cx="90" cy="91" r="29" fill="url(#' + id + 'g)"/><path d="m90 51 9 28 29 12-29 10-9 29-10-29-28-10 28-12Z" fill="white" fill-opacity=".72"/>',
-      '<path d="m42 117 12-59 35 25 35-25 14 59Z" fill="url(#' + id + 'g)" stroke="white" stroke-width="3" stroke-linejoin="round"/><path d="M50 117h80v17H50z" fill="white" fill-opacity=".82"/><circle cx="54" cy="55" r="7" fill="white"/><circle cx="90" cy="75" r="7" fill="white"/><circle cx="126" cy="55" r="7" fill="white"/>',
-      '<path d="m90 34 14 37 39 3-30 25 10 38-33-22-33 22 10-38-30-25 39-3Z" fill="url(#' + id + 'g)" stroke="white" stroke-width="3" stroke-linejoin="round"/>',
-      '<g fill="url(#' + id + 'g)" stroke="white" stroke-opacity=".9" stroke-width="3"><ellipse cx="90" cy="61" rx="18" ry="31"/><ellipse cx="90" cy="121" rx="18" ry="31"/><ellipse cx="60" cy="91" rx="31" ry="18"/><ellipse cx="120" cy="91" rx="31" ry="18"/></g><circle cx="90" cy="91" r="16" fill="white" fill-opacity=".85"/>'
-    ];
-    return `<div class="mx-art r-${E(g && g.rarity)}" style="background:radial-gradient(circle at 50% 38%,${p[1]},${p[0]})"><svg viewBox="0 0 180 180" role="img" aria-label="${E(name)}"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/></linearGradient><radialGradient id="${id}b"><stop stop-color="white" stop-opacity=".8"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient></defs><circle cx="90" cy="90" r="72" fill="url(#${id}b)"/><circle cx="90" cy="90" r="64" fill="none" stroke="white" stroke-opacity=".42" stroke-width="1.5" stroke-dasharray="3 7"/><g>${motifs[family]}</g><path d="m35 40 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z M145 119l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="white" fill-opacity=".88"/></svg>${sn ? `<span class="mx-sn">#${E(sn)}</span>` : ''}</div>`;
+    const item = svg(g || {});
+    return '<div class="mx-art mx-art-v2" style="--gift-bg:'+ (g && g.bg1 ? E(g.bg1) : 'hsl('+tone(g && g.rarity || 'common',h32(g && g.name || '')).bd+' 52% 23%)') +'">' + item + (sn ? '<span class="mx-sn">#'+E(sn)+'</span>' : '') + '</div>';
   };
   function market() {
     const S = { tab: 'shop', q: '', rar: '', sort: 'new', items: [], mine: [], collections: [], st: null, bal: null, hist: [], req: 0, coreLoaded: false, loaded: {}, loading: true };
