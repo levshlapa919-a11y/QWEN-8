@@ -22,8 +22,8 @@ async function inbox(){
   if(!r.ok)throw new Error(r.status===403?'Этот аккаунт ещё не назначен владельцем моста.':'Ошибка сервера: '+r.status);
   const rows=await r.json();
   if(!Array.isArray(rows)||!rows.length){box.innerHTML='<p class="yzb-empty">Пока нет входящих сообщений. Когда кто-нибудь напишет подключённому боту, переписка появится здесь.</p>';return;}
-  box.innerHTML=rows.map(m=>'<article class="yzb-message"><div class="yzb-message-top"><b>'+esc(m.sender_name)+'</b><span class="yzb-source '+esc(m.platform)+'">'+(m.platform==='max'?'MAX':'Telegram')+' · '+(m.direction==='in'?'входящее':'ты')+'</span></div><p>'+esc(m.text)+'</p><small>'+esc(new Date(m.created_at).toLocaleString())+'</small>'+(m.direction==='in'?'<button type="button" class="yzb-reply" data-platform="'+esc(m.platform)+'" data-chat="'+esc(m.external_chat_id)+'">Ответить</button>':'')+'</article>').join('');
-  box.querySelectorAll('.yzb-reply').forEach(b=>b.onclick=()=>{$('#yzbReplyPlatform').value=b.dataset.platform;$('#yzbReplyChat').value=b.dataset.chat;$('#yzbReplyTo').textContent='Ответ в '+(b.dataset.platform==='max'?'MAX':'Telegram');$('#yzbReplyText').focus();});
+  box.innerHTML=rows.map(m=>'<article class="yzb-message"><div class="yzb-message-top"><b>'+esc(m.sender_name)+'</b><span class="yzb-source '+esc(m.platform)+'">'+(m.platform==='max'?'MAX':'Telegram')+' · '+(m.direction==='in'?'входящее':'ты')+'</span></div><p>'+esc(m.text)+'</p><small>'+esc(new Date(m.created_at).toLocaleString())+'</small>'+(m.direction==='in'?'<button type="button" class="yzb-reply" data-platform="'+esc(m.platform)+'" data-chat="'+esc(m.external_chat_id)+'" data-type="'+esc(m.external_chat_type||'chat')+'">Ответить</button>':'')+'</article>').join('');
+  box.querySelectorAll('.yzb-reply').forEach(b=>b.onclick=()=>{$('#yzbReplyPlatform').value=b.dataset.platform;$('#yzbReplyChat').value=b.dataset.chat;$('#yzbReplyType').value=b.dataset.type||'chat';$('#yzbReplyTo').textContent='Ответ в '+(b.dataset.platform==='max'?'MAX':'Telegram');$('#yzbReplyText').focus();});
  }catch(e){box.innerHTML='<p class="yzb-empty yzb-error">'+esc(e.message||'Не удалось загрузить сообщения')+'</p>';}
 }
 async function sendReply(){
@@ -31,7 +31,7 @@ async function sendReply(){
  if(!token||!chat||!text){status.textContent='Выбери сообщение и напиши ответ.';return;}
  status.textContent='Отправляю…';
  try{
-  const r=await fetch(API+'/bridge/send',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({platform,external_chat_id:chat,text})});
+  const r=await fetch(API+'/bridge/send',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({platform,external_chat_id:chat,external_chat_type:$('#yzbReplyType').value,text})});
   const data=await r.json();if(!r.ok)throw new Error(data.error==='telegram_not_configured'?'Telegram-бот ещё не настроен.':data.error==='max_not_configured'?'MAX-бот ещё не настроен.':'Не удалось отправить: '+(data.error||r.status));
   $('#yzbReplyText').value='';status.textContent='Доставлено.';inbox();
  }catch(e){status.textContent=e.message||'Ошибка отправки';}
@@ -54,7 +54,7 @@ function open(){
   <div class="yzb-route"><div><b>Ответы</b><small>Ответ из YZITK → исходная платформа</small></div><span class="yzb-route-arrow">↔</span><strong>Бот-источник</strong></div>
   <div class="yzb-section-title">ЕДИНЫЙ ВХОДЯЩИЙ</div>
   <div id="yzbInbox" class="yzb-inbox"><p class="yzb-empty">Загрузка…</p></div>
-  <div class="yzb-reply-box"><div id="yzbReplyTo">Ответ через выбранного бота</div><input id="yzbReplyPlatform" type="hidden" value="telegram"><input id="yzbReplyChat" type="hidden"><textarea id="yzbReplyText" maxlength="4000" placeholder="Напиши ответ…" rows="3"></textarea><button type="button" id="yzbSendReply">Отправить</button><small id="yzbReplyStatus"></small></div>
+  <div class="yzb-reply-box"><div id="yzbReplyTo">Ответ через выбранного бота</div><input id="yzbReplyPlatform" type="hidden" value="telegram"><input id="yzbReplyChat" type="hidden"><input id="yzbReplyType" type="hidden" value="chat"><textarea id="yzbReplyText" maxlength="4000" placeholder="Напиши ответ…" rows="3"></textarea><button type="button" id="yzbSendReply">Отправить</button><small id="yzbReplyStatus"></small></div>
   <div class="yzb-section-title">СОСТОЯНИЕ СИСТЕМЫ</div>
   <div class="yzb-status"><span class="yzb-status-dot"></span><div><b>Серверный мост ещё не настроен</b><small>Интерфейс готов. Для реальной доставки нужны webhook/API-обработчик, база связей пользователей и секреты двух ботов на сервере.</small></div></div>
   <footer class="yzb-foot"><span>🔒 Токены ботов не вводятся на этой странице и не хранятся в браузере.</span><button type="button" class="yzb-understood">Понятно</button></footer>
