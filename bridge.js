@@ -1,85 +1,34 @@
-/* YZITK CHATS — Bridge hub UI. Transport stays server-side; this screen never stores bot tokens. */
+/* YZITK CHATS — Telegram personal bridge */
 (function(){
 'use strict';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function mount(){
- const list=$('#chatList'); if(!list||$('#yzBridgeEntry'))return;
- const entry=document.createElement('button');entry.id='yzBridgeEntry';entry.type='button';
- entry.innerHTML='<span class="yb-icon">⇄</span><span class="yb-copy"><b>МОСТ</b><small>Telegram · YZITK</small></span><span class="yb-state"><i></i> настройка</span>';
- list.before(entry);entry.addEventListener('click',open);
-}
-async function sessionToken(){
- try{const result=await sb.auth.getSession();if(!result.error&&result.data&&result.data.session&&result.data.session.access_token)return result.data.session.access_token;}catch(e){}
- return '';
-}
 const API='https://zuxvcqdttptahwinlnpz.supabase.co/functions/v1/telegram-bridge';
-let inboxTimer=null;
-async function inbox(){
- const box=$('#yzbInbox');if(!box)return;
- const token=await sessionToken();if(!token){box.innerHTML='<p class="yzb-empty">Войди в YZITK, чтобы открыть мост.</p>';return;}
- box.innerHTML='<p class="yzb-empty">Загружаю сообщения…</p>';
- try{
-  const r=await fetch(API+'/inbox',{headers:{authorization:'Bearer '+token}});
-  if(!r.ok)throw new Error(r.status===403?'Этот аккаунт ещё не назначен владельцем моста.':'Ошибка сервера: '+r.status);
-  const rows=await r.json();
-  if(!Array.isArray(rows)||!rows.length){box.innerHTML='<p class="yzb-empty">Пока нет входящих сообщений. Когда кто-нибудь напишет подключённому боту, переписка появится здесь.</p>';return;}
-  box.innerHTML=rows.map(m=>'<article class="yzb-message"><div class="yzb-message-top"><b>'+esc(m.sender_name)+'</b><span class="yzb-source '+esc(m.platform)+'">'+(m.platform==='max'?'MAX':'Telegram')+' · '+(m.direction==='in'?'входящее':'ты')+'</span></div><p>'+esc(m.text)+'</p><small>'+'#'+esc(m.id)+' · ID чата: '+esc(m.external_chat_id)+' · '+esc(new Date(m.created_at).toLocaleString())+'</small>'+(m.direction==='in'?'<button type="button" class="yzb-reply" data-platform="'+esc(m.platform)+'" data-chat="'+esc(m.external_chat_id)+'" data-type="'+esc(m.external_chat_type||'chat')+'">Ответить</button>':'')+'</article>').join('');
-  box.querySelectorAll('.yzb-reply').forEach(b=>b.onclick=()=>{$('#yzbReplyPlatform').value=b.dataset.platform;$('#yzbReplyChat').value=b.dataset.chat;$('#yzbReplyType').value=b.dataset.type||'chat';$('#yzbReplyTo').textContent='Ответ в '+(b.dataset.platform==='max'?'MAX':'Telegram');$('#yzbReplyText').focus();});
- }catch(e){box.innerHTML='<p class="yzb-empty yzb-error">'+esc(e.message||'Не удалось загрузить сообщения')+'</p>';}
-}
-async function sendReply(){
- const token=await sessionToken(),platform=$('#yzbReplyPlatform').value,chat=$('#yzbReplyChat').value,text=$('#yzbReplyText').value.trim(),status=$('#yzbReplyStatus');
- if(!token||!chat||!text){status.textContent='Выбери сообщение и напиши ответ.';return;}
- status.textContent='Отправляю…';
- try{
-  const r=await fetch(API+'/send',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({platform,external_chat_id:chat,external_chat_type:$('#yzbReplyType').value,text})});
-  const data=await r.json();if(!r.ok)throw new Error(data.error==='telegram_not_configured'?'Telegram-бот ещё не настроен.':data.error==='max_not_configured'?'MAX-бот ещё не настроен.':'Не удалось отправить: '+(data.error||r.status));
-  $('#yzbReplyText').value='';status.textContent='Доставлено.';inbox();
- }catch(e){status.textContent=e.message||'Ошибка отправки';}
-}
-async function setupBots(){
- const token=await sessionToken(),status=$('#yzbSetupStatus'),button=$('#yzbSetupBots');
- if(!token){status.textContent='Сначала войди в YZITK.';return;}
- button.disabled=true;button.textContent='Подключаю…';status.textContent='Регистрирую webhook-и…';
- try{
-  const r=await fetch(API+'/setup',{method:'POST',headers:{authorization:'Bearer '+token}});
-  const data=await r.json();if(!r.ok)throw new Error(r.status===403?'Этот аккаунт не назначен владельцем моста.':'Ошибка настройки: '+r.status);
-  status.textContent=data.ok?'Telegram: webhook зарегистрирован.':'Не удалось подключить Telegram.';
-  button.textContent='Обновить подключения';
- }catch(e){status.textContent=e.message||'Не удалось настроить';button.textContent='Повторить';}
- finally{button.disabled=false;}
-}
-function open(){
- if($('#yzBridgeOverlay'))return;
- const ov=document.createElement('div');ov.id='yzBridgeOverlay';ov.className='yzb-overlay';
- ov.innerHTML=`
- <section class="yzb-panel" role="dialog" aria-modal="true" aria-labelledby="yzbTitle">
-  <header class="yzb-head"><div><div class="yzb-kicker">YZITK CHATS / INTEGRATIONS</div><h2 id="yzbTitle">МОСТ</h2><p>Сообщения Telegram прямо в YZITK CHATS</p></div><button class="yzb-close" type="button" aria-label="Закрыть">×</button></header>
-  <div class="yzb-notice"><span>ⓘ</span><div><b>Как это будет работать</b><p>Человек пишет твоему Telegram-боту — сообщение появляется здесь. Ответ из YZITK отправляется обратно в Telegram.</p></div></div>
-  <div class="yzb-section-title">ПОДКЛЮЧЕНИЯ</div>
-  <div class="yzb-connect-grid">
-   
-   <article class="yzb-connect"><div class="yzb-brand"><span class="yzb-logo tg">➤</span><div><b>Telegram</b><small>Бот-приёмник</small></div></div><span class="yzb-pill pending">Не подключён</span><p>Создай бота через BotFather. Токен добавляется только в секреты сервера.</p><a href="https://core.telegram.org/bots/api" target="_blank" rel="noopener">Telegram Bot API ↗</a></article>
-   <article class="yzb-connect yzb-native"><div class="yzb-brand"><span class="yzb-logo yz">Y</span><div><b>YZITK CHATS</b><small>Внутренние диалоги</small></div></div><span class="yzb-pill ready">Интерфейс доступен</span><p>Внутренние сообщения остаются в твоём аккаунте YZITK.</p></article>
-  </div>
-  <div class="yzb-section-title">МАРШРУТИЗАЦИЯ</div>
-  <div class="yzb-route"><div><b>Входящие сообщения</b><small>Telegram → единая переписка YZITK</small></div><span class="yzb-route-arrow">→</span><strong>YZITK</strong></div>
-  <div class="yzb-route"><div><b>Ответы</b><small>Ответ из YZITK → Telegram</small></div><span class="yzb-route-arrow">↔</span><strong>Бот-источник</strong></div>
-  <div class="yzb-section-title">ЕДИНЫЙ ВХОДЯЩИЙ</div>
-  <div id="yzbInbox" class="yzb-inbox"><p class="yzb-empty">Загрузка…</p></div>
-  <div class="yzb-reply-box"><div id="yzbReplyTo">Ответ через выбранного бота</div><input id="yzbReplyPlatform" type="hidden" value="telegram"><input id="yzbReplyChat" type="hidden"><input id="yzbReplyType" type="hidden" value="chat"><textarea id="yzbReplyText" maxlength="4000" placeholder="Напиши ответ…" rows="3"></textarea><button type="button" id="yzbSendReply">Отправить</button><small id="yzbReplyStatus"></small></div>
-  <div class="yzb-section-title">СОСТОЯНИЕ СИСТЕМЫ</div>
-  <div class="yzb-status"><span class="yzb-status-dot"></span><div><b>Серверная часть подготовлена</b><small>После настройки секретов сервер сможет зарегистрировать webhook-и и принимать сообщения от обоих ботов.</small></div></div>
-  <div class="yzb-setup"><button type="button" id="yzbSetupBots">Подключить ботов</button><small id="yzbSetupStatus">Сначала добавь серверные секреты по инструкции.</small></div>
-  <footer class="yzb-foot"><span>🔒 Токены ботов не вводятся на этой странице и не хранятся в браузере.</span><button type="button" class="yzb-understood">Понятно</button></footer>
- </section>`;
- document.body.appendChild(ov);
- $('#yzbSendReply',ov).onclick=sendReply;$('#yzbSetupBots',ov).onclick=setupBots;inbox();if(inboxTimer)clearInterval(inboxTimer);inboxTimer=setInterval(inbox,6000);
- const close=()=>{if(inboxTimer)clearInterval(inboxTimer);inboxTimer=null;ov.remove();};$('.yzb-close',ov).onclick=close;$('.yzb-understood',ov).onclick=close;
- ov.addEventListener('click',e=>{if(e.target===ov)close()});
- document.addEventListener('keydown',function key(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',key)}});
-}
-function boot(){mount();new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});}
+let timer=null,activeUser=null,activeThread=null;
+async function token(){try{const x=await sb.auth.getSession();return x.data?.session?.access_token||''}catch{return ''}}
+async function api(path,method='GET',body){const t=await token();if(!t)throw Error('Войди в YZITK.');const r=await fetch(API+path,{method,headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Error(d.error||('Ошибка '+r.status));return d}
+function mount(){const list=$('#chatList');if(!list||$('#yzBridgeEntry'))return;const b=document.createElement('button');b.id='yzBridgeEntry';b.type='button';b.innerHTML='<span class="yb-icon">⇄</span><span class="yb-copy"><b>МОСТ</b><small>Telegram · YZITK</small></span><span class="yb-state"><i></i> личные чаты</span>';list.before(b);b.onclick=open}
+async function linkCode(){const s=$('#yzbLinkStatus');s.textContent='Создаю код…';try{const d=await api('/link-code','POST',{});s.innerHTML='Отправь боту команду <b>/link '+esc(d.code)+'</b>. Код одноразовый.'}catch(e){s.textContent=e.message}}
+async function setup(){const s=$('#yzbSetupStatus'),b=$('#yzbSetupBots');b.disabled=true;s.textContent='Подключаю webhook…';try{await api('/setup','POST',{});s.textContent='Telegram-бот подключён. Можно пользоваться.'}catch(e){s.textContent=e.message}finally{b.disabled=false}}
+async function search(q){const box=$('#yzbSearchResults');if(q.trim().length<2){box.innerHTML='<p class="yzb-empty">Введи минимум 2 символа юзернейма.</p>';return}try{const rows=await api('/directory?q='+encodeURIComponent(q.trim()));box.innerHTML=rows.map(u=>'<button class="yzb-person" data-id="'+esc(u.id)+'"><b>'+esc(u.display_name||u.username)+'</b><small>@'+esc(u.username)+'</small></button>').join('')||'<p class="yzb-empty">Пользователь не найден.</p>';box.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openThread(b.dataset.id))}catch(e){box.textContent=e.message}}
+async function openThread(uid){try{const t=await api('/thread?user_id='+encodeURIComponent(uid));activeUser=uid;activeThread=t.id;const {data:p}=await sb.from('profiles').select('username,display_name').eq('id',uid).maybeSingle();$('#yzbActiveTitle').textContent=(p?.display_name||p?.username||'Диалог')+' · @'+(p?.username||'');await loadMessages()}catch(e){$('#yzbThreadMessages').textContent=e.message}}
+async function loadMessages(){if(!activeThread)return;try{const rows=await api('/thread-messages?thread_id='+encodeURIComponent(activeThread));const box=$('#yzbThreadMessages');box.innerHTML=rows.map(m=>'<div class="yzb-message"><b>'+(m.sender_user_id===ME?.id?'Ты':m.sender_platform==='telegram'?'Telegram':'Собеседник')+'</b><p>'+esc(m.text)+'</p><small>'+esc(new Date(m.created_at).toLocaleString())+'</small></div>').join('')||'<p class="yzb-empty">Начни переписку первым.</p>';box.scrollTop=box.scrollHeight}catch(e){$('#yzbThreadMessages').textContent=e.message}}
+async function send(){const text=$('#yzbReplyText').value.trim(),s=$('#yzbReplyStatus');if(!activeUser||!text){s.textContent='Сначала выбери собеседника и напиши сообщение.';return}s.textContent='Отправляю…';try{await api('/send-user','POST',{user_id:activeUser,text});$('#yzbReplyText').value='';s.textContent='Отправлено.';await loadMessages()}catch(e){s.textContent=e.message}}
+async function inbox(){const box=$('#yzbInbox');if(!box)return;try{const rows=await api('/inbox');if(!rows.length){box.innerHTML='<p class="yzb-empty">Диалогов пока нет. Найди человека по юзернейму выше или выбери собеседника в Telegram через /users.</p>';return}const ids=[...new Set(rows.map(t=>t.user_a===ME.id?t.user_b:t.user_a))];const {data:ps}=await sb.from('profiles').select('id,username,display_name').in('id',ids);const map=Object.fromEntries((ps||[]).map(p=>[p.id,p]));box.innerHTML=rows.map(t=>{const id=t.user_a===ME.id?t.user_b:t.user_a,p=map[id]||{};return '<button class="yzb-person" data-id="'+esc(id)+'"><b>'+esc(p.display_name||p.username||'Пользователь')+'</b><small>@'+esc(p.username||'')+'</small></button>'}).join('');box.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openThread(b.dataset.id))}catch(e){box.innerHTML='<p class="yzb-empty yzb-error">'+esc(e.message)+'</p>'}}
+function open(){if($('#yzBridgeOverlay'))return;const ov=document.createElement('div');ov.id='yzBridgeOverlay';ov.className='yzb-overlay';ov.innerHTML=`
+<section class="yzb-panel" role="dialog" aria-modal="true">
+<header class="yzb-head"><div><div class="yzb-kicker">YZITK CHATS / TELEGRAM</div><h2>МОСТ</h2><p>Личные диалоги между Telegram и YZITK</p></div><button class="yzb-close">×</button></header>
+<div class="yzb-notice"><b>Как работает:</b><p>Привяжи Telegram к аккаунту YZITK. В Telegram отправь /users и выбери собеседника. В YZITK найди его по @username и напиши первым. Сообщения идут только выбранному человеку.</p></div>
+<div class="yzb-section-title">ПРИВЯЗАТЬ TELEGRAM</div><div class="yzb-reply-box"><p>Нажми кнопку, затем отправь полученную команду своему боту в Telegram.</p><button id="yzbLinkBtn">Создать код привязки</button><small id="yzbLinkStatus"></small></div>
+<div class="yzb-section-title">НАЙТИ ПОЛЬЗОВАТЕЛЯ YZITK</div><input id="yzbSearch" placeholder="Введи @username" style="width:100%;padding:14px;border-radius:12px;background:#10283b;color:#fff;border:1px solid #34516a"><div id="yzbSearchResults" class="yzb-inbox"><p class="yzb-empty">Поиск по юзернейму.</p></div>
+<div class="yzb-section-title">МОИ ДИАЛОГИ</div><div id="yzbInbox" class="yzb-inbox"><p class="yzb-empty">Загружаю…</p></div>
+<div class="yzb-section-title" id="yzbActiveTitle">ОТКРЫТЫЙ ДИАЛОГ</div><div id="yzbThreadMessages" class="yzb-inbox"><p class="yzb-empty">Выбери собеседника.</p></div>
+<div class="yzb-reply-box"><textarea id="yzbReplyText" maxlength="4000" rows="3" placeholder="Напиши сообщение…"></textarea><button id="yzbSendReply">Отправить</button><small id="yzbReplyStatus"></small></div>
+<div class="yzb-section-title">ПОДКЛЮЧЕНИЕ БОТА</div><div class="yzb-setup"><button id="yzbSetupBots">Обновить webhook</button><small id="yzbSetupStatus">Если бот уже подключён, повторно нажимать не нужно.</small></div>
+<footer class="yzb-foot"><span>Сообщения адресуются выбранному пользователю, а не всем.</span><button class="yzb-understood">Закрыть</button></footer>
+</section>`;
+document.body.appendChild(ov);$('#yzbLinkBtn',ov).onclick=linkCode;$('#yzbSetupBots',ov).onclick=setup;$('#yzbSendReply',ov).onclick=send;$('#yzbSearch',ov).oninput=e=>search(e.target.value);inbox();if(timer)clearInterval(timer);timer=setInterval(()=>{inbox();loadMessages()},5000);
+const close=()=>{clearInterval(timer);timer=null;ov.remove()};$('.yzb-close',ov).onclick=close;$('.yzb-understood',ov).onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close()})}
+function boot(){mount();new MutationObserver(mount).observe(document.body,{childList:true,subtree:true})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
