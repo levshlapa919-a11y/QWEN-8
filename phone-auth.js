@@ -48,7 +48,7 @@
         message(msg, 'Нужен международный формат: +33612345678.');
         return;
       }
-      if (!window.sb || !sb.auth) {
+      if (typeof sb === 'undefined' || !sb.auth) {
         message(msg, 'Сервис авторизации не загрузился. Перезапусти приложение.');
         return;
       }
