@@ -309,14 +309,21 @@
     }
   }
   function bindPremiumShortcut() {
+    // Capture the tap before other app-level handlers can swallow it.
+    if(!document.documentElement.dataset.yzitkPremiumCapture){
+      document.documentElement.dataset.yzitkPremiumCapture='1';
+      document.addEventListener('click',e=>{
+        const shortcut=e.target && e.target.closest ? e.target.closest('#yzpPremiumShortcut') : null;
+        if(!shortcut) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        open('premium');
+      },true);
+    }
     const shortcut=$('#yzpPremiumShortcut');
     if(!shortcut || shortcut.dataset.platformBound==='1') return;
     shortcut.dataset.platformBound='1';
-    shortcut.addEventListener('click',e=>{
-      e.preventDefault();
-      e.stopPropagation();
-      open('premium');
-    });
+    shortcut.onclick=e=>{e.preventDefault();open('premium');};
   }
   function boot() {
     addSecretMenuItem();
