@@ -76,7 +76,7 @@
   o.addEventListener('click',async e=>{
    if(e.target===o||e.target.closest('[data-close]')){o.remove();return;}
    const b=e.target.closest('[data-key]');if(b){const k=b.dataset.key;prefs[k]=b.dataset.value;o.querySelectorAll('[data-key="'+k+'"]').forEach(x=>x.classList.toggle('on',x===b));if(k==='premium_sound')playSound(prefs[k]);return;}
-   if(e.target.closest('[data-save]')){const btn=e.target.closest('[data-save]');btn.disabled=true;btn.textContent='Сохраняем…';try{await save();o.remove();toast('Настройки Premium сохранены');}catch(err){btn.disabled=false;btn.textContent='Сохранить';toast(err.message,'red');}}
+   if(e.target.closest('[data-save]')){const btn=e.target.closest('[data-save]');btn.disabled=true;btn.textContent='Сохраняем…';try{await save();o.remove();toast('Настройки ULTRA YZITK сохранены');}catch(err){btn.disabled=false;btn.textContent='Сохранить';toast(err.message,'red');}}
   });
   document.body.appendChild(o);
  }
