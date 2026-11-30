@@ -87,8 +87,10 @@
       const c=chats.find(x=>x.id===current);const peer=c&&c.type==='direct'&&(c.members||[]).find(x=>x.id!==me()?.id);const p=peer&&profileFor(peer.id);
       const n=$('#headInfo .head-name')||$('#headInfo .ci-name')||$('#headInfo [data-name]');if(n)addBadge(n,p?.premium_emoji||null);
     }
-    const mine=me(),profile=$('#profileOverlay .pf-name, #profileOverlay .profile-name, #profileOverlay .pf-name b');
-    if(profile&&mine)addBadge(profile,mine.premium_emoji||myEmoji||null);
+    const mine=me();
+    if(mine){addBadge($('#meName'),mine.premium_emoji||myEmoji||null);const ownProfile=$('#profileOverlay .pf-name, #profileOverlay .profile-name, #profileOverlay .pf-name b');if(ownProfile)addBadge(ownProfile,mine.premium_emoji||myEmoji||null);}
+    document.querySelectorAll('.msg[data-sender] .m-name').forEach(el=>{const p=profileFor(el.closest('.msg')?.dataset.sender);addBadge(el,p?.premium_emoji||null);});
+    const userName=$('#uName');if(userName?.dataset.uid){const p=profileFor(userName.dataset.uid);addBadge(userName,p?.premium_emoji||null);}
   }
   function attachProfileButton(){
     const ov=$('#profileOverlay'),modal=ov?.querySelector('.modal');if(!modal||$('#yzpMyEmojiBtn',modal))return;
