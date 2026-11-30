@@ -145,3 +145,15 @@ button{ -webkit-tap-highlight-color:transparent}
  #app .side-collapse{right:12px}
  #app .chat-list{flex:1 1 0;min-height:0;overflow-y:auto!important}
 }
+
+
+/* FIX: give the chat list the full remaining sidebar height */
+#app .side{height:100%;min-height:0;overflow:hidden}
+#app .chat-list{display:block;flex:1 1 0!important;height:0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior-y:contain;touch-action:pan-y}
+#app.side-collapsed .me{display:none!important}
+#app.side-collapsed .side-head{flex:0 0 auto!important;min-height:48px!important;padding-top:8px!important;padding-bottom:8px!important}
+#app.side-collapsed .search{flex:0 0 auto!important;margin:6px 12px 8px!important}
+@media(max-width:900px){
+ #app .side{height:100dvh!important;min-height:0!important}
+ #app .chat-list{flex:1 1 0!important;height:0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;padding-bottom:max(18px,env(safe-area-inset-bottom))!important}
+}
