@@ -36,6 +36,20 @@ async function sendReply(){
   $('#yzbReplyText').value='';status.textContent='Доставлено.';inbox();
  }catch(e){status.textContent=e.message||'Ошибка отправки';}
 }
+async function setupBots(){
+ const token=sessionToken(),status=$('#yzbSetupStatus'),button=$('#yzbSetupBots');
+ if(!token){status.textContent='Сначала войди в YZITK.';return;}
+ button.disabled=true;button.textContent='Подключаю…';status.textContent='Регистрирую webhook-и…';
+ try{
+  const r=await fetch(API+'/bridge/setup',{method:'POST',headers:{authorization:'Bearer '+token}});
+  const data=await r.json();if(!r.ok)throw new Error(r.status===403?'Этот аккаунт не назначен владельцем моста.':'Ошибка настройки: '+r.status);
+  const tg=data.results?.telegram,max=data.results?.max;
+  const tgOk=!!tg?.ok,maxOk=!!(max?.success??max?.ok);
+  status.textContent='Telegram: '+(tgOk?'подключён':'не настроен')+' · MAX: '+(maxOk?'подключён':'не настроен')+'.';
+  button.textContent='Обновить подключения';
+ }catch(e){status.textContent=e.message||'Не удалось настроить';button.textContent='Повторить';}
+ finally{button.disabled=false;}
+}
 function open(){
  if($('#yzBridgeOverlay'))return;
  const ov=document.createElement('div');ov.id='yzBridgeOverlay';ov.className='yzb-overlay';
@@ -56,11 +70,12 @@ function open(){
   <div id="yzbInbox" class="yzb-inbox"><p class="yzb-empty">Загрузка…</p></div>
   <div class="yzb-reply-box"><div id="yzbReplyTo">Ответ через выбранного бота</div><input id="yzbReplyPlatform" type="hidden" value="telegram"><input id="yzbReplyChat" type="hidden"><input id="yzbReplyType" type="hidden" value="chat"><textarea id="yzbReplyText" maxlength="4000" placeholder="Напиши ответ…" rows="3"></textarea><button type="button" id="yzbSendReply">Отправить</button><small id="yzbReplyStatus"></small></div>
   <div class="yzb-section-title">СОСТОЯНИЕ СИСТЕМЫ</div>
-  <div class="yzb-status"><span class="yzb-status-dot"></span><div><b>Серверный мост ещё не настроен</b><small>Интерфейс готов. Для реальной доставки нужны webhook/API-обработчик, база связей пользователей и секреты двух ботов на сервере.</small></div></div>
+  <div class="yzb-status"><span class="yzb-status-dot"></span><div><b>Серверная часть подготовлена</b><small>После настройки секретов сервер сможет зарегистрировать webhook-и и принимать сообщения от обоих ботов.</small></div></div>
+  <div class="yzb-setup"><button type="button" id="yzbSetupBots">Подключить ботов</button><small id="yzbSetupStatus">Сначала добавь серверные секреты по инструкции.</small></div>
   <footer class="yzb-foot"><span>🔒 Токены ботов не вводятся на этой странице и не хранятся в браузере.</span><button type="button" class="yzb-understood">Понятно</button></footer>
  </section>`;
  document.body.appendChild(ov);
- $('#yzbSendReply',ov).onclick=sendReply;inbox();
+ $('#yzbSendReply',ov).onclick=sendReply;$('#yzbSetupBots',ov).onclick=setupBots;inbox();
  const close=()=>ov.remove();$('.yzb-close',ov).onclick=close;$('.yzb-understood',ov).onclick=close;
  ov.addEventListener('click',e=>{if(e.target===ov)close()});
  document.addEventListener('keydown',function key(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',key)}});
