@@ -310,7 +310,7 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
 <link rel="stylesheet" href="telegram-next.css?v=1">
 <link rel="stylesheet" href="catcrypt-final.css?v=1">
 <link rel="stylesheet" href="bridge.css?v=3">
-<link rel="stylesheet" href="platform.css?v=5">
+<link rel="stylesheet" href="platform.css?v=6">
 </head>
 <body data-theme="dark">
 <noscript><main style="font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 20px"><h1>YZITK Chats</h1><p>Бесплатный мессенджер: личные чаты и группы, каналы, голосовые и видеозвонки, стикеры, игры, подарки и NFT.</p><p>Для работы нужен включённый JavaScript. Приложение для Android можно скачать на странице <a href="https://github.com/levshlapa919-a11y/QWEN-8/releases/tag/apk-latest">релизов</a>.</p></main></noscript>
@@ -390,7 +390,7 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
     <div class="me">
       <div id="meAva"></div>
       <div class="me-name" id="meCard" title="Открыть свой профиль"><span id="meName"></span><small id="meUname"></small></div>
-      <button class="icon-btn gold hidden" id="btnAdmin" title="Админ-панель"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 4.5 5.6v5.2c0 4.8 3.2 8.4 7.5 10.2 4.3-1.8 7.5-5.4 7.5-10.2V5.6L12 2.5z"/></svg></button>
+      <button class="admin-nav-btn hidden" id="btnAdmin" type="button" title="Открыть админ-панель"><span class="admin-nav-icon">⚡</span><span>Админ-панель</span></button>
       <button class="icon-btn" id="btnSettings" title="Настройки"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <button class="icon-btn" id="btnLogout" title="Выйти"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
     </div>
@@ -763,7 +763,7 @@ $('#authForm').onsubmit=async e=>{e.preventDefault();const email=$('#authEmail')
 
 $('#setupForm').onsubmit=async e=>{e.preventDefault();const uname=normUname($('#setupUname').value);if(!validUname(uname)){$('#setupMsg').textContent='Юзернейм: 3–20 символов, латиница/цифры/_';return;}try{await createProfile(SETUP_UID,SETUP_EMAIL,uname,$('#setupName').value.trim()||uname);await enterApp();}catch(err){$('#setupMsg').textContent=ru(err.message);}};
 
-async function enterApp(){const {data:{session}}=await sb.auth.getSession();if(!session){showOnly('auth');return;}const {data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();if(!p){SETUP_UID=session.user.id;SETUP_EMAIL=session.user.email||session.user.phone||'';showOnly('setup');return;}ME=p;try{const adminCheck=await sb.rpc('is_current_user_admin');if(!adminCheck.error)p.is_admin=adminCheck.data===true;}catch(_){}ME=p;PROFILES[p.id]=p;UNREAD={};CURRENT=null;showOnly('app');await Promise.all([fetchAllUsers(),loadChats(),loadBlocks()]);renderMe();renderChatList();updateRestrictionUI();if(ME.is_banned)showBanScreen();await checkOwnerUpdateFlag();subscribeRT();startHeartbeat();showInfoModal();requestNotifPermission();}
+async function enterApp(){const {data:{session}}=await sb.auth.getSession();if(!session){showOnly('auth');return;}const {data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();if(!p){SETUP_UID=session.user.id;SETUP_EMAIL=session.user.email||session.user.phone||'';showOnly('setup');return;}ME=p;try{const adminCheck=await sb.rpc('is_current_user_admin');p.is_admin=(!adminCheck.error&&adminCheck.data===true)||p.email===OWNER_EMAIL;}catch(_){p.is_admin=p.email===OWNER_EMAIL;}ME=p;PROFILES[p.id]=p;UNREAD={};CURRENT=null;showOnly('app');await Promise.all([fetchAllUsers(),loadChats(),loadBlocks()]);renderMe();renderChatList();updateRestrictionUI();if(ME.is_banned)showBanScreen();await checkOwnerUpdateFlag();subscribeRT();startHeartbeat();showInfoModal();requestNotifPermission();}
 
 async function fetchAllUsers(){const {data}=await sb.from('profiles').select('*').order('username').limit(1000);USERS=data||[];USERS.forEach(u=>PROFILES[u.id]=u);}
 async function loadBlocks(){const {data}=await sb.from('blocks').select('blocked_id').eq('blocker_id',ME.id);BLOCKED=(data||[]).map(r=>r.blocked_id);}
