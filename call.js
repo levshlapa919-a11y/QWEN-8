@@ -52,6 +52,12 @@
   .cbtn.accept{background:#2ee66b;box-shadow:0 0 28px rgba(46,230,107,.7);width:72px;height:72px;animation:callShake 1.2s ease-in-out infinite}
   @keyframes callShake{0%,100%{transform:rotate(0)}10%,30%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}50%{transform:rotate(0)}}
   .cbtn svg{width:28px;height:28px}
+  .call-reactions{position:relative;z-index:3;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:360px}
+  .call-reactions button{width:42px;height:42px;border:1px solid #ffffff24;border-radius:50%;background:#ffffff18;color:#fff;font-size:23px;cursor:pointer;backdrop-filter:blur(8px)}
+  .call-reactions button:active{transform:scale(.88)}
+  #callEmojiFloat{position:absolute;z-index:4;left:50%;top:43%;transform:translate(-50%,-50%);font-size:76px;pointer-events:none;filter:drop-shadow(0 8px 18px #0009);opacity:0}
+  #callEmojiFloat.pop{animation:emojiPop 1.15s ease-out}
+  @keyframes emojiPop{0%{opacity:0;transform:translate(-50%,10px) scale(.45)}18%{opacity:1;transform:translate(-50%,-8px) scale(1.15)}72%{opacity:1;transform:translate(-50%,-30px) scale(1)}100%{opacity:0;transform:translate(-50%,-75px) scale(.8)}}
   .hide{display:none!important}
   `;
   document.head.appendChild(css);
@@ -67,11 +73,15 @@
       <button class="cbtn accept" id="cbAccept" aria-label="Ответить"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg></button>
     </div>
     <div class="call-btns hide" id="callBtnsActive">
+      <button class="cbtn" id="cbSpeaker" aria-label="Звук собеседника"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/><path id="cbSpeakerSlash" class="hide" d="m3 3 18 18"/></svg></button>
       <button class="cbtn" id="cbMute" aria-label="Микрофон"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/><path id="cbMuteSlash" class="hide" d="M3 3l18 18"/></svg></button>
       <button class="cbtn hide" id="cbCam" aria-label="Камера"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/><path id="cbCamSlash" class="hide" d="M2 2l20 20"/></svg></button>
       <button class="cbtn hide" id="cbFlip" aria-label="Перевернуть камеру"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-15.5-6.2L3 8M3 3v5h5M3 12a9 9 0 0 0 15.5 6.2L21 16M21 21v-5h-5"/></svg></button>
       <button class="cbtn end" id="cbHang" aria-label="Завершить"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.99.99 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button>
-    </div>`;
+    </div>
+    <div class="call-reactions hide" id="callReactions" aria-label="Реакции"><button type="button" data-reaction="❤️">❤️</button><button type="button" data-reaction="😂">😂</button><button type="button" data-reaction="💩">💩</button><button type="button" data-reaction="🔥">🔥</button><button type="button" data-reaction="👏">👏</button><button type="button" data-reaction="🤡">🤡</button></div>
+    <div id="callEmojiFloat" aria-hidden="true"></div>
+  </div>`;
   document.body.appendChild(ui);
   const remoteEl = $q('#callRemote'), localEl = $q('#callLocal');
 
@@ -132,6 +142,9 @@
     $q('#cbDecline').classList.toggle('hide', !opts.incoming);
   }
   function setStatus(t) { T('callStatus', t); }
+  let emojiTimer = null;
+  function showReaction(emoji) { const el=$q('#callEmojiFloat'); if(!el)return; el.textContent=emoji; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); clearTimeout(emojiTimer); emojiTimer=setTimeout(()=>el.classList.remove('pop'),1200); }
+  function sendReaction(emoji) { if(!call)return; showReaction(emoji); try{send({t:'reaction',emoji});}catch(_){} }
   function hideUi() {
     ui.classList.remove('show', 'has-video', 'has-local', 'ringing');
     remoteEl.srcObject = null; localEl.srcObject = null;
@@ -221,6 +234,8 @@
       } else if (p.t === 'ice') {
         if (call.pc.remoteDescription) await call.pc.addIceCandidate(p.c).catch(() => {});
         else call.pendingIce.push(p.c);
+      } else if (p.t === 'reaction' && typeof p.emoji === 'string' && ['❤️','😂','💩','🔥','👏','🤡'].includes(p.emoji)) {
+        showReaction(p.emoji);
       } else if (p.t === 'hangup') {
         endCall({ reason: 'Звонок завершён', notify: false });
       }
@@ -358,9 +373,12 @@
   function setActiveButtons(kind) {
     $q('#cbCam').classList.toggle('hide', kind !== 'video');
     $q('#cbFlip').classList.toggle('hide', kind !== 'video');
-    $q('#cbMute').classList.remove('off'); $q('#cbCam').classList.remove('off');
+    $q('#cbMute').classList.remove('off'); $q('#cbCam').classList.remove('off'); $q('#cbSpeaker').classList.remove('off'); remoteEl.muted=false; $q('#cbSpeakerSlash').classList.add('hide');
+    $q('#callReactions').classList.remove('hide');
     $q('#cbMuteSlash').classList.add('hide'); $q('#cbCamSlash').classList.add('hide');
   }
+  $q('#cbSpeaker').onclick = () => { remoteEl.muted = !remoteEl.muted; $q('#cbSpeaker').classList.toggle('off',remoteEl.muted); $q('#cbSpeakerSlash').classList.toggle('hide',!remoteEl.muted); };
+  $q('#callReactions').addEventListener('click',e=>{const b=e.target.closest('[data-reaction]');if(b)sendReaction(b.dataset.reaction)});
   $q('#cbAccept').onclick = acceptIncoming;
   $q('#cbDecline').onclick = declineIncoming;
   $q('#cbHang').onclick = hangup;
