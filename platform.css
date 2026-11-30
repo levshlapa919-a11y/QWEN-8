@@ -1,7 +1,3 @@
-#yzpShortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 12px 10px}
-#yzpShortcuts button{min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 4px;border:1px solid var(--line);border-radius:11px;background:var(--p1);color:var(--tx);font:700 11px var(--font);cursor:pointer}
-#yzpShortcuts button span{font-size:15px;color:var(--neon)}
-#yzpShortcuts button:active{transform:scale(.97)}
 .yzp-overlay{position:fixed;inset:0;z-index:12000;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px}
 .yzp-overlay.open{display:flex}
 .yzp-panel{width:min(720px,100%);height:min(820px,94dvh);display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(160deg,var(--p2),var(--p1));border:1px solid var(--line2);border-radius:22px;box-shadow:0 30px 90px #0009;color:var(--tx)}
@@ -54,3 +50,21 @@ button.yzp-row{cursor:pointer}
 .yzp-perks>div{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--gold);font-size:18px}
 .yzp-perks span{display:grid;gap:4px;color:var(--tx)}.yzp-perks b{font-size:12px}.yzp-perks small{font-size:11px;line-height:1.45;color:var(--mut)}
 @media(max-width:600px){.yzp-overlay{padding:0;align-items:stretch}.yzp-panel{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border-left:0;border-right:0}.yzp-head{padding-top:max(14px,env(safe-area-inset-top))}.yzp-body{padding:13px}.yzp-app-grid{gap:8px}.yzp-app-card{padding:12px}}
+
+/* Refined chat overflow menu */
+.chat-menu{min-width:260px;max-width:min(330px,calc(100vw - 28px));padding:8px;background:linear-gradient(155deg,var(--p2),var(--p1));border:1px solid var(--line2);border-radius:17px;box-shadow:0 20px 55px rgba(0,0,0,.58),0 0 24px rgba(61,255,133,.08);backdrop-filter:blur(18px)}
+.menu-i{display:flex;align-items:center;gap:11px;min-height:44px;padding:10px 12px;border-radius:11px;font-size:12px}
+.menu-i:active{transform:scale(.985)}
+.menu-platform{background:rgba(61,255,133,.065);border:1px solid rgba(61,255,133,.16);margin-bottom:5px}
+.menu-platform>span:last-child{display:grid;gap:3px}.menu-platform b{font-size:12px}.menu-platform small{font-size:10px;color:var(--mut);font-weight:500}
+.menu-platform-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(61,255,133,.13);font-size:16px}
+.menu-divider{height:1px;background:var(--line);margin:5px 5px 8px}
+.yzp-form{display:grid;gap:8px}.yzp-form label{margin-top:5px;color:var(--mut);font-size:11px;font-weight:700}.yzp-form input,.yzp-form textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:var(--p1);color:var(--tx);font:13px var(--font);outline:none}.yzp-form textarea{min-height:78px;resize:vertical}.yzp-form .yzp-primary{margin-top:8px}
+.yzp-review-card{padding:13px;border:1px solid var(--line2);border-radius:14px;margin:9px 0;background:rgba(61,255,133,.035)}
+.yzp-review-top{display:flex;align-items:center;gap:10px}.yzp-review-top>div{display:grid;gap:4px}.yzp-review-top small{color:var(--mut);font-size:11px}.yzp-review-url{font-size:10px;color:var(--mut);overflow-wrap:anywhere;margin:10px 0}
+.yzp-review-actions{display:flex;gap:8px}.yzp-secondary{border:1px solid rgba(255,97,97,.3);background:rgba(255,97,97,.07);color:#ff9999;border-radius:10px;padding:9px 12px;font:700 12px var(--font)}
+.yzp-app-frame{width:100%;height:min(62dvh,560px);border:1px solid var(--line);border-radius:13px;background:#fff}
+.yzp-premium-balance{display:flex;justify-content:space-between;align-items:center;padding:13px 3px;color:var(--mut);font-size:12px}.yzp-premium-balance b{color:var(--gold);font:800 14px var(--mono)}
+.yzp-premium-buy{display:grid;grid-template-columns:1fr auto;gap:7px 12px;align-items:center;padding:14px;border:1px solid rgba(255,211,77,.28);border-radius:14px;background:rgba(255,211,77,.045)}
+.yzp-premium-buy>div{display:grid;gap:4px}.yzp-premium-buy>div b{font-size:13px}.yzp-premium-buy>div small{font-size:10px;color:var(--mut)}.yzp-premium-buy>strong{color:var(--gold);font:800 12px var(--mono)}.yzp-premium-buy button{grid-column:1/-1}
+.yzp-premium-buy button:disabled{opacity:.42;cursor:not-allowed}
