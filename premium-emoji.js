@@ -1,4 +1,4 @@
-/* YZITK Premium emoji badges */
+/* ULTRA YZITK emoji badges */
 (function(){
   'use strict';
   const $=(s,r=document)=>r.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -47,7 +47,7 @@
     style();const old=$('#yzpEmojiPicker');if(old)old.remove();
     const o=document.createElement('div');o.id='yzpEmojiPicker';o.className='yzp-emoji-picker';
     const items=catalog.map(x=>'<button type="button" class="yzp-emoji-choice'+(myEmoji===x.code?' on':'')+'" data-code="'+esc(x.code)+'">'+x.emoji+'<small>'+esc(x.label)+'</small></button>').join('');
-    o.innerHTML='<section class="yzp-emoji-card"><h3>Premium-эмодзи</h3><p>Выбери значок, который будет отображаться рядом с твоим ником. Видеть его смогут все.</p><div class="yzp-emoji-grid">'+items+'</div><div class="yzp-emoji-actions"><button type="button" class="secondary" data-clear>Убрать</button><button type="button" data-close>Готово</button></div></section>';
+    o.innerHTML='<section class="yzp-emoji-card"><h3>ULTRA-эмодзи</h3><p>Выбери значок, который будет отображаться рядом с твоим ником. Видеть его смогут все.</p><div class="yzp-emoji-grid">'+items+'</div><div class="yzp-emoji-actions"><button type="button" class="secondary" data-clear>Убрать</button><button type="button" data-close>Готово</button></div></section>';
     o.addEventListener('click',async e=>{
       if(e.target===o||e.target.closest('[data-close]')){o.remove();return;}
       const clear=e.target.closest('[data-clear]'),choice=e.target.closest('[data-code]');if(!clear&&!choice)return;
@@ -58,12 +58,12 @@
       if(r.error||!r.data?.ok){toast(r.error?.message||r.data?.error||'Не удалось сохранить','red');return;}
       myEmoji=code;const u=me(),maps=(()=>{try{return PROFILES}catch(e){return window.PROFILES}})();if(maps&&maps[u.id])maps[u.id].premium_emoji=code;
       const users=(()=>{try{return USERS}catch(e){return window.USERS}})();if(Array.isArray(users)){const x=users.find(v=>v.id===u.id);if(x)x.premium_emoji=code;}
-      o.remove();decorate();toast(code?'Premium-эмодзи установлено':'Эмодзи убрано');
+      o.remove();decorate();toast(code?'ULTRA-эмодзи установлено':'Эмодзи убрано');
     });
     document.body.appendChild(o);
   }
   async function openPicker(){
-    if(!await premiumActive()){toast('Эта коллекция доступна только с активным YZITK Premium','red');return;}
+    if(!await premiumActive()){toast('Эта коллекция доступна только с активным ULTRA YZITK','red');return;}
     await refresh();showSheet();
   }
   function profileFor(uid){
@@ -93,7 +93,7 @@
   function attachProfileButton(){
     const ov=$('#profileOverlay'),modal=ov?.querySelector('.modal');if(!modal||$('#yzpMyEmojiBtn',modal))return;
     const btn=document.createElement('button');btn.id='yzpMyEmojiBtn';btn.type='button';btn.className='btn ghost';btn.style.cssText='width:100%;margin:10px 0;border:1px solid rgba(226,190,92,.35);border-radius:13px';
-    btn.textContent='✦ Premium-эмодзи у ника';btn.onclick=openPicker;
+    btn.textContent='✦ ULTRA-эмодзи у ника';btn.onclick=openPicker;
     const anchor=modal.querySelector('.pf-ava')||modal.firstElementChild;anchor?.after(btn);
   }
   function install(){
