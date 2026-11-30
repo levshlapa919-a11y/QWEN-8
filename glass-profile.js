@@ -89,8 +89,8 @@ async function renderPublicIfOpen(uid){
 }
 function observe(){
  const ownOv=$('#profileOverlay'),pubOv=$('#userOverlay');
- if(ownOv)new MutationObserver(()=>{if(ownOv.classList.contains('open')){const u=me();if(u)load(u.id).then(v=>{own=v;paintOwn()})}}).observe(ownOv,{attributes:true,attributeFilter:['class']});
- if(pubOv)new MutationObserver(()=>{if(pubOv.classList.contains('open')){const uid=$('#uName')?.dataset.uid;if(uid&&uid!==lastUid){lastUid=uid;load(uid).then(v=>{cache[uid]=v;renderPublic(uid)})}}else lastUid=''}).observe(pubOv,{attributes:true,attributeFilter:['class']});
+ if(ownOv)new MutationObserver(()=>{if(ownOv.classList.contains('open')){ownOv.classList.add('tg-prof');const u=me();if(u)load(u.id).then(v=>{own=v;paintOwn()})}}).observe(ownOv,{attributes:true,attributeFilter:['class']});
+ if(pubOv)new MutationObserver(()=>{if(pubOv.classList.contains('open')){pubOv.classList.add('tg-prof');const uid=$('#uName')?.dataset.uid;if(uid&&uid!==lastUid){lastUid=uid;load(uid).then(v=>{cache[uid]=v;renderPublic(uid)})}}else lastUid=''}).observe(pubOv,{attributes:true,attributeFilter:['class']});
  const mc=$('#meCard');if(mc)mc.addEventListener('click',()=>setTimeout(()=>{const u=me();if(u)load(u.id).then(v=>{own=v;paintOwn()})},80));
 }
 async function init(){const u=me();if(u){own=await load(u.id);cache[u.id]=own}paintOwn();observe()}
