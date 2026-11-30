@@ -780,12 +780,74 @@ function previewOf(lm,chat){const md=parseMedia(lm.content);const who=lm.sender_
 function renderChatList(){const q=($('#searchInput').value||'').toLowerCase();const ts=c=>c.lastMsg?Date.parse(c.lastMsg.created_at):Date.parse(c.created_at);const list=CHATS.filter(c=>titleOf(c).toLowerCase().includes(q)).sort((a,b)=>ts(b)-ts(a));$('#chatList').innerHTML=list.map(c=>{const o=c.type==='direct'?otherOf(c):null;const lm=c.lastMsg;const prev=lm?previewOf(lm,c):'<i>нет сообщений</i>';const unread=UNREAD[c.id]||0;const ava=c.type==='group'?`<div class="ava m ini" style="background:${GRADS[hashOf(c.name||c.id)%GRADS.length]}">${esc((c.name||'Г')[0].toUpperCase())}</div>`:`<div class="ava-wrap">${avatarHTML(o,'m')}<span class="dot ${isOnline(o)?'on':''}"></span></div>`;return `<div class="chat-item ${CURRENT===c.id?'active':''}" data-id="${c.id}">${ava}<div class="ci-body"><div class="ci-top"><span class="ci-name">${esc(titleOf(c))}</span><span class="ci-time">${lm?fmtListTime(lm.created_at):''}</span></div><div class="ci-bottom"><span class="ci-prev">${prev}</span>${unread?`<span class="badge">${unread>99?'99+':unread}</span>`:''}</div></div></div>`;}).join('')||'<div class="empty-note">Чатов пока нет.<br>Нажми ＋ сверху, чтобы начать.</div>';document.querySelectorAll('.chat-item').forEach(el=>el.onclick=()=>openChat(el.dataset.id));}
 $('#searchInput').oninput=renderChatList;
 
-function msgHTML(m,chat){const own=m.sender_id===ME.id,p=PROFILES[m.sender_id]||{};const md=parseMedia(m.content);const text=md?md.cap:m.content;const senderName=p.display_name||p.username||'—';const color=nameColor(m.sender_id);return `<div class="msg ${own?'own':''}" data-id="${m.id}">${avatarHTML(p,'s')}<div class="bubble"><div class="m-name" style="color:${color}"><span class="sender-dot" style="background:${color}"></span>${esc(senderName)}${own?'<span style="font-size:11px;color:var(--mut);font-weight:400;margin-left:4px">(ты)</span>':''}</div>${md?mediaHTML(md):''}${text?`<div class="m-text">${linkify(esc(text))}</div>`:''}<div class="m-time">${fmtHM(m.created_at)}${own?`<span class="tick" data-ts="${m.created_at}"></span>`:''}</div></div></div>`;}
-function renderMsgList(list,chat){let html='',lastDay='';for(const m of list){const d=dayLabel(m.created_at);if(d!==lastDay){html+=`<div class="day">${d}</div>`;lastDay=d;}html+=msgHTML(m,chat);}$('#messages').innerHTML=html||'<div class="empty-note">Сообщений пока нет — напиши первым! 💬</div>';}
+function msgHTML(m,chat){const own=m.sender_id===ME.id,p=PROFILES[m.sender_id]||{};const md=parseMedia(m.content);const text=md?md.cap:m.content;const senderName=p.display_name||p.username||'—';const color=nameColor(m.sender_id);ultraReactionStyles();return `<div class="msg ${own?'own':''}" data-id="${m.id}">${avatarHTML(p,'s')}<div class="bubble"><div class="m-name" style="color:${color}"><span class="sender-dot" style="background:${color}"></span>${esc(senderName)}${own?'<span style="font-size:11px;color:var(--mut);font-weight:400;margin-left:4px">(ты)</span>':''}</div>${md?mediaHTML(md):''}${text?`<div class="m-text">${linkify(esc(text))}</div>`:''}<div class="m-time">${fmtHM(m.created_at)}${own?`<span class="tick" data-ts="${m.created_at}"></span>`:''}</div><div class="msg-rxbar" data-rxbar="${m.id}"><button type="button" class="msg-rxadd" data-rx-open="${m.id}" aria-label="Добавить реакцию">＋</button></div></div></div>`;}
+const ULTRA_BASE_REACTIONS=['👍','❤️','😂','🔥','👏','😮'];
+const ULTRA_EXTRA_REACTIONS=['🥰','🤩','💯','👑','💎','✨','🚀','🦋','🐉','🌈','🪐','👻'];
+function ultraReactionStyles(){
+ if(document.getElementById('ultraReactionStyles'))return;
+ const st=document.createElement('style');st.id='ultraReactionStyles';st.textContent='.msg-rxbar{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.msg-rxchip,.msg-rxadd{min-width:31px;height:27px;padding:2px 8px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.045);color:var(--tx);font-size:12px}.msg-rxchip.mine{border-color:var(--accent);background:rgba(61,255,133,.11)}.msg-rxadd{border-style:dashed;color:var(--mut)}.ultra-rx-overlay{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;padding:18px;background:#0009}.ultra-rx-card{width:min(360px,100%);padding:16px;border:1px solid rgba(233,198,108,.4);border-radius:18px;background:linear-gradient(150deg,#17251a,#08120c);box-shadow:0 20px 70px #000b}.ultra-rx-title{font-size:13px;font-weight:900;color:#f4dfa1;margin-bottom:12px}.ultra-rx-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.ultra-rx-grid button{height:42px;border:1px solid #ffffff1a;border-radius:11px;background:#ffffff09;font-size:21px}.ultra-rx-up{margin-top:12px;padding:10px;border:1px solid #e9c66c44;border-radius:12px;color:#ffe7a0;font-size:11px;text-align:center}.ultra-rx-up button{border:0;background:transparent;color:#ffe7a0;font-weight:900;text-decoration:underline}';
+ document.head.appendChild(st);
+}
+async function hasUltraReactionAccess(){
+ if(!ME||!sb)return false;
+ const r=await sb.from('premium_subscriptions').select('status,expires_at').eq('user_id',ME.id).maybeSingle();
+ return !r.error&&r.data?.status==='active'&&r.data?.expires_at&&Date.parse(r.data.expires_at)>Date.now();
+}
+function renderReactionBar(messageId,rows){
+ const bar=document.querySelector('.msg-rxbar[data-rxbar="'+messageId+'"]');if(!bar)return;
+ const grouped=new Map();
+ (rows||[]).filter(x=>x.message_id===messageId).forEach(x=>{const g=grouped.get(x.emoji)||{emoji:x.emoji,count:0,mine:false};g.count++;if(x.user_id===ME.id)g.mine=true;grouped.set(x.emoji,g);});
+ bar.innerHTML=[...grouped.values()].map(g=>'<button type="button" class="msg-rxchip '+(g.mine?'mine':'')+'" data-rx-toggle="'+messageId+'" data-emoji="'+esc(g.emoji)+'">'+esc(g.emoji)+' '+g.count+'</button>').join('')+'<button type="button" class="msg-rxadd" data-rx-open="'+messageId+'" aria-label="Добавить реакцию">＋</button>';
+}
+async function loadChatReactions(chatId){
+ if(!ME||!sb||!chatId||CURRENT!==chatId)return;
+ const r=await sb.from('message_reactions').select('message_id,user_id,emoji').eq('chat_id',chatId);
+ if(r.error){console.warn('[ULTRA reactions]',r.error.message);return;}
+ document.querySelectorAll('#messages .msg-rxbar').forEach(bar=>renderReactionBar(bar.dataset.rxbar,r.data||[]));
+}
+async function toggleUltraReaction(messageId,emoji){
+ if(!ME||!CURRENT)return;
+ if(ULTRA_EXTRA_REACTIONS.includes(emoji)&&!await hasUltraReactionAccess()){
+  toast('Эта реакция доступна с ULTRA YZITK','red');return;
+ }
+ const chatId=CURRENT;
+ const lookup=await sb.from('message_reactions').select('message_id').eq('message_id',messageId).eq('user_id',ME.id).eq('emoji',emoji).maybeSingle();
+ if(lookup.error)return toast(ru(lookup.error.message),'red');
+ let result;
+ if(lookup.data)result=await sb.from('message_reactions').delete().eq('message_id',messageId).eq('user_id',ME.id).eq('emoji',emoji);
+ else result=await sb.from('message_reactions').insert({message_id:messageId,chat_id:chatId,user_id:ME.id,emoji});
+ if(result.error)return toast(ru(result.error.message),'red');
+ await loadChatReactions(chatId);
+}
+async function openUltraReactionPicker(messageId){
+ ultraReactionStyles();
+ const active=await hasUltraReactionAccess();
+ const overlay=document.createElement('div');overlay.className='ultra-rx-overlay';
+ const choices=ULTRA_BASE_REACTIONS.concat(active?ULTRA_EXTRA_REACTIONS:[]);
+ overlay.innerHTML='<section class="ultra-rx-card"><div class="ultra-rx-title">РЕАКЦИЯ НА СООБЩЕНИЕ</div><div class="ultra-rx-grid">'+choices.map(x=>'<button type="button" data-rx-emoji="'+esc(x)+'">'+x+'</button>').join('')+'</div>'+(active?'':'<div class="ultra-rx-up">Ещё 12 реакций доступны в <button type="button" data-rx-upgrade>ULTRA YZITK</button></div>')+'</section>';
+ overlay.addEventListener('click',async e=>{
+  if(e.target===overlay){overlay.remove();return;}
+  if(e.target.closest('[data-rx-upgrade]')){overlay.remove();if(window.YZITKPlatform)window.YZITKPlatform.openPremium();return;}
+  const b=e.target.closest('[data-rx-emoji]');if(!b)return;
+  overlay.remove();await toggleUltraReaction(messageId,b.dataset.rxEmoji);
+ });
+ document.body.appendChild(overlay);
+}
+function bindUltraReactions(){
+ const host=document.getElementById('messages');if(!host||host.dataset.ultraReactions==='1')return;
+ host.dataset.ultraReactions='1';
+ host.addEventListener('click',async e=>{
+  const add=e.target.closest('[data-rx-open]');
+  if(add){e.preventDefault();e.stopPropagation();openUltraReactionPicker(add.dataset.rxOpen);return;}
+  const chip=e.target.closest('[data-rx-toggle]');
+  if(chip){e.preventDefault();e.stopPropagation();toggleUltraReaction(chip.dataset.rxToggle,chip.dataset.emoji);}
+ });
+}
+function renderMsgList(list,chat){let html='',lastDay='';for(const m of list){const d=dayLabel(m.created_at);if(d!==lastDay){html+=`<div class="day">${d}</div>`;lastDay=d;}html+=msgHTML(m,chat);}$('#messages').innerHTML=html||'<div class="empty-note">Сообщений пока нет — напиши первым! 💬</div>';bindUltraReactions();if(chat&&CURRENT===chat.id)loadChatReactions(chat.id).catch(()=>{});}
 function appendMsg(m,chat){const wrap=document.createElement('div');wrap.innerHTML=msgHTML(m,chat);const ph=$('#messages').querySelector('.empty-note');if(ph)ph.remove();$('#messages').appendChild(wrap.firstElementChild);}
 const scrollBottom=()=>requestAnimationFrame(()=>{$('#msgScroll').scrollTop=$('#msgScroll').scrollHeight;});
 
-async function openChat(id){const chat=CHATS.find(c=>c.id===id);if(!chat)return;CURRENT=id;UNREAD[id]=0;$('#emptyState').classList.add('hidden');$('#chatView').classList.remove('hidden');$('#app').classList.add('chat-open');$('#msgInput').value='';$('#msgInput').style.height='auto';renderChatHeader();renderBlockBanner();renderChatList();$('#messages').innerHTML='<div class="loading">Загрузка сообщений…</div>';const {data}=await sb.from('messages').select('*').eq('chat_id',id).order('created_at',{ascending:false}).limit(300);if(CURRENT!==id)return;const list=(data||[]).slice().reverse();window.__firstTs=list.length?list[0].created_at:null;window.__moreOlder=(data||[]).length>=300;MSG_IDS=new Set(list.map(m=>m.id));renderMsgList(list,chat);scrollBottom();}
+async function openChat(id){const chat=CHATS.find(c=>c.id===id);if(!chat)return;CURRENT=id;UNREAD[id]=0;$('#emptyState').classList.add('hidden');$('#chatView').classList.remove('hidden');$('#app').classList.add('chat-open');$('#msgInput').value='';$('#msgInput').style.height='auto';renderChatHeader();renderBlockBanner();renderChatList();$('#messages').innerHTML='<div class="loading">Загрузка сообщений…</div>';const {data}=await sb.from('messages').select('*').eq('chat_id',id).order('created_at',{ascending:false}).limit(300);if(CURRENT!==id)return;const list=(data||[]).slice().reverse();window.__firstTs=list.length?list[0].created_at:null;window.__moreOlder=(data||[]).length>=300;MSG_IDS=new Set(list.map(m=>m.id));renderMsgList(list,chat);loadChatReactions(id).catch(()=>{});scrollBottom();}
 function closeChat(){CURRENT=null;MOD_CHAT_ID=null;IMPERSONATE_USER=null;$('#chatView').classList.add('hidden');$('#emptyState').classList.remove('hidden');$('#app').classList.remove('chat-open');$('#chatMenu').classList.remove('open');$('#modBanner').classList.add('hidden');renderChatList();}
 $('#backBtn').onclick=closeChat;
 
@@ -870,7 +932,7 @@ function onProfileUpdate(p){PROFILES[p.id]=p;checkUpdateFlag(p);if(ME&&p.id===ME
 function removeChatLocal(id){const i=CHATS.findIndex(c=>c.id===id);if(i>-1)CHATS.splice(i,1);if(CURRENT===id)closeChat();renderChatList();}
 function onChatGone(old){if(CHATS.some(c=>c.id===old.id)){removeChatLocal(old.id);toast('Чат был удалён');}}
 function onMembers(e){const row=(e.new&&Object.keys(e.new).length)?e.new:e.old;if(!row||!row.chat_id)return;if(row.user_id===ME.id){if(e.eventType==='DELETE')removeChatLocal(row.chat_id);else loadChats().then(renderChatList);return;}if(CHATS.some(c=>c.id===row.chat_id))loadChats().then(()=>{renderChatList();if(CURRENT===row.chat_id)renderChatHeader();});}
-function subscribeRT(){if(rtChannel)sb.removeChannel(rtChannel);rtChannel=sb.channel('golda-rt').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},e=>onMsgInsert(e.new)).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},e=>onMsgDelete(e.old)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles'},e=>onProfileUpdate(e.new)).on('postgres_changes',{event:'DELETE',schema:'public',table:'chats'},e=>onChatGone(e.old)).on('postgres_changes',{event:'*',schema:'public',table:'chat_members'},e=>onMembers(e)).subscribe();}
+function subscribeRT(){if(rtChannel)sb.removeChannel(rtChannel);rtChannel=sb.channel('golda-rt').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},e=>onMsgInsert(e.new)).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},e=>onMsgDelete(e.old)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles'},e=>onProfileUpdate(e.new)).on('postgres_changes',{event:'DELETE',schema:'public',table:'chats'},e=>onChatGone(e.old)).on('postgres_changes',{event:'*',schema:'public',table:'chat_members'},e=>onMembers(e)).on('postgres_changes',{event:'*',schema:'public',table:'message_reactions'},e=>{const row=e.new&&Object.keys(e.new).length?e.new:e.old;if(CURRENT&&row&&row.chat_id===CURRENT)loadChatReactions(CURRENT).catch(()=>{});}).subscribe();}
 
 function startHeartbeat(){const beat=async()=>{if(!ME)return;const now=new Date().toISOString();const {error}=await sb.from('profiles').update({last_seen:now}).eq('id',ME.id);if(!error)ME.last_seen=now;};beat();if(hbTimer)clearInterval(hbTimer);hbTimer=setInterval(beat,25000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')beat();});}
 setInterval(()=>{if(ME){updateRestrictionUI();renderChatList();if(CURRENT)renderChatHeader();}},15000);
