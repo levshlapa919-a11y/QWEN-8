@@ -156,7 +156,18 @@ public class Main extends Activity {
         }
         msgScroll.post(()->msgScroll.fullScroll(View.FOCUS_DOWN));
     }
-    void sendMessage(){String text=composer.getText().toString().trim(),id=chatId;if(text.isEmpty()||id==null)return;composer.setText("");runBg(()->{JSONObject d=new JSONObject().put("chat_id",id).put("sender_id",uid).put("content",text);request("rest/v1/messages","POST",d,true);loadMessages(id);});}
+    void sendMessage(){
+        String text=composer.getText().toString().trim(),id=chatId;if(text.isEmpty()||id==null)return;
+        composer.setText("");String localId="local-"+System.currentTimeMillis();
+        try{messages.put(new JSONObject().put("id",localId).put("chat_id",id).put("sender_id",uid).put("content",text).put("created_at",new java.util.Date().toString()));paintMessages();}catch(Exception ignored){}
+        runBg(()->{
+            try{JSONObject d=new JSONObject().put("chat_id",id).put("sender_id",uid).put("content",text);request("rest/v1/messages","POST",d,true);loadMessages(id);}
+            catch(Exception e){
+                JSONArray keep=new JSONArray();for(int i=0;i<messages.length();i++){JSONObject m=messages.optJSONObject(i);if(m!=null&&!localId.equals(m.optString("id")))keep.put(m);}messages=keep;
+                runOnUiThread(()->{if(id.equals(chatId))paintMessages();toast("Не удалось отправить: "+msg(e));});
+            }
+        });
+    }
     void showCreateMenu(){new AlertDialog.Builder(this).setTitle("Создать").setItems(new String[]{"Личный чат","Группу","Канал"},(d,n)->{if(n==0)newChat();else if(n==1)newGroup();else newChannel();}).show();}
     void newChannel(){EditText name=field("Название канала",false);new AlertDialog.Builder(this).setTitle("Новый канал").setView(name).setNegativeButton("Отмена",null).setPositiveButton("Создать",(d,w)->{String n=name.getText().toString().trim();if(n.isEmpty()){toast("Укажи название канала");return;}runBg(()->{JSONObject cr=request("rest/v1/chats?select=id","POST",new JSONObject().put("type","channel").put("name",n).put("created_by",uid),true);JSONArray ca=cr.optJSONArray("array");JSONObject chat=ca!=null&&ca.length()>0?ca.getJSONObject(0):cr;String cid=chat.getString("id");request("rest/v1/chat_members","POST",new JSONObject().put("chat_id",cid).put("user_id",uid),true);runOnUiThread(()->openChat(cid,n));});}).show();}
     void newGroup(){LinearLayout box=column();EditText name=field("Название группы",false);EditText members=field("Юзернеймы через запятую",false);box.addView(name);box.addView(members);new AlertDialog.Builder(this).setTitle("Новая группа").setView(box).setNegativeButton("Отмена",null).setPositiveButton("Создать",(d,w)->createGroup(name.getText().toString().trim(),members.getText().toString().trim())).show();}
