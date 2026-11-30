@@ -1,0 +1,195 @@
+/* YZITK Admin Panel v2 — standalone, server-authorized controls */
+(function () {
+  'use strict';
+  const $ = (s, r=document) => r.querySelector(s);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const db = () => { try { return window.sb || sb || null; } catch (_) { return window.sb || null; } };
+  const me = () => { try { return window.ME || ME || null; } catch (_) { return window.ME || null; } };
+  const isOwner = () => String((me() || {}).email || '').toLowerCase() === 'levshlapa919@gmail.com';
+  const say = (m, k) => { try { if (typeof window.toast === 'function') window.toast(m, k || ''); else console.log(m); } catch (_) {} };
+  let root = null, currentTab = 'users', users = [], busy = false;
+
+  function styles() {
+    if ($('#yzAdminV2Css')) return;
+    const s = document.createElement('style'); s.id = 'yzAdminV2Css';
+    s.textContent = [
+      '#yzAdminV2{position:fixed;inset:0;z-index:2147483100;background:rgba(1,7,4,.82);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:12px;color:#eef8ef;font:14px system-ui,sans-serif}',
+      '#yzAdminV2.open{display:flex}',
+      '#yzAdminV2 .ya-card{width:min(760px,100%);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(155deg,#14251a,#08120c);border:1px solid rgba(238,196,91,.38);border-radius:22px;box-shadow:0 28px 90px #000b}',
+      '#yzAdminV2 .ya-head{display:flex;align-items:center;justify-content:space-between;padding:17px 19px;border-bottom:1px solid #ffffff17}',
+      '#yzAdminV2 .ya-brand{font-weight:900;letter-spacing:.08em;color:#f1d27c}',
+      '#yzAdminV2 .ya-sub{font-size:11px;color:#9eb5a3;margin-top:3px}',
+      '#yzAdminV2 .ya-close{width:38px;height:38px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff0b;color:#fff;font-size:23px}',
+      '#yzAdminV2 .ya-tabs{display:flex;gap:7px;padding:12px 14px;overflow-x:auto;border-bottom:1px solid #ffffff12}',
+      '#yzAdminV2 .ya-tab{flex:1;min-width:100px;border:1px solid #ffffff1b;border-radius:12px;padding:10px 12px;background:#ffffff08;color:#b9cbbd;font-weight:800}',
+      '#yzAdminV2 .ya-tab.on{background:#e7c56d18;border-color:#e7c56d80;color:#ffe7a2}',
+      '#yzAdminV2 .ya-body{padding:15px;overflow:auto;min-height:180px}',
+      '#yzAdminV2 .ya-search{width:100%;padding:12px 14px;border:1px solid #ffffff20;border-radius:12px;background:#07110a;color:#fff;outline:none;margin-bottom:12px}',
+      '#yzAdminV2 .ya-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px;margin:8px 0;border:1px solid #ffffff18;border-radius:14px;background:#ffffff06}',
+      '#yzAdminV2 .ya-info{flex:1;min-width:150px}',
+      '#yzAdminV2 .ya-name{font-weight:850;color:#f2f7f2;overflow-wrap:anywhere}',
+      '#yzAdminV2 .ya-meta{font-size:11px;color:#91a899;margin-top:4px;overflow-wrap:anywhere}',
+      '#yzAdminV2 .ya-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}',
+      '#yzAdminV2 .ya-tag{font-size:10px;border:1px solid #ffffff24;border-radius:20px;padding:3px 7px;color:#c7d6ca}',
+      '#yzAdminV2 .ya-tag.gold{color:#ffe49a;border-color:#e7c56d70}',
+      '#yzAdminV2 .ya-tag.red{color:#ffaaaa;border-color:#ff777770}',
+      '#yzAdminV2 .ya-actions{display:flex;gap:6px;flex-wrap:wrap}',
+      '#yzAdminV2 button.ya-action{border:1px solid #ffffff22;border-radius:9px;padding:8px 10px;background:#ffffff0b;color:#e6f0e8;font-size:11px;font-weight:800}',
+      '#yzAdminV2 button.ya-action.gold{border-color:#e7c56d70;color:#ffe49a}',
+      '#yzAdminV2 button.ya-action.red{border-color:#ff777770;color:#ffaaaa}',
+      '#yzAdminV2 button:disabled{opacity:.45}',
+      '#yzAdminV2 .ya-empty,#yzAdminV2 .ya-loading{padding:28px 12px;text-align:center;color:#9eb5a3}',
+      '#yzAdminV2 .ya-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}',
+      '#yzAdminV2 .ya-stat{padding:18px;border:1px solid #ffffff19;border-radius:15px;background:#ffffff08}',
+      '#yzAdminV2 .ya-stat b{display:block;font-size:25px;color:#ffe49a}',
+      '#yzAdminV2 .ya-stat span{font-size:12px;color:#9eb5a3}',
+      '#yzAdminV2 .ya-note{font-size:11px;line-height:1.5;color:#8da394;margin:10px 2px}',
+      '@media(max-width:520px){#yzAdminV2{padding:7px}#yzAdminV2 .ya-card{max-height:96dvh;border-radius:17px}#yzAdminV2 .ya-body{padding:10px}#yzAdminV2 .ya-tabs{padding:9px}#yzAdminV2 .ya-tab{min-width:86px;padding:9px 7px;font-size:11px}}'
+    ].join('');
+    document.head.appendChild(s);
+  }
+
+  function ensureRoot() {
+    if (root) return root;
+    styles();
+    root = document.createElement('div'); root.id = 'yzAdminV2';
+    root.innerHTML = '<section class="ya-card"><header class="ya-head"><div><div class="ya-brand">YZITK · ADMIN</div><div class="ya-sub">Управление мессенджером</div></div><button class="ya-close" type="button" aria-label="Закрыть">×</button></header><nav class="ya-tabs"><button class="ya-tab on" data-tab="users">Пользователи</button><button class="ya-tab" data-tab="premium">Premium</button><button class="ya-tab" data-tab="stats">Статистика</button></nav><main class="ya-body" id="yaBody"><div class="ya-loading">Загрузка…</div></main></section>';
+    document.body.appendChild(root);
+    $('.ya-close', root).onclick = close;
+    root.addEventListener('click', e => { if (e.target === root) close(); });
+    $('.ya-tabs', root).addEventListener('click', e => {
+      const b = e.target.closest('[data-tab]'); if (!b) return;
+      currentTab = b.dataset.tab;
+      $('.ya-tabs', root).querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+      loadTab(currentTab);
+    });
+    $('#yaBody', root).addEventListener('click', handleAction);
+    $('#yaBody', root).addEventListener('input', e => { if (e.target.id === 'yaSearch') renderUsers(e.target.value); });
+    return root;
+  }
+
+  function close() { if (root) root.classList.remove('open'); }
+  function body(html) { $('#yaBody', ensureRoot()).innerHTML = html; }
+
+  async function checkAdmin() {
+    const s = db(); if (!s || !me()) return false;
+    const r = await s.rpc('is_current_user_admin');
+    if (r.error) throw r.error;
+    return r.data === true;
+  }
+
+  async function open() {
+    try {
+      if (!(await checkAdmin())) { say('Нет прав администратора', 'red'); return; }
+      ensureRoot().classList.add('open');
+      currentTab = 'users';
+      $('.ya-tabs', root).querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === 'users'));
+      await loadTab('users');
+    } catch (e) { say('Не удалось открыть админ-панель: ' + (e.message || e), 'red'); }
+  }
+
+  async function loadTab(tab) {
+    if (tab === 'users') return loadUsers();
+    if (tab === 'premium') return loadPremium();
+    if (tab === 'stats') return loadStats();
+  }
+
+  async function loadUsers() {
+    body('<div class="ya-loading">Загружаем пользователей…</div>');
+    const r = await db().from('profiles').select('id,username,display_name,email,is_admin,is_banned,banned_until,muted_until,created_at').order('created_at', {ascending:false}).limit(500);
+    if (r.error) { body('<div class="ya-empty">Ошибка загрузки: ' + esc(r.error.message) + '</div>'); return; }
+    users = r.data || [];
+    body('<input class="ya-search" id="yaSearch" placeholder="Поиск по имени или @username"><div id="yaUsersList"></div><div class="ya-note">Блокировка, мут и выдача прав выполняются серверными проверками. Создатель и собственный аккаунт защищены от модерации.</div>');
+    renderUsers('');
+  }
+
+  function renderUsers(query) {
+    const q = String(query || '').trim().toLowerCase();
+    const list = users.filter(u => [u.username,u.display_name,u.email].some(v => String(v || '').toLowerCase().includes(q)));
+    const owner = isOwner();
+    $('#yaUsersList', root).innerHTML = list.map(u => {
+      const protectedUser = u.id === (me() || {}).id || String(u.email || '').toLowerCase() === 'levshlapa919@gmail.com';
+      const tags = (u.is_admin ? '<span class="ya-tag gold">Администратор</span>' : '') +
+        (u.is_banned ? '<span class="ya-tag red">Заблокирован</span>' : '') +
+        (u.muted_until && Date.parse(u.muted_until) > Date.now() ? '<span class="ya-tag">Мут до ' + esc(new Date(u.muted_until).toLocaleString('ru-RU')) + '</span>' : '');
+      const actions = protectedUser ? '<span class="ya-note">Защищённый аккаунт</span>' :
+        '<button class="ya-action" data-act="mute" data-min="10" data-uid="' + esc(u.id) + '">Мут 10м</button>' +
+        '<button class="ya-action" data-act="mute" data-min="60" data-uid="' + esc(u.id) + '">Мут 1ч</button>' +
+        '<button class="ya-action" data-act="mute" data-min="1440" data-uid="' + esc(u.id) + '">Мут 24ч</button>' +
+        '<button class="ya-action" data-act="unmute" data-uid="' + esc(u.id) + '">Снять мут</button>' +
+        (u.is_banned ? '<button class="ya-action" data-act="unban" data-uid="' + esc(u.id) + '">Разблокировать</button>' : '<button class="ya-action red" data-act="ban" data-uid="' + esc(u.id) + '">Бан навсегда</button>') +
+        (owner ? '<button class="ya-action gold" data-act="admin" data-value="' + (!u.is_admin) + '" data-uid="' + esc(u.id) + '">' + (u.is_admin ? 'Снять админа' : 'Выдать админа') + '</button>' : '');
+      return '<article class="ya-row"><div class="ya-info"><div class="ya-name">' + esc(u.display_name || u.username) + '</div><div class="ya-meta">@' + esc(u.username) + ' · ' + esc(u.email) + '</div><div class="ya-tags">' + tags + '</div></div><div class="ya-actions">' + actions + '</div></article>';
+    }).join('') || '<div class="ya-empty">Пользователи не найдены</div>';
+  }
+
+  async function handleAction(e) {
+    const b = e.target.closest('[data-act],[data-premium]'); if (!b || busy) return;
+    const uid = b.dataset.uid; if (!uid) return;
+    busy = true; b.disabled = true;
+    try {
+      let r;
+      if (b.dataset.act === 'ban') r = await db().rpc('admin_ban', {p_user:uid,p_minutes:null});
+      else if (b.dataset.act === 'unban') r = await db().rpc('admin_unban', {p_user:uid});
+      else if (b.dataset.act === 'mute') r = await db().rpc('admin_mute', {p_user:uid,p_minutes:Number(b.dataset.min)});
+      else if (b.dataset.act === 'unmute') r = await db().rpc('admin_mute', {p_user:uid,p_minutes:0});
+      else if (b.dataset.act === 'admin') r = await db().rpc('admin_set_admin', {p_user:uid,p_admin:b.dataset.value === 'true'});
+      else if (b.dataset.premium === 'grant') r = await db().rpc('admin_set_premium', {p_user:uid,p_active:true,p_days:30});
+      else if (b.dataset.premium === 'revoke') r = await db().rpc('admin_set_premium', {p_user:uid,p_active:false,p_days:30});
+      if (!r) throw new Error('Неизвестное действие');
+      if (r.error) throw r.error;
+      if (!r.data || r.data.ok !== true) throw new Error((r.data && r.data.error) || 'Сервер отклонил действие');
+      say('Изменения сохранены');
+      await loadTab(currentTab);
+    } catch (err) { say('Ошибка: ' + (err.message || err), 'red'); b.disabled = false; }
+    finally { busy = false; }
+  }
+
+  async function loadPremium() {
+    body('<div class="ya-loading">Загружаем подписки…</div>');
+    const [p,s] = await Promise.all([
+      db().from('profiles').select('id,username,display_name').order('username').limit(500),
+      db().from('premium_subscriptions').select('user_id,plan,status,expires_at')
+    ]);
+    if (p.error || s.error) { body('<div class="ya-empty">Ошибка: ' + esc((p.error || s.error).message) + '</div>'); return; }
+    const subs = Object.create(null); (s.data || []).forEach(x => subs[x.user_id] = x);
+    const owner = isOwner();
+    body('<div class="ya-note">Выдача Premium администратором не списывает TIX. Покупка пользователем через вкладку Premium списывает 1000 TIX за 30 дней.</div>' +
+      (p.data || []).map(u => {
+        const sub = subs[u.id], active = !!(sub && sub.status === 'active' && sub.expires_at && Date.parse(sub.expires_at) > Date.now());
+        return '<article class="ya-row"><div class="ya-info"><div class="ya-name">' + esc(u.display_name || u.username) + '</div><div class="ya-meta">@' + esc(u.username) + ' · ' + (active ? 'до ' + esc(new Date(sub.expires_at).toLocaleDateString('ru-RU')) : 'не активна') + '</div></div><div class="ya-actions">' +
+          (owner ? (active ? '<button class="ya-action red" data-premium="revoke" data-uid="' + esc(u.id) + '">Отключить</button>' : '<button class="ya-action gold" data-premium="grant" data-uid="' + esc(u.id) + '">Выдать 30 дней</button>') : '<span class="ya-note">Управление подпиской — только создатель</span>') +
+          '</div></article>';
+      }).join(''));
+  }
+
+  async function loadStats() {
+    body('<div class="ya-loading">Считаем статистику…</div>');
+    const tables = ['profiles','chats','messages','premium_subscriptions'];
+    const results = await Promise.all(tables.map(t => db().from(t).select('id', {count:'exact',head:true})));
+    const labels = ['Пользователи','Чаты','Сообщения','Записи Premium'];
+    body('<div class="ya-stats">' + results.map((r,i) => '<div class="ya-stat"><b>' + (r.error ? '—' : Number(r.count || 0).toLocaleString('ru-RU')) + '</b><span>' + labels[i] + '</span></div>').join('') + '</div><div class="ya-note">Статистика отображает данные, доступные серверной роли администратора.</div>');
+  }
+
+  function syncButton() {
+    const b = $('#btnAdmin'); if (!b) return;
+    const u = me(); b.classList.toggle('hidden', !(u && u.is_admin));
+    b.setAttribute('aria-label', 'Открыть админ-панель');
+  }
+
+  function install() {
+    syncButton();
+    if (typeof window.renderMe === 'function' && !window.renderMe.__yzAdminV2) {
+      const old = window.renderMe;
+      const wrapped = function () { const out = old.apply(this, arguments); syncButton(); return out; };
+      wrapped.__yzAdminV2 = true; window.renderMe = wrapped;
+    }
+    window.YZITKAdminOpen = open;
+    const b = $('#btnAdmin');
+    if (b) b.onclick = e => { if (e) e.preventDefault(); open(); };
+    document.addEventListener('visibilitychange', syncButton);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, {once:true});
+  else install();
+})();
