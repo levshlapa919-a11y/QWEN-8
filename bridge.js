@@ -13,6 +13,7 @@ function sessionToken(){
  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k)||'{}');const t=v.access_token||v.currentSession?.access_token;if(t)return t;}}}catch(e){}return '';
 }
 const API='https://qwen-8-na41ghp7kcc8.levshlapa919-a11y.deno.net';
+let inboxTimer=null;
 async function inbox(){
  const box=$('#yzbInbox');if(!box)return;
  const token=sessionToken();if(!token){box.innerHTML='<p class="yzb-empty">Войди в YZITK, чтобы открыть мост.</p>';return;}
@@ -75,8 +76,8 @@ function open(){
   <footer class="yzb-foot"><span>🔒 Токены ботов не вводятся на этой странице и не хранятся в браузере.</span><button type="button" class="yzb-understood">Понятно</button></footer>
  </section>`;
  document.body.appendChild(ov);
- $('#yzbSendReply',ov).onclick=sendReply;$('#yzbSetupBots',ov).onclick=setupBots;inbox();
- const close=()=>ov.remove();$('.yzb-close',ov).onclick=close;$('.yzb-understood',ov).onclick=close;
+ $('#yzbSendReply',ov).onclick=sendReply;$('#yzbSetupBots',ov).onclick=setupBots;inbox();if(inboxTimer)clearInterval(inboxTimer);inboxTimer=setInterval(inbox,6000);
+ const close=()=>{if(inboxTimer)clearInterval(inboxTimer);inboxTimer=null;ov.remove();};$('.yzb-close',ov).onclick=close;$('.yzb-understood',ov).onclick=close;
  ov.addEventListener('click',e=>{if(e.target===ov)close()});
  document.addEventListener('keydown',function key(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',key)}});
 }
