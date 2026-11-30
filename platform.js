@@ -158,19 +158,19 @@
     box.scrollTop=box.scrollHeight;
   }
   async function renderApps() {
-    const sbc=getSB(), me=getMe();setBody('<div class="yzp-loading">Загружаем каталог…</div>');
+    const sbc=getSB(),me=getMe();setBody('<div class="yzp-loading">Загружаем каталог…</div>');
     try{
-      const r=await sbc.from('mini_apps').select('slug,title,description,app_type,url,icon,category').eq('is_published',true).order('sort_order');
+      const r=await sbc.from('mini_apps').select('slug,title,description,app_type,url,source_code,icon,category').eq('is_published',true).order('sort_order');
       if(r.error)throw r.error;appRows=r.data||[];
       const mine=await sbc.from('mini_app_submissions').select('id,title,status,review_note,created_at').eq('creator_id',me.id).order('created_at',{ascending:false}).limit(20);
       if(mine.error)throw mine.error;
       let pending='';
       if(me.is_admin){
-        const q=await sbc.from('mini_app_submissions').select('id,slug,title,description,url,icon,category,creator_id,created_at').eq('status','pending').order('created_at',{ascending:true}).limit(50);
+        const q=await sbc.from('mini_app_submissions').select('id,slug,title,description,url,source_code,icon,category,creator_id,created_at').eq('status','pending').order('created_at',{ascending:true}).limit(50);
         if(q.error)throw q.error;
-        pending='<div class="yzp-section">На проверке · '+q.data.length+'</div>'+(q.data.length?q.data.map(a=>'<article class="yzp-review-card"><div class="yzp-review-top"><span class="yzp-app-icon">'+esc(a.icon||'▦')+'</span><div><b>'+esc(a.title)+'</b><small>'+esc(a.description)+'</small></div></div><div class="yzp-review-url">'+esc(a.url)+'</div><div class="yzp-review-actions"><button class="yzp-primary" data-review="approve" data-id="'+esc(a.id)+'">Опубликовать</button><button class="yzp-secondary" data-review="reject" data-id="'+esc(a.id)+'">Отклонить</button></div></article>').join(''):'<div class="yzp-note">Новых заявок нет.</div>');
+        pending='<div class="yzp-section">На проверке · '+q.data.length+'</div>'+(q.data.length?q.data.map(a=>'<article class="yzp-review-card"><div class="yzp-review-top"><span class="yzp-app-icon">'+esc(a.icon||'▦')+'</span><div><b>'+esc(a.title)+'</b><small>'+esc(a.description)+'</small></div></div><div class="yzp-review-url">'+(a.source_code?'HTML-приложение · '+a.source_code.length+' символов':esc(a.url))+'</div><div class="yzp-review-actions"><button class="yzp-primary" data-review="approve" data-id="'+esc(a.id)+'">Опубликовать</button><button class="yzp-secondary" data-review="reject" data-id="'+esc(a.id)+'">Отклонить</button></div></article>').join(''):'<div class="yzp-note">Новых заявок нет.</div>');
       }
-      setBody('<div class="yzp-intro"><b>Mini Apps внутри YZITK</b><span>Создавай свои небольшие веб-приложения. После проверки они появятся в общем каталоге.</span><button class="yzp-primary" id="yzpCreateApp">＋ Предложить Mini App</button></div><div class="yzp-app-grid">'+appRows.map(a=>'<button class="yzp-app-card" data-app="'+esc(a.slug)+'"><span class="yzp-app-icon">'+esc(a.icon||'▦')+'</span><b>'+esc(a.title)+'</b><small>'+esc(a.description)+'</small><em>'+esc(a.category)+'</em></button>').join('')+'</div><div class="yzp-section">Мои заявки</div>'+(mine.data.length?mine.data.map(a=>'<div class="yzp-row"><span class="yzp-icon">▦</span><span class="yzp-grow"><b>'+esc(a.title)+'</b><small>'+({pending:'Ожидает проверки',approved:'Опубликовано',rejected:'Отклонено'}[a.status]||a.status)+(a.review_note?' · '+esc(a.review_note):'')+'</small></span></div>').join(''):'<div class="yzp-note">Ты ещё не отправлял приложения.</div>')+pending);
+      setBody('<div class="yzp-intro"><b>Mini Apps внутри YZITK</b><span>Создай мини-приложение прямо здесь: вставь HTML-фрагмент или отправь HTTPS-ссылку. Перед публикацией я проверю заявку.</span><button class="yzp-primary" id="yzpCreateApp">＋ Создать Mini App</button></div><div class="yzp-app-grid">'+appRows.map(a=>'<button class="yzp-app-card" data-app="'+esc(a.slug)+'"><span class="yzp-app-icon">'+esc(a.icon||'▦')+'</span><b>'+esc(a.title)+'</b><small>'+esc(a.description)+'</small><em>'+esc(a.category)+'</em></button>').join('')+'</div><div class="yzp-section">Мои заявки</div>'+(mine.data.length?mine.data.map(a=>'<div class="yzp-row"><span class="yzp-icon">▦</span><span class="yzp-grow"><b>'+esc(a.title)+'</b><small>'+({pending:'Ожидает проверки',approved:'Опубликовано',rejected:'Отклонено'}[a.status]||a.status)+(a.review_note?' · '+esc(a.review_note):'')+'</small></span></div>').join(''):'<div class="yzp-note">Ты ещё не отправлял приложения.</div>')+pending);
       $('#yzpCreateApp').onclick=()=>showAppSubmissionForm();
       $('#yzpBody',root).onclick=async e=>{
         const app=e.target.closest('[data-app]');if(app){runApp(app.dataset.app);return;}
@@ -179,23 +179,25 @@
     }catch(err){setBody('<div class="yzp-empty">Каталог Mini Apps пока недоступен.<small>'+esc(err.message||err)+'</small></div>');}
   }
   function showAppSubmissionForm(){
-    setBody('<div class="yzp-sec-head"><button class="yzp-back" id="yzpAppBack">‹ Каталог</button><span>Новая Mini App</span></div><form id="yzpAppForm" class="yzp-form"><label>Название</label><input id="yzpAppTitle" maxlength="40" required placeholder="Например, Планировщик"><label>Краткое описание</label><textarea id="yzpAppDesc" maxlength="180" placeholder="Что умеет приложение?"></textarea><label>Ссылка на приложение (HTTPS)</label><input id="yzpAppUrl" type="url" required placeholder="https://example.com"><label>Иконка</label><input id="yzpAppIcon" maxlength="8" value="▦"><label>Категория</label><input id="yzpAppCategory" maxlength="30" value="Инструменты"><button class="yzp-primary" type="submit">Отправить на проверку</button><div class="yzp-note">Публикация не автоматическая: сначала проверка создателем YZITK. Приложение откроется в изолированном окне без доступа к аккаунту и чатам.</div></form>');
+    setBody('<div class="yzp-sec-head"><button class="yzp-back" id="yzpAppBack">‹ Каталог</button><span>Конструктор Mini App</span></div><form id="yzpAppForm" class="yzp-form"><label>Название</label><input id="yzpAppTitle" maxlength="40" required placeholder="Например, Планировщик"><label>Краткое описание</label><textarea id="yzpAppDesc" maxlength="180" placeholder="Что умеет приложение?"></textarea><label>HTTPS-ссылка (если приложение уже размещено)</label><input id="yzpAppUrl" type="url" placeholder="https://example.com"><label>Или HTML-код содержимого приложения</label><textarea id="yzpAppCode" maxlength="80000" placeholder="<div>Моя Mini App</div>\n<style>/* стили */</style>\n<script>/* логика */</script>"></textarea><label>Иконка</label><input id="yzpAppIcon" maxlength="8" value="▦"><label>Категория</label><input id="yzpAppCategory" maxlength="30" value="Инструменты"><button class="yzp-primary" type="submit">Отправить на проверку</button><div class="yzp-note">Выбери только один способ: ссылка или HTML-код. Код запускается в изолированном окне без доступа к аккаунту, чатам, локальному хранилищу и сетевым запросам. Разрешены HTML, CSS и встроенный JavaScript.</div></form>');
     $('#yzpAppBack').onclick=renderApps;
     $('#yzpAppForm').onsubmit=async e=>{
-      e.preventDefault();const title=$('#yzpAppTitle').value.trim(),desc=$('#yzpAppDesc').value.trim(),raw=$('#yzpAppUrl').value.trim(),icon=$('#yzpAppIcon').value.trim()||'▦',category=$('#yzpAppCategory').value.trim()||'Разное';
-      let url;try{url=new URL(raw);if(url.protocol!=='https:'||url.username||url.password)throw Error();}catch(_){say('Нужна корректная HTTPS-ссылка','red');return;}
+      e.preventDefault();const title=$('#yzpAppTitle').value.trim(),desc=$('#yzpAppDesc').value.trim(),raw=$('#yzpAppUrl').value.trim(),source=$('#yzpAppCode').value.trim(),icon=$('#yzpAppIcon').value.trim()||'▦',category=$('#yzpAppCategory').value.trim()||'Разное';
+      if((!raw&&!source)||(raw&&source)){say('Укажи либо HTTPS-ссылку, либо HTML-код','red');return;}
+      let url=null;if(raw){try{url=new URL(raw);if(url.protocol!=='https:'||url.username||url.password)throw Error();}catch(_){say('Нужна корректная HTTPS-ссылка','red');return;}}
+      if(source.length>80000){say('Код слишком большой: максимум 80 000 символов','red');return;}
       const slug=(title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,28)||'mini-app')+'-'+crypto.randomUUID().slice(0,6);
       const btn=e.submitter;if(btn)btn.disabled=true;
-      try{const r=await getSB().from('mini_app_submissions').insert({creator_id:getMe().id,slug,title,description:desc,url:url.href,icon,category});if(r.error)throw r.error;say('Заявка отправлена на проверку');await renderApps();}
+      try{const r=await getSB().from('mini_app_submissions').insert({creator_id:getMe().id,slug,title,description:desc,url:url?url.href:null,source_code:source||null,icon,category});if(r.error)throw r.error;say('Заявка отправлена на проверку');await renderApps();}
       catch(err){say('Не удалось отправить: '+(err.message||err),'red');if(btn)btn.disabled=false;}
     };
   }
   async function reviewApp(id,action){
     if(!getMe()?.is_admin)return;
     try{
-      const sbc=getSB(),q=await sbc.from('mini_app_submissions').select('id,slug,title,description,url,icon,category').eq('id',id).single();if(q.error)throw q.error;
+      const sbc=getSB(),q=await sbc.from('mini_app_submissions').select('id,slug,title,description,url,source_code,icon,category').eq('id',id).single();if(q.error)throw q.error;
       if(action==='approve'){
-        const ins=await sbc.from('mini_apps').insert({slug:q.data.slug,title:q.data.title,description:q.data.description,app_type:'web',url:q.data.url,icon:q.data.icon,category:q.data.category,is_published:true,sort_order:100});
+        const ins=await sbc.from('mini_apps').insert({slug:q.data.slug,title:q.data.title,description:q.data.description,app_type:q.data.source_code?'code':'web',url:q.data.url,source_code:q.data.source_code,icon:q.data.icon,category:q.data.category,is_published:true,sort_order:100});
         if(ins.error)throw ins.error;
       }
       const upd=await sbc.from('mini_app_submissions').update({status:action==='approve'?'approved':'rejected',reviewed_at:new Date().toISOString(),review_note:action==='reject'?'Не прошла проверку безопасности':null}).eq('id',id);
@@ -204,6 +206,12 @@
   }
   function runApp(slug) {
     const app=appRows.find(x=>x.slug===slug);if(!app)return;
+    if(app.app_type==='code'){
+      setBody('<div class="yzp-sec-head"><button class="yzp-back" id="yzpAppBack">‹ Каталог</button><span>'+esc(app.title)+'</span></div><iframe id="yzpCodeFrame" class="yzp-app-frame" title="'+esc(app.title)+'" sandbox="allow-scripts"></iframe><div class="yzp-note">Код выполняется в изолированной среде без доступа к данным YZITK и сети.</div>');
+      const csp="<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'\">";
+      $('#yzpCodeFrame').srcdoc='<!doctype html><html><head><meta charset="utf-8">'+csp+'<meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'+String(app.source_code||'')+'</body></html>';
+      $('#yzpAppBack').onclick=renderApps;return;
+    }
     if(app.app_type==='web'){
       setBody('<div class="yzp-sec-head"><button class="yzp-back" id="yzpAppBack">‹ Каталог</button><span>'+esc(app.title)+'</span></div><iframe class="yzp-app-frame" title="'+esc(app.title)+'" src="'+esc(app.url)+'" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe><div class="yzp-note">Внешняя Mini App работает в изолированном окне. Не вводи в сторонних приложениях пароль от YZITK.</div>');
       $('#yzpAppBack').onclick=renderApps;return;
