@@ -74,7 +74,7 @@
     if(!el)return;let b=el.querySelector(':scope > .yzp-name-emoji');
     if(!emoji){if(b)b.remove();return;}
     if(!b){b=document.createElement('span');b.className='yzp-name-emoji';const streak=el.querySelector(':scope > .yp');if(streak)el.insertBefore(b,streak);else el.appendChild(b);}
-    b.textContent=emoji;
+    if(b.textContent!==emoji)b.textContent=emoji;
   }
   function decorate(){
     const chats=(()=>{try{return CHATS||[]}catch(e){return window.CHATS||[]}})(),current=(()=>{try{return CURRENT}catch(e){return window.CURRENT}})();
