@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const $=(s,r=document)=>r.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const sbc=()=>window.sb||null, me=()=>window.ME||null;
+  const sbc=()=>{try{return window.sb||sb||null}catch(e){return window.sb||null}}, me=()=>{try{return window.ME||ME||null}catch(e){return window.ME||null}};
   let catalog=[], myEmoji=null, busy=false;
   function toast(m,k){try{if(typeof window.toast==='function')window.toast(m,k||'');else if(typeof window.say==='function')window.say(m,k||'');}catch(e){}}
   function style(){
@@ -70,7 +70,7 @@
     b.textContent=emoji;
   }
   function decorate(){
-    const chats=window.CHATS||[],current=window.CURRENT;
+    const chats=(()=>{try{return CHATS||[]}catch(e){return window.CHATS||[]}})(),current=(()=>{try{return CURRENT}catch(e){return window.CURRENT}})();
     document.querySelectorAll('.chat-item[data-id]').forEach(item=>{
       const c=chats.find(x=>x.id===item.dataset.id);if(!c||c.type!=='direct')return;
       const peer=(c.members||[]).find(x=>x.id!==(me()?.id));const p=peer&&profileFor(peer.id);
