@@ -15,16 +15,17 @@ test('главная страница открывается и показыва
   expect(pageErrors, 'Ошибки JavaScript при запуске').toEqual([]);
 });
 
-test('переключение входа и регистрации работает', async ({ page }) => {
+test('переключение входа и регистрации работает через реальную кнопку интерфейса', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#authScreen')).toBeVisible();
 
-  await page.locator('#tabReg').click();
+  await page.locator('#aAlt').click();
   await expect(page.locator('#authSubmit')).toHaveText(/создать аккаунт/i);
   await expect(page.locator('#authUsername')).toBeVisible();
 
-  await page.locator('#tabLogin').click();
-  await expect(page.locator('#authSubmit')).toHaveText(/войти|продолжить/i);
+  await page.locator('#aAlt').click();
+  await expect(page.locator('#authSubmit')).toHaveText(/продолжить/i);
+  await expect(page.locator('#authUsername')).toBeHidden();
 });
 
 test('основные элементы мессенджера присутствуют в DOM', async ({ page }) => {
@@ -51,7 +52,7 @@ test('мобильная ширина не создаёт горизонталь
 
 test('файл нового редизайна подключён', async ({ page }) => {
   await page.goto('/');
-  const stylesheet = page.locator('link[rel="stylesheet"][href*="yzitk-identity.css"]');
+  const stylesheet = page.locator('link[rel="stylesheet"][href*="yzitk-final.css"]');
   await expect(stylesheet).toHaveCount(1);
   const loaded = await stylesheet.evaluate(el => el.sheet !== null);
   expect(loaded).toBeTruthy();
