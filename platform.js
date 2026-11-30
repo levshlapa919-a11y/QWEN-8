@@ -236,7 +236,9 @@
     const result=expr();if(i!==s.length||!Number.isFinite(result))throw Error('invalid');return String(Number(result.toPrecision(12)));
   }
   async function renderPremium() {
-    const me=getMe(),sbc=getSB();setBody('<div class="yzp-loading">Проверяем Premium и баланс TIX…</div>');
+    const me=getMe(),sbc=getSB();
+    if(!me||!sbc){setBody('<div class="yzp-empty">Войди в аккаунт, чтобы купить Premium.</div>');return;}
+    setBody('<div class="yzp-loading">Проверяем Premium и баланс TIX…</div>');
     try{
       const [sub,wallet]=await Promise.all([
         sbc.from('premium_subscriptions').select('plan,status,starts_at,expires_at').eq('user_id',me.id).maybeSingle(),
@@ -246,12 +248,20 @@
       const active=!!(sub.data&&sub.data.status==='active'&&sub.data.expires_at&&new Date(sub.data.expires_at)>new Date());
       const until=active?new Date(sub.data.expires_at).toLocaleDateString('ru-RU'):'';
       const balance=Number(wallet.data?.balance||0);
-      setBody('<div class="yzp-premium-hero"><div class="yzp-premium-mark">✦</div><div class="yzp-premium-name">YZITK <b>PREMIUM</b></div><p>Больше возможностей. Больше персонализации.</p><span class="yzp-premium-status '+(active?'active':'')+'">'+(active?'Активна до '+esc(until):'Не активна')+'</span></div><div class="yzp-premium-balance"><span>Твой баланс</span><b>'+balance.toLocaleString('ru-RU')+' TIX</b></div><div class="yzp-premium-buy"><div><b>Premium на 30 дней</b><small>Продлевает действующую подписку ещё на 30 дней.</small></div><strong>1 000 TIX</strong><button class="yzp-primary" id="yzpBuyPremium" '+(balance<1000?'disabled':'')+'>'+(active?'Продлить Premium':'Купить Premium')+'</button></div><div class="yzp-section">Возможности Premium</div><div class="yzp-perks"><div>✦ <span><b>Эксклюзивное оформление</b><small>Премиальные темы, эффекты и значки профиля.</small></span></div><div>◈ <span><b>Расширенная персонализация</b><small>Дополнительные настройки профиля и интерфейса.</small></span></div><div>☁ <span><b>Дополнительные возможности облака</b><small>Без обхода ограничений хранилища платформы.</small></span></div><div>⚡ <span><b>Ранний доступ</b><small>Тестирование новых функций YZITK.</small></span></div></div><div class="yzp-warning">Оплата списывается только во внутренней валюте TIX. Реальных денег и банковских данных приложение не запрашивает. Некоторые бонусы Premium ещё подключаются.</div>');
+      setBody('<div class="yzp-premium-hero"><div class="yzp-premium-mark">✦</div><div class="yzp-premium-name">YZITK <b>PREMIUM</b></div><p>Больше возможностей. Больше персонализации.</p><span class="yzp-premium-status '+(active?'active':'')+'">'+(active?'Активна до '+esc(until):'Не активна')+'</span></div><div class="yzp-premium-balance"><span>Твой баланс</span><b>'+balance.toLocaleString('ru-RU')+' TIX</b></div><div class="yzp-premium-buy"><div><b>Premium на 30 дней</b><small>Продлевает действующую подписку ещё на 30 дней.</small></div><strong>1 000 TIX</strong><button class="yzp-primary" id="yzpBuyPremium">'+(active?'Продлить Premium':'Купить Premium')+'</button></div><div class="yzp-section">Возможности Premium</div><div class="yzp-perks"><div>✦ <span><b>Премиум-эмодзи у ника</b><small>Выбирай значок из эксклюзивной коллекции и показывай его рядом со своим именем.</small></span></div><div>◈ <span><b>Эксклюзивное оформление</b><small>Премиальные темы и значки профиля.</small></span></div><div>☁ <span><b>Дополнительная персонализация</b><small>Больше способов оформить свой профиль.</small></span></div><div>⚡ <span><b>Ранний доступ</b><small>Доступ к новым функциям до общего запуска.</small></span></div></div><button class="yzp-primary yzp-emoji-open" id="yzpOpenEmoji">Выбрать Premium-эмодзи у ника</button><div class="yzp-warning">Оплата списывается только во внутренней валюте TIX. Подписка не снимает технические ограничения хранилища платформы.</div>');
       $('#yzpBuyPremium').onclick=async()=>{
         const btn=$('#yzpBuyPremium');if(!btn)return;btn.disabled=true;btn.textContent='Обрабатываем…';
-        try{const purchase=await sbc.rpc('purchase_yzitk_premium',{p_months:1});if(purchase.error)throw purchase.error;say('Premium активирован на 30 дней!');await renderPremium();}
-        catch(err){say('Покупка не прошла: '+(err.message||err),'red');await renderPremium();}
+        try{
+          const purchase=await sbc.rpc('purchase_yzitk_premium',{p_months:1});
+          if(purchase.error)throw purchase.error;
+          if(!purchase.data||purchase.data.ok!==true)throw new Error((purchase.data&&purchase.data.error)||'Сервер не подтвердил покупку');
+          say('Premium активирован на 30 дней!');
+          await renderPremium();
+          if(window.YZITKPremiumEmoji)window.YZITKPremiumEmoji.refresh();
+        }catch(err){say('Покупка не прошла: '+(err.message||err),'red');await renderPremium();}
       };
+      const emojiBtn=$('#yzpOpenEmoji');
+      if(emojiBtn)emojiBtn.onclick=()=>window.YZITKPremiumEmoji?window.YZITKPremiumEmoji.openPicker():say('Обнови страницу и попробуй снова','red');
     }catch(err){setBody('<div class="yzp-empty">Не удалось проверить Premium.<small>'+esc(err.message||err)+'</small></div>');}
   }
   function addSecretMenuItem() {
