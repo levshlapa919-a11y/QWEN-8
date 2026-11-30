@@ -7,7 +7,7 @@ const SUPABASE = "https://" + TARGET;
 const CORS = {
   "access-control-allow-origin": "*",
   "access-control-expose-headers": "*",
-  "access-control-allow-headers": "authorization, apikey, content-type, x-telegram-bot-api-secret-token, x-max-webhook-secret",
+  "access-control-allow-headers": "authorization, apikey, content-type, x-telegram-bot-api-secret-token, x-max-bot-api-secret",
   "access-control-allow-methods": "GET, POST, OPTIONS",
 };
 const json = (data: unknown, status = 200) =>
@@ -79,7 +79,7 @@ async function bridgeApi(req: Request, u: URL) {
   const user = await currentUser(req);
   if (!ownerAllowed(user)) return json({ error: "forbidden" }, 403);
   if (u.pathname === "/bridge/inbox" && req.method === "GET") {
-    const r = await db("bridge_messages?select=id,platform,external_chat_id,external_chat_type,external_user_id,sender_name,text,direction,created_at&order=created_at.desc&limit=100");
+    const r = await db("bridge_messages?select=id,platform,external_chat_id,external_chat_type,external_user_id,sender_name,text,direction,created_at&owner_id=eq." + encodeURIComponent(user.id) + "&order=created_at.desc&limit=100");
     return new Response(await r.text(), { status: r.status, headers: { ...CORS, "content-type": "application/json" } });
   }
   if (u.pathname === "/bridge/send" && req.method === "POST") {
