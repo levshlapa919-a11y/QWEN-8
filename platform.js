@@ -274,6 +274,8 @@
     const obs=new MutationObserver(addSecretMenuItem);obs.observe(document.body,{childList:true,subtree:true});
     const hub=$('#btnPlatform');
     if(hub&&hub.dataset.bound!=='1'){hub.dataset.bound='1';hub.addEventListener('click',()=>open('apps'));}
+    const premium=$('#yzpPremiumShortcut');
+    if(premium&&premium.dataset.bound!=='1'){premium.dataset.bound='1';premium.addEventListener('click',()=>open('premium'));}
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root&&root.classList.contains('open'))close();});
   }
   window.YZITKPlatform={open,close,refresh:()=>showTab(activeTab)};
