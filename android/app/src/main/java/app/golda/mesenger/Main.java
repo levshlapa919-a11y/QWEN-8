@@ -169,7 +169,7 @@ public class Main extends Activity {
                 if(in==null)throw new Exception("Не удалось открыть файл");
                 byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){if(out.size()+n>20*1024*1024)throw new Exception("Файл больше 20 МБ");out.write(buf,0,n);}bytes=out.toByteArray();
             }
-            String safe=name.replaceAll("[^A-Za-zА-Яа-яЁё0-9._-]","_");
+            String safe=name.replaceAll("[^A-Za-z0-9._-]","_");
             String object=uid+"/"+UUID.randomUUID().toString()+"_"+safe;
             HttpURLConnection c=(HttpURLConnection)new URL(DIRECT+"/storage/v1/object/avatars/media/"+id+"/"+object.replace(" ","%20")).openConnection();
             try{
