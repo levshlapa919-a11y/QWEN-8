@@ -50,3 +50,8 @@
 .yzb-reply-box textarea{width:100%;resize:vertical;min-height:70px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx);font:12px var(--font)}
 .yzb-reply-box button{justify-self:end;padding:9px 16px;border:0;border-radius:9px;background:var(--neon);color:#03140a;font-weight:800;cursor:pointer}
 .yzb-reply-box small{font-size:10px;color:var(--mut)}
+
+.yzb-setup{display:grid;gap:7px;margin-top:10px}
+.yzb-setup button{justify-self:start;padding:10px 15px;border:0;border-radius:10px;background:var(--neon);color:#03140a;font-weight:800;cursor:pointer}
+.yzb-setup button:disabled{opacity:.6;cursor:wait}
+.yzb-setup small{font-size:10px;color:var(--mut);line-height:1.45}
