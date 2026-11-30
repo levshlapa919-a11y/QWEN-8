@@ -266,11 +266,6 @@
     const obs=new MutationObserver(addSecretMenuItem);obs.observe(document.body,{childList:true,subtree:true});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root&&root.classList.contains('open'))close();});
   }
-  function boot() {
-    addShortcuts();
-    const obs=new MutationObserver(addShortcuts);obs.observe(document.body,{childList:true,subtree:true});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root&&root.classList.contains('open'))close();});
-  }
   window.YZITKPlatform={open,close,refresh:()=>showTab(activeTab)};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
