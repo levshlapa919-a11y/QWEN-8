@@ -296,8 +296,17 @@
     const obs=new MutationObserver(addSecretMenuItem);obs.observe(document.body,{childList:true,subtree:true});
     const hub=$('#btnPlatform');
     if(hub&&hub.dataset.bound!=='1'){hub.dataset.bound='1';hub.addEventListener('click',()=>open('apps'));}
-    const premium=$('#yzpPremiumShortcut');
-    if(premium&&premium.dataset.bound!=='1'){premium.dataset.bound='1';premium.addEventListener('click',()=>open('premium'));}
+    // Delegated capture handler: works even if the sidebar button is re-rendered.
+    if(!document.documentElement.dataset.yzPremiumShortcutBound){
+      document.documentElement.dataset.yzPremiumShortcutBound='1';
+      document.addEventListener('click',e=>{
+        const shortcut=e.target&&e.target.closest?e.target.closest('#yzpPremiumShortcut'):null;
+        if(!shortcut)return;
+        e.preventDefault();
+        e.stopPropagation();
+        open('premium');
+      },true);
+    }
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root&&root.classList.contains('open'))close();});
   }
   window.YZITKPlatform={open,close,refresh:()=>showTab(activeTab)};
