@@ -1,5 +1,5 @@
 /* golda-mesenger service worker: push + офлайн-оболочка */
-const CACHE = 'golda-shell-v121';
+const CACHE = 'golda-shell-v122';
 const SHELL = ['./', './index.html', './manifest.json', './mobile.css', './push.js', './icon-192.png', './telegram-next.css', './mint.js', './platform.js', './platform.css', './premium-emoji.js', './premium-plus.js', './ultra-mascot.js', './admin-panel.js', './social.js', './visual-upgrade.js', './profile2.js', './profile2.css', './glass-redesign.css', './glass-profile.js'];
 
 self.addEventListener('install', e => {
