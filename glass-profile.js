@@ -61,7 +61,7 @@ async function openEditor(){
   catch(e){console.error(e);say('Не удалось сохранить: '+(e.message||'ошибка Supabase'),'red');b.disabled=false;b.textContent='Сохранить профиль'}
  });
 }
-function ownMarkup(u,v){return '<section class="yzgp-own-card"><div class="yzgp-own-hero">'+heroMarkup(v,u.display_name||u.username,u.username)+'</div><div class="yzgp-own-meta"><span>ТВОЯ СТРАНИЦА</span><b>'+(v.layout==='compact'?'Компактный стиль':v.layout==='centered'?'Центрированный стиль':'Showcase стиль')+'</b><button type="button" id="yzgpOpenEditor">✦ Открыть конструктор профиля</button></div></section>'}
+function ownMarkup(u,v){return '<section class="yzgp-own-card yzgp-profile-v3"><div class="yzgp-own-hero">'+heroMarkup(v,u.display_name||u.username,u.username)+'</div><div class="yzgp-profile-summary"><div class="yzgp-profile-kicker">YOUR SPACE <span>● PERSONAL</span></div><div class="yzgp-profile-name">'+esc(u.display_name||u.username)+'</div><div class="yzgp-profile-handle">@'+esc(u.username||'username')+'</div>'+(v.status?'<p class="yzgp-profile-status">'+esc(v.status)+'</p>':'<p class="yzgp-profile-status muted">Добавь статус, чтобы рассказать о себе</p>')+'<div class="yzgp-profile-chips"><span>✦ YZITK MEMBER</span><span>◈ '+(v.layout==='compact'?'COMPACT':v.layout==='centered'?'CENTERED':'SHOWCASE')+'</span></div><button type="button" id="yzgpOpenEditor">✦ Настроить мой профиль <span>→</span></button></div></section>'}
 function paintOwn(){
  const u=me(),panel=$('#profileOverlay .modal');if(!u||!panel)return;
  let wrap=$('#yzgpOwnWrap',panel);if(!wrap){wrap=document.createElement('div');wrap.id='yzgpOwnWrap';const head=panel.querySelector('.m-head');if(head)head.insertAdjacentElement('afterend',wrap);else panel.prepend(wrap)}
