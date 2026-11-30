@@ -138,4 +138,54 @@ public class Main extends Activity {
     void newChat(){LinearLayout box=column();EditText q=field("Юзернейм человека",false);box.addView(q);new AlertDialog.Builder(this).setTitle("Новый чат").setView(box).setNegativeButton("Отмена",null).setPositiveButton("Найти", (d,w)->searchUser(q.getText().toString().trim().toLowerCase())).show();}
     void searchUser(String q){if(q.length()<2){toast("Введи минимум 2 символа");return;}runBg(()->{JSONArray a=array("rest/v1/profiles?select=id,username,display_name&id=neq."+enc(uid)+"&username=ilike.*"+enc(q)+"*&limit=20");if(a.length()==0){runOnUiThread(()->toast("Пользователь не найден"));return;}String[] labels=new String[a.length()];for(int i=0;i<a.length();i++){JSONObject p=a.getJSONObject(i);labels[i]=p.optString("display_name",p.optString("username"))+"  @"+p.optString("username");}runOnUiThread(()->new AlertDialog.Builder(this).setTitle("Выбери пользователя").setItems(labels,(d,n)->createDirect(a.optJSONObject(n))).show());});}
     void createDirect(JSONObject user){runBg(()->{JSONObject cr=request("rest/v1/chats?select=id","POST",new JSONObject().put("type","direct").put("created_by",uid),true);JSONArray ca=cr.optJSONArray("array");JSONObject c=ca!=null&&ca.length()>0?ca.getJSONObject(0):cr;String cid=c.getString("id");request("rest/v1/chat_members","POST",new JSONObject().put("chat_id",cid).put("user_id",uid),true);request("rest/v1/chat_members","POST",new JSONObject().put("chat_id",cid).put("user_id",user.getString("id")),true);runOnUiThread(()->openChat(cid,user.optString("display_name",user.optString("username"))));});}
-}
+
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
+        super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode==PICK_FILE&&resultCode==RESULT_OK&&data!=null&&data.getData()!=null){
+            Uri uri=data.getData();
+            try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}
+            uploadPickedFile(uri);
+        }
+    }
+    void pickFile(){
+        if(chatId==null)return;
+        Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("*/*");
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        try{startActivityForResult(i,PICK_FILE);}catch(Exception e){toast("Не удалось открыть выбор файлов");}
+    }
+    void uploadPickedFile(Uri uri){
+        String id=chatId;
+        if(id==null)return;
+        runBg(()->{
+            String name="file";
+            try(android.database.Cursor c=getContentResolver().query(uri,null,null,null,null)){
+                if(c!=null&&c.moveToFirst()){int ix=c.getColumnIndex(OpenableColumns.DISPLAY_NAME);if(ix>=0)name=c.getString(ix);}
+            }catch(Exception ignored){}
+            String mime=getContentResolver().getType(uri);if(mime==null)mime="application/octet-stream";
+            byte[] bytes;
+            try(InputStream in=getContentResolver().openInputStream(uri);ByteArrayOutputStream out=new ByteArrayOutputStream()){
+                if(in==null)throw new Exception("Не удалось открыть файл");
+                byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){if(out.size()+n>20*1024*1024)throw new Exception("Файл больше 20 МБ");out.write(buf,0,n);}bytes=out.toByteArray();
+            }
+            String safe=name.replaceAll("[^A-Za-zА-Яа-яЁё0-9._-]","_");
+            String object=uid+"/"+UUID.randomUUID().toString()+"_"+safe;
+            HttpURLConnection c=(HttpURLConnection)new URL(DIRECT+"/storage/v1/object/chat-files/"+object.replace(" ","%20")).openConnection();
+            try{
+                c.setRequestMethod("POST");c.setConnectTimeout(15000);c.setReadTimeout(30000);c.setDoOutput(true);
+                c.setRequestProperty("apikey",KEY);c.setRequestProperty("Authorization","Bearer "+token);
+                c.setRequestProperty("Content-Type",mime);c.setRequestProperty("x-upsert","false");
+                try(OutputStream out=c.getOutputStream()){out.write(bytes);}
+                int code=c.getResponseCode();
+                if(code<200||code>=300){InputStream err=c.getErrorStream();ByteArrayOutputStream eb=new ByteArrayOutputStream();if(err!=null){byte[] b=new byte[2048];int z;while((z=err.read(b))!=-1)eb.write(b,0,z);}throw new Exception("Хранилище отклонило файл: "+eb.toString("UTF-8"));}
+            }finally{c.disconnect();}
+            String publicUrl=DIRECT+"/storage/v1/object/public/chat-files/"+object.replace(" ","%20");
+            String encodedName=java.net.URLEncoder.encode(name,"UTF-8");
+            String kind=mime.startsWith("image/")?"image":"file";
+            String content="[[ "+kind+"|"+publicUrl+"|"+encodedName+" ]]".replace("[[ ","[[").replace(" ]] ","]]");
+            request("rest/v1/messages","POST",new JSONObject().put("chat_id",id).put("sender_id",uid).put("content",content),true);
+            runOnUiThread(()->{toast("Файл отправлен");loadMessages(id);});
+        });
+    }
+\n}\n
