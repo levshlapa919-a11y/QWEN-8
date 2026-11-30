@@ -197,10 +197,16 @@
     }catch(err){setBody('<div class="yzp-empty">Не удалось проверить Premium.<small>'+esc(err.message||err)+'</small></div>');}
   }
   function addShortcuts() {
-    const search=$('.search'), list=$('#chatList');if(!search||!list||$('#yzpShortcuts'))return;
-    const nav=document.createElement('div');nav.id='yzpShortcuts';
-    nav.innerHTML='<button data-open="secret"><span>🔒</span><b>Секретные</b></button><button data-open="apps"><span>▦</span><b>Mini Apps</b></button><button data-open="premium"><span>✦</span><b>Premium</b></button>';
-    search.after(nav);nav.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open);});
+    const search=$('.search'), list=$('#chatList');if(!search||!list)return;
+    let nav=$('#yzpShortcuts');
+    if(!nav){
+      nav=document.createElement('nav');nav.id='yzpShortcuts';nav.setAttribute('aria-label','Функции YZITK');
+      nav.innerHTML='<button type="button" data-open="secret"><span>🔒</span><b>Секретные</b></button><button type="button" data-open="apps"><span>▦</span><b>Mini Apps</b></button><button type="button" data-open="premium"><span>✦</span><b>Premium</b></button>';
+      search.after(nav);
+    }
+    if(nav.dataset.bound==='1')return;
+    nav.dataset.bound='1';
+    nav.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open);});
   }
   function boot() {
     addShortcuts();
