@@ -139,6 +139,7 @@
     T('callStatus', opts.status || '');
     $q('#callBtnsIn').classList.toggle('hide', !opts.incoming);
     $q('#callBtnsActive').classList.toggle('hide', !!opts.incoming);
+    $q('#callReactions').classList.toggle('hide', !!opts.incoming);
     $q('#cbDecline').classList.toggle('hide', !opts.incoming);
   }
   function setStatus(t) { T('callStatus', t); }
@@ -147,6 +148,7 @@
   function sendReaction(emoji) { if(!call)return; showReaction(emoji); try{send({t:'reaction',emoji});}catch(_){} }
   function hideUi() {
     ui.classList.remove('show', 'has-video', 'has-local', 'ringing');
+    $q('#callReactions').classList.add('hide');
     remoteEl.srcObject = null; localEl.srcObject = null;
   }
 
