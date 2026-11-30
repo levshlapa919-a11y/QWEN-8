@@ -45,7 +45,9 @@ public class Main extends Activity {
 
         WebView.setWebContentsDebuggingEnabled(false);
         CookieManager.getInstance().setAcceptCookie(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(createWebView(), true);
+        createWebView();
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+        web.loadUrl(HOME);
     }
 
     private WebView createWebView() {
