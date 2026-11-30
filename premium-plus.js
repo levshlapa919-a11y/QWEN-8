@@ -60,12 +60,19 @@
   if(r.error||!r.data?.ok)throw new Error(r.error?.message||r.data?.error||'Не удалось сохранить');
   apply();
  }
- function openSettings(){
+ async function premiumActive(){
+  const u=user(),s=db();if(!u||!s)return false;
+  const r=await s.from('premium_subscriptions').select('status,expires_at').eq('user_id',u.id).maybeSingle();
+  return !r.error&&r.data?.status==='active'&&r.data?.expires_at&&new Date(r.data.expires_at)>new Date();
+ }
+ async function openSettings(){
+  if(!await premiumActive()){toast('Для настроек нужна активная подписка ULTRA YZITK','red');return;}
+  await refresh();
   css();const old=$('#yzpStyleSheet');if(old)old.remove();
   const o=document.createElement('div');o.id='yzpStyleSheet';o.className='yzp-style-sheet';
   const keys=Object.keys(options);
   const rows=keys.map(k=>'<div class="yzp-style-row"><b>'+({premium_frame:'Рамка аватара',premium_cover:'Обложка профиля',premium_status:'Статус возле имени',premium_chat_theme:'Тема приложения',premium_sound:'Звук уведомлений'}[k])+'</b><div class="yzp-style-options">'+options[k].map(([v,l])=>'<button type="button" data-key="'+k+'" data-value="'+v+'" class="'+(prefs[k]===v?'on':'')+'">'+esc(l)+'</button>').join('')+'</div></div>').join('');
-  o.innerHTML='<section class="yzp-style-card"><h3>✦ Оформление Premium</h3><p>Настрой внешний вид профиля, тему и звук уведомлений.</p>'+rows+'<div class="yzp-style-actions"><button type="button" class="cancel" data-close>Закрыть</button><button type="button" data-save>Сохранить</button></div></section>';
+  o.innerHTML='<section class="yzp-style-card"><h3>✦ Оформление ULTRA YZITK</h3><p>Настрой внешний вид профиля, тему и звук уведомлений.</p>'+rows+'<div class="yzp-style-actions"><button type="button" class="cancel" data-close>Закрыть</button><button type="button" data-save>Сохранить</button></div></section>';
   o.addEventListener('click',async e=>{
    if(e.target===o||e.target.closest('[data-close]')){o.remove();return;}
    const b=e.target.closest('[data-key]');if(b){const k=b.dataset.key;prefs[k]=b.dataset.value;o.querySelectorAll('[data-key="'+k+'"]').forEach(x=>x.classList.toggle('on',x===b));if(k==='premium_sound')playSound(prefs[k]);return;}
@@ -76,7 +83,7 @@
  function toast(m,k){try{if(typeof window.toast==='function')window.toast(m,k||'');else if(typeof window.say==='function')window.say(m,k||'');}catch(e){}}
  function attachButton(){
   const modal=$('#profileOverlay .modal');if(!modal||$('#yzpProfileStyleBtn',modal))return;
-  const btn=document.createElement('button');btn.id='yzpProfileStyleBtn';btn.type='button';btn.className='btn ghost';btn.style.cssText='width:100%;margin:8px 0;border:1px solid #c6a14d;border-radius:12px';btn.textContent='✦ Настроить Premium-оформление';btn.onclick=openSettings;
+  const btn=document.createElement('button');btn.id='yzpProfileStyleBtn';btn.type='button';btn.className='btn ghost';btn.style.cssText='width:100%;margin:8px 0;border:1px solid #c6a14d;border-radius:12px';btn.textContent='✦ Настроить ULTRA YZITK';btn.onclick=openSettings;
   const anchor=$('.pf-ava',modal);anchor?.after(btn);apply();
  }
  function install(){
