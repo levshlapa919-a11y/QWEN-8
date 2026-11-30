@@ -7,7 +7,7 @@
  function ensureFolders(){
   const list=$('#chatList'); if(!list||$('#tgFolders'))return;
   const el=document.createElement('nav');el.id='tgFolders';el.setAttribute('aria-label','Фильтр чатов');
-  el.innerHTML='<button class="active" data-filter="all">Все чаты</button><button data-filter="direct">Личные</button><button data-filter="group">Группы</button>';
+  el.innerHTML='<div class="tg-folder-main"><button class="active" data-filter="all">Все чаты</button><button data-filter="direct">Личные</button><button data-filter="group">Группы</button></div><button type="button" id="tgMoreBtn" aria-expanded="false">Прочее <span>⌄</span></button>';
   list.before(el);
   el.addEventListener('click',e=>{const b=e.target.closest('button[data-filter]');if(!b)return;$$('button',el).forEach(x=>x.classList.toggle('active',x===b));applyFilter()});
  }
