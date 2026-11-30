@@ -34,3 +34,19 @@
 .yzb-foot span{font-size:10px;line-height:1.5;color:var(--mut)}
 .yzb-understood{border:0;border-radius:10px;padding:10px 16px;background:var(--neon);color:#03140a;font-weight:800;cursor:pointer;white-space:nowrap}
 @media(max-width:620px){.yzb-overlay{padding:8px;align-items:flex-start}.yzb-panel{max-height:none;margin:auto 0;padding:16px;border-radius:17px}.yzb-connect-grid{grid-template-columns:1fr}.yzb-connect{display:grid;grid-template-columns:1fr auto;gap:8px}.yzb-connect p{grid-column:1/-1}.yzb-connect a{grid-column:1/-1}.yzb-foot{align-items:flex-start;flex-direction:column}.yzb-understood{width:100%}.yzb-route{gap:8px}.yzb-route small{max-width:210px}}
+
+.yzb-inbox{display:grid;gap:8px;max-height:300px;overflow:auto}
+.yzb-empty{font-size:12px;color:var(--mut);padding:15px;border:1px dashed var(--line);border-radius:12px;line-height:1.5}
+.yzb-error{color:var(--red)}
+.yzb-message{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.12)}
+.yzb-message-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.yzb-message-top b{font-size:12px}
+.yzb-source{font-size:9px;padding:4px 7px;border-radius:99px;background:rgba(61,255,133,.1);color:var(--neon)}
+.yzb-source.telegram{background:rgba(22,138,192,.12);color:#62c7f5}
+.yzb-message p{font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.yzb-message>small{font-size:9px;color:var(--mut)}
+.yzb-reply{float:right;border:1px solid var(--line2);border-radius:8px;background:transparent;color:var(--neon);font-size:10px;padding:5px 9px;cursor:pointer}
+.yzb-reply-box{display:grid;gap:8px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:13px}
+.yzb-reply-box>div{font-size:11px;color:var(--mut)}
+.yzb-reply-box textarea{width:100%;resize:vertical;min-height:70px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx);font:12px var(--font)}
+.yzb-reply-box button{justify-self:end;padding:9px 16px;border:0;border-radius:9px;background:var(--neon);color:#03140a;font-weight:800;cursor:pointer}
+.yzb-reply-box small{font-size:10px;color:var(--mut)}
