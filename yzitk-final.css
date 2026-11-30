@@ -217,3 +217,12 @@ button{ -webkit-tap-highlight-color:transparent}
 #tgMoreMenu #gamesHub,#tgMoreMenu #yzMomentsEntry,#tgMoreMenu #yzInviteEntry{min-height:44px!important;padding:10px 12px!important;border:1px solid rgba(169,200,255,.1)!important;border-radius:11px!important;background:rgba(255,255,255,.04)!important;color:#e3ecfa!important;text-align:left!important;}
 #tgMoreMenu #gamesHub{margin:5px 0!important;}
 #tgMoreMenu #yzMomentsEntry,#tgMoreMenu #yzInviteEntry{display:flex!important;}
+
+
+/* Sidebar spacing fix: chat list starts directly below search */
+#app .side-head{min-height:52px!important;padding:9px 13px!important;gap:8px!important}
+#app .side-head #tgMoreBtn{margin-left:auto!important;flex:none!important}
+#app .search{flex:0 0 auto!important;margin:6px 12px 7px!important}
+#app #chatList.chat-list{margin-top:0!important;padding-top:4px!important;flex:1 1 0!important;height:0!important;min-height:0!important;overflow-y:auto!important}
+#tgMoreMenu{position:absolute!important;z-index:90!important;left:auto!important;right:12px!important;top:54px!important;width:min(290px,calc(100% - 24px))!important;max-height:min(70dvh,520px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
+@media(max-width:900px){#app .side-head{min-height:50px!important;padding:8px 12px!important}#tgMoreMenu{top:50px!important}}
