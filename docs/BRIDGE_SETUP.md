@@ -6,7 +6,7 @@
 3. Скопируй UUID владельца моста из Authentication → Users.
 
 ## 2. Deno Deploy
-Обнови приложение Deno Deploy файлом `deno/main.ts` из репозитория и добавь secrets:
+Обнови приложение Deno Deploy файлом `deno/main.ts` из репозитория и добавь secrets. Не вставляй токены в GitHub, сайт или этот чат:
 - `SUPABASE_ANON_KEY` — publishable/anon key проекта Supabase.
 - `SUPABASE_SERVICE_ROLE_KEY` — service_role key (никому не отправлять и не помещать в GitHub).
 - `BRIDGE_OWNER_USER_ID` — UUID владельца.
@@ -17,7 +17,7 @@
 - Telegram: `https://<DENO_DEPLOY_HOST>/bridge/webhook/telegram`
 - MAX: `https://<DENO_DEPLOY_HOST>/bridge/webhook/max`
 
-## 3. Telegram webhook
+После добавления секретов открой вкладку «МОСТ» и нажми «Подключить ботов»: сервер сам зарегистрирует webhook-и. Ручные шаги ниже нужны только для диагностики или повторной настройки.\n\n## 3. Telegram webhook
 Установи webhook методом setWebhook, передав HTTPS URL выше и secret_token, равный `TELEGRAM_WEBHOOK_SECRET`. Не публикуй токен бота в чате или репозитории.
 
 ## 4. MAX webhook
