@@ -37,7 +37,7 @@ public class Main extends Activity {
 
     @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);getWindow().getDecorView().setSystemUiVisibility(0);getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},1);
         android.content.SharedPreferences p=getSharedPreferences("golda",MODE_PRIVATE);token=p.getString("tok","");uid=p.getString("uid","");base=p.getString("base",DIRECT);if(!p.getString("key","").isEmpty()){} 
-        if(token.isEmpty())showAuth();else loadMe();checkUpdate();
+        if(token.isEmpty()||token.split("\\.").length!=3){clearSession();showAuth();}else loadMe();checkUpdate();
     }
     @Override protected void onResume(){super.onResume();fg=true;handler.postDelayed(poll,10000);}
     @Override protected void onPause(){fg=false;handler.removeCallbacks(poll);super.onPause();}
@@ -52,7 +52,7 @@ public class Main extends Activity {
         Exception last=null;String[] hosts=new String[]{base,DIRECT,PROXIES[0],PROXIES[1],PROXIES[2]};
         for(String host:hosts){if(host==null||host.isEmpty())continue;HttpURLConnection c=null;try{
             URL u=new URL(host.replaceAll("/+$","")+"/"+path.replaceAll("^/+",""));c=(HttpURLConnection)u.openConnection();c.setRequestMethod(method);c.setConnectTimeout(9000);c.setReadTimeout(12000);c.setRequestProperty("apikey",KEY);c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("Accept","application/json");if("POST".equals(method)||"PATCH".equals(method))c.setRequestProperty("Prefer","return=representation");
-            if(auth&&!token.isEmpty())c.setRequestProperty("Authorization","Bearer "+token);else c.setRequestProperty("Authorization","Bearer "+KEY);
+            if(auth&&!token.isEmpty())c.setRequestProperty("Authorization","Bearer "+token);
             if(data!=null){c.setDoOutput(true);try(OutputStream o=c.getOutputStream()){o.write(data.toString().getBytes(StandardCharsets.UTF_8));}}
             int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();if(in!=null){byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);}String text=out.toString("UTF-8");
             if(code==401&&auth&&!path.startsWith("auth/v1/token")){
@@ -105,7 +105,7 @@ public class Main extends Activity {
     void sendPhoneCode(String phone,String nick,boolean create){runBg(()->{requestOn(DIRECT,"auth/v1/otp",new JSONObject().put("phone",phone).put("create_user",create));runOnUiThread(()->{EditText code=field("Код из SMS",false);new AlertDialog.Builder(this).setTitle("Подтверждение номера").setMessage("Введи код из SMS, отправленного на "+phone).setView(code).setNegativeButton("Отмена",null).setPositiveButton("Подтвердить",(d,w)->runBg(()->{JSONObject r=requestOn(DIRECT,"auth/v1/verify",new JSONObject().put("phone",phone).put("token",code.getText().toString().trim()).put("type","sms"));String t=r.optString("access_token");JSONObject user=r.optJSONObject("user");String id=user==null?"":user.optString("id");if(t.isEmpty()||id.isEmpty())throw new Exception("Сервер не вернул сессию");saveSession(t,id,r.optString("refresh_token"),DIRECT);if(create){request("rest/v1/profiles","POST",new JSONObject().put("id",id).put("username",nick).put("display_name",nick),true);}loadProfileBlocking();runOnUiThread(()->showChats());})).show();});});}
     JSONObject requestOn(String host,String path,JSONObject data)throws Exception{String old=base;base=host;try{return request(path,"POST",data,false);}finally{base=old;}}
     void loadProfileBlocking()throws Exception{JSONArray a=array("rest/v1/profiles?select=*&id=eq."+enc(uid)+"&limit=1");if(a.length()==0)throw new Exception("Профиль не найден. Обратись к администратору.");me=a.getJSONObject(0);}
-    void loadMe(){runBg(()->{loadProfileBlocking();runOnUiThread(()->showChats());});}
+    void loadMe(){runBg(()->{try{loadProfileBlocking();runOnUiThread(()->showChats());}catch(Exception e){runOnUiThread(()->{root=baseRoot();TextView title=txt("Не удалось подключиться",21,GREEN,true);title.setPadding(22,28,22,10);root.addView(title);TextView detail=txt(msg(e),13,MUTED,false);detail.setPadding(22,8,22,20);root.addView(detail);Button retry=btn("Повторить");retry.setOnClickListener(v->loadMe());root.addView(retry,lp(-1,52));Button login=btn("Войти заново");login.setOnClickListener(v->{clearSession();me=null;showAuth();});root.addView(login,lp(-1,52));setContentView(root);});}});}
     LinearLayout baseRoot(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setBackgroundColor(BG);return l;}
     LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);return l;}
     LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.HORIZONTAL);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
