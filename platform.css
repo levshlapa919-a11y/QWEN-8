@@ -68,3 +68,12 @@ button.yzp-row{cursor:pointer}
 .yzp-premium-buy{display:grid;grid-template-columns:1fr auto;gap:7px 12px;align-items:center;padding:14px;border:1px solid rgba(255,211,77,.28);border-radius:14px;background:rgba(255,211,77,.045)}
 .yzp-premium-buy>div{display:grid;gap:4px}.yzp-premium-buy>div b{font-size:13px}.yzp-premium-buy>div small{font-size:10px;color:var(--mut)}.yzp-premium-buy>strong{color:var(--gold);font:800 12px var(--mono)}.yzp-premium-buy button{grid-column:1/-1}
 .yzp-premium-buy button:disabled{opacity:.42;cursor:not-allowed}
+
+/* Premium shortcut restored below chat search */
+.yzp-premium-shortcut{width:calc(100% - 24px);margin:10px 12px 9px;min-height:54px;display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid rgba(238,196,91,.28);border-radius:14px;background:linear-gradient(105deg,rgba(238,196,91,.13),rgba(238,196,91,.035));color:var(--tx);text-align:left;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.yzp-premium-shortcut:active{transform:scale(.985);background:rgba(238,196,91,.17)}
+.yzp-premium-shortcut-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:10px;background:rgba(238,196,91,.16);color:#f2ce75;font-size:19px}
+.yzp-premium-shortcut-copy{display:grid;gap:3px;flex:1;min-width:0}
+.yzp-premium-shortcut-copy b{font-size:12px;font-weight:800;letter-spacing:.15px}
+.yzp-premium-shortcut-copy small{font-size:10px;color:var(--mut);font-weight:500}
+.yzp-premium-shortcut-arrow{font-size:23px;line-height:1;color:#eacb7b;opacity:.85}
