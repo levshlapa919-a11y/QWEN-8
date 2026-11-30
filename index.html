@@ -370,7 +370,7 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
     <div class="side-head">
       <div class="side-brand"><b>YZITK</b> Chats</div>
       <div class="side-actions">
-        <button class="icon-btn" id="btnPlatform" title="Mini Apps и ULTRA YZITK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+        <button class="icon-btn" id="btnPlatform" title="Секретные чаты и Mini Apps"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
         <button class="icon-btn" id="btnNewChat" title="Новый чат"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="icon-btn" id="btnNewGroup" title="Создать группу"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 19c.7-3 3.2-4.6 6.2-4.6s5.5 1.6 6.2 4.6"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M16 14.6c2.6.2 4.6 1.6 5.2 4"/></svg></button>
       </div>
@@ -379,12 +379,6 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input class="inp" id="searchInput" placeholder="Поиск по чатам">
     </div>
-
-    <button class="yzp-premium-shortcut" id="yzpPremiumShortcut" type="button" onclick="if(window.YZITKPlatform&&window.YZITKPlatform.openPremium){window.YZITKPlatform.openPremium()}else{alert('Модуль ULTRA YZITK не загрузился. Обнови страницу и попробуй ещё раз.')}">
-      <span class="yzp-premium-shortcut-icon">✦</span>
-      <span class="yzp-premium-shortcut-copy"><b>ULTRA YZITK</b><small>Подписка, эмодзи и оформление</small></span>
-      <span class="yzp-premium-shortcut-arrow">›</span>
-    </button>
 
     <div class="chat-list" id="chatList"></div>
     <div class="me">
@@ -782,7 +776,7 @@ $('#searchInput').oninput=renderChatList;
 
 function msgHTML(m,chat){const own=m.sender_id===ME.id,p=PROFILES[m.sender_id]||{};const md=parseMedia(m.content);const text=md?md.cap:m.content;const senderName=p.display_name||p.username||'—';const color=nameColor(m.sender_id);ultraReactionStyles();return `<div class="msg ${own?'own':''}" data-id="${m.id}">${avatarHTML(p,'s')}<div class="bubble"><div class="m-name" style="color:${color}"><span class="sender-dot" style="background:${color}"></span>${esc(senderName)}${own?'<span style="font-size:11px;color:var(--mut);font-weight:400;margin-left:4px">(ты)</span>':''}</div>${md?mediaHTML(md):''}${text?`<div class="m-text">${linkify(esc(text))}</div>`:''}<div class="m-time">${fmtHM(m.created_at)}${own?`<span class="tick" data-ts="${m.created_at}"></span>`:''}</div><div class="msg-rxbar" data-rxbar="${m.id}"><button type="button" class="msg-rxadd" data-rx-open="${m.id}" aria-label="Добавить реакцию">＋</button></div></div></div>`;}
 const ULTRA_BASE_REACTIONS=['👍','❤️','😂','🔥','👏','😮'];
-const ULTRA_EXTRA_REACTIONS=['🥰','🤩','💯','👑','💎','✨','🚀','🦋','🐉','🌈','🪐','👻'];
+const ULTRA_EXTRA_REACTIONS=[];
 function ultraReactionStyles(){
  if(document.getElementById('ultraReactionStyles'))return;
  const st=document.createElement('style');st.id='ultraReactionStyles';st.textContent='.msg-rxbar{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.msg-rxchip,.msg-rxadd{min-width:31px;height:27px;padding:2px 8px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.045);color:var(--tx);font-size:12px}.msg-rxchip.mine{border-color:var(--accent);background:rgba(61,255,133,.11)}.msg-rxadd{border-style:dashed;color:var(--mut)}.ultra-rx-overlay{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;padding:18px;background:#0009}.ultra-rx-card{width:min(360px,100%);padding:16px;border:1px solid rgba(233,198,108,.4);border-radius:18px;background:linear-gradient(150deg,#17251a,#08120c);box-shadow:0 20px 70px #000b}.ultra-rx-title{font-size:13px;font-weight:900;color:#f4dfa1;margin-bottom:12px}.ultra-rx-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.ultra-rx-grid button{height:42px;border:1px solid #ffffff1a;border-radius:11px;background:#ffffff09;font-size:21px}.ultra-rx-up{margin-top:12px;padding:10px;border:1px solid #e9c66c44;border-radius:12px;color:#ffe7a0;font-size:11px;text-align:center}.ultra-rx-up button{border:0;background:transparent;color:#ffe7a0;font-weight:900;text-decoration:underline}';
@@ -824,7 +818,7 @@ async function openUltraReactionPicker(messageId){
  const active=await hasUltraReactionAccess();
  const overlay=document.createElement('div');overlay.className='ultra-rx-overlay';
  const choices=ULTRA_BASE_REACTIONS.concat(active?ULTRA_EXTRA_REACTIONS:[]);
- overlay.innerHTML='<section class="ultra-rx-card"><div class="ultra-rx-title">РЕАКЦИЯ НА СООБЩЕНИЕ</div><div class="ultra-rx-grid">'+choices.map(x=>'<button type="button" data-rx-emoji="'+esc(x)+'">'+x+'</button>').join('')+'</div>'+(active?'':'<div class="ultra-rx-up">Ещё 12 реакций доступны в <button type="button" data-rx-upgrade>ULTRA YZITK</button></div>')+'</section>';
+ overlay.innerHTML='<section class="ultra-rx-card"><div class="ultra-rx-title">РЕАКЦИЯ НА СООБЩЕНИЕ</div><div class="ultra-rx-grid">'+choices.map(x=>'<button type="button" data-rx-emoji="'+esc(x)+'">'+x+'</button>').join('')+'</div>'+'</section>';
  overlay.addEventListener('click',async e=>{
   if(e.target===overlay){overlay.remove();return;}
   if(e.target.closest('[data-rx-upgrade]')){overlay.remove();if(window.YZITKPlatform)window.YZITKPlatform.openPremium();return;}
@@ -1070,9 +1064,6 @@ d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;
 <script src="bridge.js?v=16"></script>
 <script src="bridge-call.js?v=2"></script>
 <script src="platform.js?v=14"></script>
-<script src="premium-emoji.js?v=4"></script>
-<script src="premium-plus.js?v=7"></script>
-<script src="ultra-mascot.js?v=2"></script>
 <script src="admin-panel.js?v=2"></script>
 </body>
 </html>
