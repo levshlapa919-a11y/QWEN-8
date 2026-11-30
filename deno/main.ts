@@ -45,7 +45,7 @@ async function saveIncoming(platform: "telegram" | "max", chatId: string, userId
       owner_id: env("BRIDGE_OWNER_USER_ID"), platform, external_chat_id: chatId,
       external_user_id: userId || null, external_chat_type: chatType, sender_name: name || "Пользователь",
       text: text.slice(0, 4000), external_message_id: messageId || (platform + "-" + crypto.randomUUID()),
-      direction: "in", payload,
+      direction: "in", payload: { source: platform },
     }),
   });
   if (!r.ok) throw new Error("Database insert failed: " + r.status + " " + (await r.text()).slice(0, 300));
