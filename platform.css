@@ -77,3 +77,10 @@ button.yzp-row{cursor:pointer}
 .yzp-premium-shortcut-copy b{font-size:12px;font-weight:800;letter-spacing:.15px}
 .yzp-premium-shortcut-copy small{font-size:10px;color:var(--mut);font-weight:500}
 .yzp-premium-shortcut-arrow{font-size:23px;line-height:1;color:#eacb7b;opacity:.85}
+
+/* Admin panel shortcut in the bottom account/settings dock */
+.admin-nav-btn{height:36px;min-width:42px;max-width:152px;flex:0 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:1px solid rgba(238,196,91,.38);border-radius:11px;background:rgba(238,196,91,.10);color:var(--gold);font:700 11px var(--font);white-space:nowrap;cursor:pointer;}
+.admin-nav-btn:active{transform:scale(.97);background:rgba(238,196,91,.18)}
+.admin-nav-icon{font-size:15px;line-height:1}
+.me .admin-nav-btn.hidden{display:none!important}
+@media(max-width:430px){.admin-nav-btn{width:36px;min-width:36px;padding:0;gap:0}.admin-nav-btn>span:last-child{display:none}.admin-nav-icon{font-size:17px}}
