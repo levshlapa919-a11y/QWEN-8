@@ -252,124 +252,6 @@
     function factor(){if(s[i]==='+'){i++;return factor();}if(s[i]==='-'){i++;return -factor();}if(s[i]==='('){i++;const v=expr();if(s[i++]!==')')throw Error('paren');return v;}const m=s.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)/);if(!m)throw Error('number');i+=m[0].length;return Number(m[0]);}
     const result=expr();if(i!==s.length||!Number.isFinite(result))throw Error('invalid');return String(Number(result.toPrecision(12)));
   }
-  function premiumV2Styles() {
-    if ($('#yzpUltraStyle')) return;
-    const s=document.createElement('style');s.id='yzpUltraStyle';
-    s.textContent=[
-      '.uz-premium{display:grid;gap:13px;color:var(--tx)}',
-      '.uz-hero{position:relative;overflow:hidden;padding:22px 16px;border:1px solid rgba(238,197,91,.38);border-radius:20px;text-align:center;background:radial-gradient(ellipse at 50% -20%,rgba(244,206,105,.24),transparent 66%),linear-gradient(145deg,#17271c,#09120c)}',
-      '.uz-hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #e8c66b22;border-radius:50%;left:50%;top:-120px;transform:translateX(-50%);box-shadow:0 0 0 20px #e8c66b08,0 0 0 40px #e8c66b05}',
-      '.uz-symbol{position:relative;font-size:38px;line-height:1.2;color:#f0d17a;text-shadow:0 0 24px #e9c66c88}',
-      '.uz-wordmark{position:relative;margin-top:7px;font-size:23px;font-weight:950;letter-spacing:.11em;color:#f7f2e4}.uz-wordmark span{color:#e9c66c}',
-      '.uz-tagline{position:relative;color:#aab8ad;font-size:11px;margin-top:7px}',
-      '.uz-status{position:relative;display:inline-flex;margin-top:14px;padding:7px 12px;border:1px solid #ffffff25;border-radius:99px;color:#c3d0c5;font-size:10px;font-weight:850;letter-spacing:.08em}.uz-status.active{border-color:#e9c66c88;color:#ffe8a6;background:#e9c66c12}',
-      '.uz-balance{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.025)}.uz-balance span{font-size:12px;color:var(--mut)}.uz-balance b{font:800 17px var(--mono);color:#f0d17a}',
-      '.uz-plan{padding:15px;border:1px solid rgba(233,198,108,.38);border-radius:16px;background:linear-gradient(135deg,rgba(233,198,108,.09),rgba(255,255,255,.018))}.uz-plan-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.uz-plan-title{font-size:14px;font-weight:900}.uz-plan-price{font-size:15px;font-weight:950;color:#ffe6a0;white-space:nowrap}.uz-plan small{display:block;color:var(--mut);font-size:11px;line-height:1.5;margin-top:5px}',
-      '.uz-buy{width:100%;margin-top:13px;padding:13px;border:0;border-radius:12px;background:linear-gradient(135deg,#f3d982,#c99a3b);color:#201908;font-weight:950;font-size:13px}.uz-buy:disabled{opacity:.42}',
-      '.uz-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:5px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.018)}.uz-tab{min-width:0;padding:10px 4px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--mut);font-size:10px;font-weight:850}.uz-tab.on{border-color:rgba(233,198,108,.42);background:rgba(233,198,108,.12);color:#ffe7a0}',
-      '.uz-section-title{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#d9bd75;margin:3px 1px 9px}',
-      '.uz-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}',
-      '.uz-feature{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.018);color:var(--tx);text-align:left}.uz-feature:disabled{opacity:.45}.uz-feature-icon{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:11px;background:rgba(233,198,108,.12);font-size:18px}.uz-feature-copy{display:grid;gap:4px;min-width:0}.uz-feature-copy b{font-size:11px}.uz-feature-copy small{font-size:10px;line-height:1.4;color:var(--mut)}',
-      '.uz-row{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.018);margin:7px 0}.uz-row-icon{font-size:21px;width:28px;text-align:center}.uz-row-copy{flex:1;min-width:0}.uz-row-copy b{display:block;font-size:12px}.uz-row-copy small{display:block;margin-top:3px;font-size:10px;line-height:1.4;color:var(--mut)}',
-      '.uz-action{width:100%;padding:12px;border:1px solid rgba(233,198,108,.42);border-radius:12px;background:rgba(233,198,108,.09);color:#ffe7a0;font-size:12px;font-weight:900}.uz-back{border:0;background:transparent;color:var(--neon);font-size:12px;font-weight:800;padding:5px 0 9px}.uz-note{font-size:10px;line-height:1.55;color:var(--mut)}.uz-locked{padding:18px;text-align:center;border:1px dashed rgba(233,198,108,.35);border-radius:15px;color:var(--mut);font-size:12px;line-height:1.6}',
-      '@media(max-width:390px){.uz-grid{grid-template-columns:1fr}.uz-tab{font-size:9px;padding:9px 2px}.uz-plan-top{align-items:flex-start;flex-direction:column}}'
-    ].join('');
-    document.head.appendChild(s);
-  }
-
-  async function renderPremium() {
-    const me=getMe(),sbc=getSB();
-    if(!me||!sbc){setBody('<div class="yzp-empty">Войди в аккаунт, чтобы открыть ULTRA YZITK.</div>');return;}
-    premiumV2Styles();
-    title('ULTRA YZITK');
-    setBody('<div class="yzp-loading">Загружаем ULTRA YZITK…</div>');
-    try {
-      const [sub,wallet,profile,catalog]=await Promise.all([
-        sbc.from('premium_subscriptions').select('plan,status,starts_at,expires_at').eq('user_id',me.id).maybeSingle(),
-        sbc.from('prime_wallets').select('balance').eq('user_id',me.id).maybeSingle(),
-        sbc.from('profiles').select('premium_emoji,premium_frame,premium_cover,premium_status,premium_chat_theme,premium_sound').eq('id',me.id).maybeSingle(),
-        sbc.from('premium_emoji_catalog').select('code,emoji,label').eq('active',true).order('sort_order')
-      ]);
-      if(sub.error)throw sub.error;
-      if(wallet.error)throw wallet.error;
-      if(profile.error)throw profile.error;
-      const active=!!(sub.data&&sub.data.status==='active'&&sub.data.expires_at&&new Date(sub.data.expires_at)>new Date());
-      const expires=active?new Date(sub.data.expires_at).toLocaleDateString('ru-RU'):'';
-      const balance=Number(wallet.data&&wallet.data.balance||0);
-      const enough=balance>=1000;
-      const prefs=profile.data||{};
-      const emojiCount=(catalog.data||[]).length;
-      let page='home';
-
-      const header=()=>'<section class="uz-hero"><div class="uz-symbol">✦</div><div class="uz-wordmark">ULTRA <span>YZITK</span></div><div class="uz-tagline">Больше стиля. Больше индивидуальности. Твой мессенджер.</div><span class="uz-status '+(active?'active':'')+'">'+(active?'АКТИВНА · ДО '+esc(expires):'ПОДПИСКА НЕ АКТИВНА')+'</span></section>';
-      const balanceCard=()=>'<section class="uz-balance"><span>Твой баланс TIX</span><b>'+balance.toLocaleString('ru-RU')+' TIX</b></section>';
-      const planCard=()=>'<section class="uz-plan"><div class="uz-plan-top"><div class="uz-plan-title">'+(active?'Продление ULTRA YZITK':'ULTRA YZITK на 30 дней')+'</div><div class="uz-plan-price">1 000 TIX</div></div><small>'+(active?'Новые 30 дней добавятся к текущему сроку подписки.':'Одна подписка открывает все доступные функции оформления и персонализации.')+'</small><button class="uz-buy" id="uzBuy" '+(!enough?'disabled':'')+'>'+(active?'Продлить на 30 дней':'Оформить ULTRA YZITK')+'</button><div class="uz-note" style="margin-top:8px">'+(enough?'Перед списанием TIX появится отдельное подтверждение.':('Не хватает '+(1000-balance).toLocaleString('ru-RU')+' TIX.'))+'</div></section>';
-      const tabs=()=>'<nav class="uz-tabs"><button class="uz-tab '+(page==='home'?'on':'')+'" data-uztab="home">Обзор</button><button class="uz-tab '+(page==='emoji'?'on':'')+'" data-uztab="emoji">Эмодзи</button><button class="uz-tab '+(page==='style'?'on':'')+'" data-uztab="style">Профиль</button><button class="uz-tab '+(page==='benefits'?'on':'')+'" data-uztab="benefits">Функции</button></nav>';
-      const feature=(icon,name,desc,target)=>'<button class="uz-feature" data-uztab="'+target+'" '+(!active?'disabled':'')+'><span class="uz-feature-icon">'+icon+'</span><span class="uz-feature-copy"><b>'+name+'</b><small>'+desc+'</small></span></button>';
-      const locked=()=>'<div class="uz-locked">✦ Этот раздел доступен с активной подпиской ULTRA YZITK.<br>Оформи подписку в разделе «Обзор».</div>';
-      function draw(next) {
-        page=next||'home';
-        let content='';
-        if(page==='home'){
-          content=header()+balanceCard()+planCard()+
-            '<div class="uz-section-title">Твой центр персонализации</div><div class="uz-grid">'+
-            feature('✨','Эмодзи у ника',emojiCount+' значков для твоего профиля','emoji')+
-            feature('🖼️','Профиль и оформление','Рамки, обложки и статусы','style')+
-            feature('🎨','Темы приложения','Выбери цвет и атмосферу интерфейса','style')+
-            feature('🔔','Звуки уведомлений','Персональные звуковые варианты','style')+
-            feature('💬','Расширенные реакции','12 дополнительных реакций в сообщениях','reactions')+
-            '</div><div class="uz-note">Доступность функций определяется активной подпиской. Покупка проводится сервером и списывает TIX только после твоего подтверждения.</div>';
-        } else if(page==='emoji'){
-          content='<button class="uz-back" data-uztab="home">← Назад к обзору</button><div class="uz-section-title">Эмодзи-статусы</div>'+
-            (active?'<div class="uz-row"><span class="uz-row-icon">✦</span><span class="uz-row-copy"><b>Твой значок у ника</b><small>'+(prefs.premium_emoji?esc(((catalog.data||[]).find(x=>x.code===prefs.premium_emoji)||{}).emoji||'Выбран'):'Пока не выбран')+'</small></span></div><button class="uz-action" id="uzOpenEmoji">Открыть коллекцию · '+emojiCount+' значков</button><p class="uz-note">Выбранный значок отображается рядом с именем в поддерживаемых списках чатов и профиле.</p>':locked());
-        } else if(page==='reactions'){
-          content='<button class="uz-back" data-uztab="home">← Назад к обзору</button><div class="uz-section-title">Реакции ULTRA</div>'+
-            (active?'<div class="uz-row"><span class="uz-row-icon">💬</span><span class="uz-row-copy"><b>Расширенная коллекция</b><small>12 дополнительных реакций доступны прямо под сообщениями.</small></span></div><div class="uz-grid">'+['🥰','🤩','💯','👑','💎','✨','🚀','🦋','🐉','🌈','🪐','👻'].map(x=>'<div class="uz-feature"><span class="uz-feature-icon">'+x+'</span><span class="uz-feature-copy"><b>'+x+'</b><small>Реакция ULTRA</small></span></div>').join('')+'</div><p class="uz-note">Открой любой чат и нажми «＋» под сообщением. Расширенные реакции также проверяются сервером.</p>':locked());
-        } else if(page==='style'){
-          content='<button class="uz-back" data-uztab="home">← Назад к обзору</button><div class="uz-section-title">Профиль и оформление</div>'+
-            (active?'<div class="uz-row"><span class="uz-row-icon">🖼️</span><span class="uz-row-copy"><b>Рамка аватара</b><small>'+esc(prefs.premium_frame||'Не выбрана')+'</small></span></div>'+
-            '<div class="uz-row"><span class="uz-row-icon">🌌</span><span class="uz-row-copy"><b>Обложка профиля</b><small>'+esc(prefs.premium_cover||'Не выбрана')+'</small></span></div>'+
-            '<div class="uz-row"><span class="uz-row-icon">✨</span><span class="uz-row-copy"><b>Статус возле имени</b><small>'+esc(prefs.premium_status||'Не выбран')+'</small></span></div>'+
-            '<div class="uz-row"><span class="uz-row-icon">🎨</span><span class="uz-row-copy"><b>Тема приложения</b><small>'+esc(prefs.premium_chat_theme||'Классическая')+'</small></span></div>'+
-            '<div class="uz-row"><span class="uz-row-icon">🔔</span><span class="uz-row-copy"><b>Звук уведомлений</b><small>'+esc(prefs.premium_sound||'Стандартный')+'</small></span></div>'+
-            '<button class="uz-action" id="uzOpenStyle">Настроить оформление</button>':locked());
-        } else {
-          content='<button class="uz-back" data-uztab="home">← Назад к обзору</button><div class="uz-section-title">Возможности ULTRA YZITK</div>'+
-            '<div class="uz-row"><span class="uz-row-icon">👑</span><span class="uz-row-copy"><b>Значок ULTRA у профиля</b><small>Показывает, что у тебя активна подписка.</small></span></div>'+
-            '<div class="uz-row"><span class="uz-row-icon">✨</span><span class="uz-row-copy"><b>Коллекция эмодзи</b><small>Уникальные значки возле ника с выбором из каталога.</small></span></div>'+
-            '<div class="uz-row"><span class="uz-row-icon">🖼️</span><span class="uz-row-copy"><b>Оформление профиля</b><small>Рамки аватара, обложки и статус.</small></span></div>'+
-            '<div class="uz-row"><span class="uz-row-icon">🎨</span><span class="uz-row-copy"><b>Темы интерфейса</b><small>Дополнительные цветовые оформления.</small></span></div>'+
-            '<div class="uz-row"><span class="uz-row-icon">🔔</span><span class="uz-row-copy"><b>Звуки уведомлений</b><small>Выбор звуков с предварительным прослушиванием.</small></span></div>'+
-            '<div class="uz-row"><span class="uz-row-icon">💬</span><span class="uz-row-copy"><b>Расширенные реакции ULTRA</b><small>12 дополнительных реакций в сообщениях; доступ проверяется подпиской на сервере.</small></span></div>'+
-            '<div class="uz-row"><span class="uz-row-icon">🧩</span><span class="uz-row-copy"><b>Стикер-паки</b><small>Каталог и отправка стикеров ещё требуют отдельной интеграции с чатом.</small></span></div>'+
-            '<div class="uz-note">Не включаю в список готовых преимуществ увеличение лимита загрузки, расшифровку голосовых или ускорение скачивания: эти возможности требуют отдельных изменений сервера и хранилища.</div>';
-        }
-        setBody('<div class="uz-premium">'+tabs()+content+'</div>');
-        const host=$('#yzpBody',shell());
-        host.querySelectorAll('[data-uztab]').forEach(b=>b.onclick=()=>draw(b.dataset.uztab));
-        const emojiBtn=$('#uzOpenEmoji',host);
-        if(emojiBtn)emojiBtn.onclick=()=>window.YZITKPremiumEmoji?window.YZITKPremiumEmoji.openPicker():say('Модуль эмодзи не загрузился','red');
-        const styleBtn=$('#uzOpenStyle',host);
-        if(styleBtn)styleBtn.onclick=()=>window.YZITKPremiumPlus?window.YZITKPremiumPlus.openSettings():say('Модуль оформления не загрузился','red');
-        const buy=$('#uzBuy',host);
-        if(buy)buy.onclick=async()=>{
-          if(!window.confirm('Списать 1 000 TIX за 30 дней ULTRA YZITK?'))return;
-          buy.disabled=true;buy.textContent='Обрабатываем покупку…';
-          try{
-            const purchase=await sbc.rpc('purchase_yzitk_premium',{p_months:1});
-            if(purchase.error)throw purchase.error;
-            if(!purchase.data||purchase.data.ok!==true)throw new Error((purchase.data&&purchase.data.error)||'Сервер не подтвердил покупку');
-            say('ULTRA YZITK активирован на 30 дней!');
-            if(window.YZITKPremiumEmoji)await window.YZITKPremiumEmoji.refresh();
-            if(window.YZITKPremiumPlus)await window.YZITKPremiumPlus.refresh();
-            await renderPremium();
-          }catch(err){say('Покупка не прошла: '+(err.message||err),'red');await renderPremium();}
-        };
-      }
-      draw('home');
-    }catch(err){setBody('<div class="yzp-empty">Не удалось загрузить ULTRA YZITK.<small>'+esc(err.message||err)+'</small></div>');}
-  }
-
   function addSecretMenuItem() {
     const menu=$('#chatMenu');if(!menu)return;
     if(!menu.querySelector('[data-act="secret-chats"]')){
@@ -385,32 +267,14 @@
       },true);
     }
   }
-  function bindPremiumShortcut() {
-    // Capture the tap before other app-level handlers can swallow it.
-    if(!document.documentElement.dataset.yzitkPremiumCapture){
-      document.documentElement.dataset.yzitkPremiumCapture='1';
-      document.addEventListener('click',e=>{
-        const shortcut=e.target && e.target.closest ? e.target.closest('#yzpPremiumShortcut') : null;
-        if(!shortcut) return;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        open('premium');
-      },true);
-    }
-    const shortcut=$('#yzpPremiumShortcut');
-    if(!shortcut || shortcut.dataset.platformBound==='1') return;
-    shortcut.dataset.platformBound='1';
-    shortcut.onclick=e=>{e.preventDefault();open('premium');};
-  }
   function boot() {
     addSecretMenuItem();
-    bindPremiumShortcut();
-    const obs=new MutationObserver(()=>{addSecretMenuItem();bindPremiumShortcut();});
+    const obs=new MutationObserver(addSecretMenuItem);
     obs.observe(document.body,{childList:true,subtree:true});
     const hub=$('#btnPlatform');
     if(hub&&hub.dataset.bound!=='1'){hub.dataset.bound='1';hub.addEventListener('click',()=>open('apps'));}
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root&&root.classList.contains('open'))close();});
   }
-  window.YZITKPlatform={open,openPremium:()=>open('premium'),close,refresh:()=>showTab(activeTab)};
+  window.YZITKPlatform={open,close,refresh:()=>showTab(activeTab)};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
