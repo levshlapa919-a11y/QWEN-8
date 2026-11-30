@@ -22,3 +22,6 @@ create policy "bridge owner reads own messages" on public.bridge_messages
 -- Writes are performed only by the server using the service-role key.
 revoke insert, update, delete on public.bridge_messages from anon, authenticated;
 grant select on public.bridge_messages to authenticated;
+
+-- Reply target: MAX direct dialogs use user_id; group conversations use chat_id.
+alter table public.bridge_messages add column if not exists external_chat_type text not null default 'chat' check (external_chat_type in ('chat','user'));
