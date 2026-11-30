@@ -75,10 +75,22 @@
     return root;
   }
   function open(tab) {
-    const el=shell(); el.classList.add('open'); showTab(tab||'secret');
+    try {
+      const el=shell();
+      el.style.display='flex';
+      el.classList.add('open');
+      const target=tab||'secret';
+      showTab(target).catch(err=>{
+        console.error('[YZITK Platform] open failed:',err);
+        setBody('<div class="yzp-empty">Не удалось открыть раздел.<small>'+esc(err&&err.message||err)+'</small></div>');
+      });
+    } catch(err) {
+      console.error('[YZITK Platform] shell failed:',err);
+      say('Не удалось открыть окно Premium: '+(err.message||err),'red');
+    }
   }
   function close() {
-    if(root) root.classList.remove('open');
+    if(root) { root.classList.remove('open'); root.style.display='none'; }
     if(pollTimer) clearInterval(pollTimer); pollTimer=null; activeSession=null;
   }
   function setBody(html) { $('#yzpBody',shell()).innerHTML=html; }
