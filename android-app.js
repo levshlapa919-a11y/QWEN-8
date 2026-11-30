@@ -80,7 +80,7 @@
   }
   function start() {
     if (nativeApp()) { checkNativeUpdate(); return; }
-    offerInstall();
+    // Browser install promotion removed; native app update checks remain enabled.
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 700); });
   else setTimeout(start, 700);
