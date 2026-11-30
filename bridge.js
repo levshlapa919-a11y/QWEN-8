@@ -9,14 +9,15 @@ function mount(){
  entry.innerHTML='<span class="yb-icon">⇄</span><span class="yb-copy"><b>МОСТ</b><small>Telegram · YZITK</small></span><span class="yb-state"><i></i> настройка</span>';
  list.before(entry);entry.addEventListener('click',open);
 }
-function sessionToken(){
- try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k)||'{}');const t=v.access_token||v.currentSession?.access_token;if(t)return t;}}}catch(e){}return '';
+async function sessionToken(){
+ try{const result=await sb.auth.getSession();if(!result.error&&result.data&&result.data.session&&result.data.session.access_token)return result.data.session.access_token;}catch(e){}
+ return '';
 }
 const API='https://zuxvcqdttptahwinlnpz.supabase.co/functions/v1/telegram-bridge';
 let inboxTimer=null;
 async function inbox(){
  const box=$('#yzbInbox');if(!box)return;
- const token=sessionToken();if(!token){box.innerHTML='<p class="yzb-empty">Войди в YZITK, чтобы открыть мост.</p>';return;}
+ const token=await sessionToken();if(!token){box.innerHTML='<p class="yzb-empty">Войди в YZITK, чтобы открыть мост.</p>';return;}
  box.innerHTML='<p class="yzb-empty">Загружаю сообщения…</p>';
  try{
   const r=await fetch(API+'/inbox',{headers:{authorization:'Bearer '+token}});
@@ -28,7 +29,7 @@ async function inbox(){
  }catch(e){box.innerHTML='<p class="yzb-empty yzb-error">'+esc(e.message||'Не удалось загрузить сообщения')+'</p>';}
 }
 async function sendReply(){
- const token=sessionToken(),platform=$('#yzbReplyPlatform').value,chat=$('#yzbReplyChat').value,text=$('#yzbReplyText').value.trim(),status=$('#yzbReplyStatus');
+ const token=await sessionToken(),platform=$('#yzbReplyPlatform').value,chat=$('#yzbReplyChat').value,text=$('#yzbReplyText').value.trim(),status=$('#yzbReplyStatus');
  if(!token||!chat||!text){status.textContent='Выбери сообщение и напиши ответ.';return;}
  status.textContent='Отправляю…';
  try{
@@ -38,7 +39,7 @@ async function sendReply(){
  }catch(e){status.textContent=e.message||'Ошибка отправки';}
 }
 async function setupBots(){
- const token=sessionToken(),status=$('#yzbSetupStatus'),button=$('#yzbSetupBots');
+ const token=await sessionToken(),status=$('#yzbSetupStatus'),button=$('#yzbSetupBots');
  if(!token){status.textContent='Сначала войди в YZITK.';return;}
  button.disabled=true;button.textContent='Подключаю…';status.textContent='Регистрирую webhook-и…';
  try{
