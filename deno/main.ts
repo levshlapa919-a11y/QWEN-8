@@ -78,6 +78,29 @@ async function webhookMax(req: Request) {
 async function bridgeApi(req: Request, u: URL) {
   const user = await currentUser(req);
   if (!ownerAllowed(user)) return json({ error: "forbidden" }, 403);
+  if (u.pathname === "/bridge/setup" && req.method === "POST") {
+    const results: Record<string, unknown> = {};
+    const base = u.origin;
+    const tgToken = env("TELEGRAM_BOT_TOKEN");
+    const tgSecret = env("TELEGRAM_WEBHOOK_SECRET");
+    if (tgToken && tgSecret) {
+      const r = await fetch("https://api.telegram.org/bot" + tgToken + "/setWebhook", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url: base + "/bridge/webhook/telegram", secret_token: tgSecret, allowed_updates: ["message", "edited_message"], drop_pending_updates: false }),
+      });
+      results.telegram = await r.json().catch(() => ({ ok: false }));
+    } else results.telegram = { ok: false, error: "missing_server_secrets" };
+    const maxToken = env("MAX_BOT_TOKEN");
+    const maxSecret = env("MAX_WEBHOOK_SECRET");
+    if (maxToken && maxSecret) {
+      const r = await fetch("https://platform-api2.max.ru/subscriptions", {
+        method: "POST", headers: { authorization: maxToken, "content-type": "application/json" },
+        body: JSON.stringify({ url: base + "/bridge/webhook/max", update_types: ["message_created", "bot_started"], secret: maxSecret }),
+      });
+      results.max = await r.json().catch(() => ({ success: false }));
+    } else results.max = { success: false, error: "missing_server_secrets" };
+    return json({ ok: true, results });
+  }
   if (u.pathname === "/bridge/inbox" && req.method === "GET") {
     const r = await db("bridge_messages?select=id,platform,external_chat_id,external_chat_type,external_user_id,sender_name,text,direction,created_at&owner_id=eq." + encodeURIComponent(user.id) + "&order=created_at.desc&limit=100");
     return new Response(await r.text(), { status: r.status, headers: { ...CORS, "content-type": "application/json" } });
