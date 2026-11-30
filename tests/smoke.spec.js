@@ -15,19 +15,21 @@ test('главная страница открывается и показыва
   expect(pageErrors, 'Ошибки JavaScript при запуске').toEqual([]);
 });
 
-test('переключение входа и регистрации работает через реальную кнопку интерфейса', async ({ page }) => {
+test('экран приветствия открывает регистрацию и вход', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#authScreen')).toBeVisible();
+  await expect(page.locator('#welcome')).toBeVisible();
 
-  await page.locator('#aAlt').click();
+  await page.locator('#wReg').click();
   await expect(page.locator('#authSubmit')).toHaveText(/создать аккаунт/i);
   await expect(page.locator('#authUsername')).toBeVisible();
 
-  await page.locator('#aAlt').click();
+  await page.locator('#aBack').click();
+  await expect(page.locator('#welcome')).toBeVisible();
+  await page.locator('#wLogin').click();
   await expect(page.locator('#authSubmit')).toHaveText(/продолжить/i);
   await expect(page.locator('#authUsername')).toBeHidden();
 });
-
 test('основные элементы мессенджера присутствуют в DOM', async ({ page }) => {
   await page.goto('/');
   for (const selector of [
