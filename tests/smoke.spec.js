@@ -1,0 +1,58 @@
+const { test, expect } = require('@playwright/test');
+
+test('главная страница открывается и показывает экран входа', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  const response = await page.goto('/');
+  expect(response && response.ok()).toBeTruthy();
+  await expect(page).toHaveTitle(/YZITK Chats/i);
+  await expect(page.locator('#authScreen')).toBeVisible();
+  await expect(page.locator('#authEmail')).toBeVisible();
+  await expect(page.locator('#authPass')).toBeVisible();
+  await expect(page.locator('#authSubmit')).toBeVisible();
+
+  expect(pageErrors, 'Ошибки JavaScript при запуске').toEqual([]);
+});
+
+test('переключение входа и регистрации работает', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#authScreen')).toBeVisible();
+
+  await page.locator('#tabReg').click();
+  await expect(page.locator('#authSubmit')).toHaveText(/создать аккаунт/i);
+  await expect(page.locator('#authUsername')).toBeVisible();
+
+  await page.locator('#tabLogin').click();
+  await expect(page.locator('#authSubmit')).toHaveText(/войти|продолжить/i);
+});
+
+test('основные элементы мессенджера присутствуют в DOM', async ({ page }) => {
+  await page.goto('/');
+  for (const selector of [
+    '#app', '#chatList', '#searchInput', '#btnNewChat',
+    '#btnNewGroup', '#btnSettings', '#btnLogout', '#chatView',
+    '#sendBtn', '#attachBtn', '#micBtn'
+  ]) {
+    await expect(page.locator(selector)).toHaveCount(1);
+  }
+});
+
+test('мобильная ширина не создаёт горизонтальную прокрутку экрана входа', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('#authScreen')).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth
+  }));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 2);
+});
+
+test('файл нового редизайна подключён', async ({ page }) => {
+  await page.goto('/');
+  const stylesheet = page.locator('link[rel="stylesheet"][href*="yzitk-identity.css"]');
+  await expect(stylesheet).toHaveCount(1);
+  const loaded = await stylesheet.evaluate(el => el.sheet !== null);
+  expect(loaded).toBeTruthy();
+});
