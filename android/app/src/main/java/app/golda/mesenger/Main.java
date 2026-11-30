@@ -170,8 +170,8 @@ public class Main extends Activity {
                 byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){if(out.size()+n>20*1024*1024)throw new Exception("Файл больше 20 МБ");out.write(buf,0,n);}bytes=out.toByteArray();
             }
             String safe=name.replaceAll("[^A-Za-z0-9._-]","_");
-            String object=uid+"/"+UUID.randomUUID().toString()+"_"+safe;
-            HttpURLConnection c=(HttpURLConnection)new URL(DIRECT+"/storage/v1/object/avatars/media/"+id+"/"+object.replace(" ","%20")).openConnection();
+            String object=uid+"/media/"+id+"/"+UUID.randomUUID().toString()+"_"+safe;
+            HttpURLConnection c=(HttpURLConnection)new URL(DIRECT+"/storage/v1/object/avatars/"+object.replace(" ","%20")).openConnection();
             try{
                 c.setRequestMethod("POST");c.setConnectTimeout(15000);c.setReadTimeout(30000);c.setDoOutput(true);
                 c.setRequestProperty("apikey",KEY);c.setRequestProperty("Authorization","Bearer "+token);
@@ -180,7 +180,7 @@ public class Main extends Activity {
                 int code=c.getResponseCode();
                 if(code<200||code>=300){InputStream err=c.getErrorStream();ByteArrayOutputStream eb=new ByteArrayOutputStream();if(err!=null){byte[] b=new byte[2048];int z;while((z=err.read(b))!=-1)eb.write(b,0,z);}throw new Exception("Хранилище отклонило файл: "+eb.toString("UTF-8"));}
             }finally{c.disconnect();}
-            String publicUrl=DIRECT+"/storage/v1/object/public/avatars/media/"+id+"/"+object.replace(" ","%20");
+            String publicUrl=DIRECT+"/storage/v1/object/public/avatars/"+object.replace(" ","%20");
             String encodedName=java.net.URLEncoder.encode(name,"UTF-8");
             String kind=mime.startsWith("image/")?"image":mime.startsWith("video/")?"video":"file";
             String content="[["+kind+"|"+publicUrl+"|"+encodedName+"]]";
