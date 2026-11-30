@@ -1,0 +1,210 @@
+/* YZITK Platform: Secret Chats, Mini Apps and Premium */
+(function () {
+  'use strict';
+  const $ = (s, r=document) => r.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const say = (m, kind) => { try { if (typeof toast === 'function') toast(m, kind || ''); } catch (_) {} };
+  const getMe = () => { try { return window.ME || ME; } catch (_) { return null; } };
+  const getSB = () => { try { return window.sb || sb; } catch (_) { return null; } };
+  let root, activeTab='secret', sessions=[], activeSession=null, pollTimer=null, secretKeyCache=null, appRows=[];
+  const DB_NAME='yzitk-secure-v1', STORE='keys';
+  const encoder=new TextEncoder(), decoder=new TextDecoder();
+  const b64 = bytes => { let s=''; new Uint8Array(bytes).forEach(b=>s+=String.fromCharCode(b)); return btoa(s); };
+  const un64 = str => Uint8Array.from(atob(str), c=>c.charCodeAt(0));
+  const openKeyDB = () => new Promise((resolve,reject)=>{
+    const req=indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded=()=>{ if(!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
+    req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
+  });
+  async function keyStore(mode, action) {
+    const db=await openKeyDB();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,mode), store=tx.objectStore(STORE), req=action(store);
+      req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
+      tx.oncomplete=()=>db.close(); tx.onerror=()=>{db.close();reject(tx.error);};
+    });
+  }
+  async function ensureDeviceKey() {
+    const me=getMe(), sbc=getSB(); if(!me||!sbc) throw new Error('Сначала войди в аккаунт');
+    const storageKey='user:'+me.id;
+    let saved=await keyStore('readonly',s=>s.get(storageKey));
+    if(!saved) {
+      if(!window.crypto || !crypto.subtle) throw new Error('Нужен современный браузер с поддержкой WebCrypto');
+      const pair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
+      const privateJwk=await crypto.subtle.exportKey('jwk',pair.privateKey);
+      const publicJwk=await crypto.subtle.exportKey('jwk',pair.publicKey);
+      const privateKey=await crypto.subtle.importKey('jwk',privateJwk,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+      saved={privateKey,publicJwk};
+      await keyStore('readwrite',s=>s.put(saved,storageKey));
+    }
+    const {error}=await sbc.from('secret_chat_keys').upsert({user_id:me.id,public_jwk:saved.publicJwk,key_version:1,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+    if(error) throw error;
+    return saved;
+  }
+  async function deriveChatKey(chatId, peerId) {
+    const me=getMe(), sbc=getSB();
+    if(secretKeyCache && secretKeyCache.chatId===chatId && secretKeyCache.peerId===peerId) return secretKeyCache.key;
+    const own=await ensureDeviceKey();
+    const {data:peer,error}=await sbc.from('secret_chat_keys').select('public_jwk').eq('user_id',peerId).maybeSingle();
+    if(error) throw error;
+    if(!peer || !peer.public_jwk) throw new Error('Собеседнику нужно хотя бы один раз открыть секретные чаты на своём устройстве.');
+    const pub=await crypto.subtle.importKey('jwk',peer.public_jwk,{name:'ECDH',namedCurve:'P-256'},false,[]);
+    const bits=await crypto.subtle.deriveBits({name:'ECDH',public:pub},own.privateKey,256);
+    const material=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:encoder.encode('YZITK-SECRET:'+chatId),info:encoder.encode('v1')},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    secretKeyCache={chatId,peerId,key}; return key;
+  }
+  async function encryptText(chatId,peerId,text) {
+    const key=await deriveChatKey(chatId,peerId), iv=crypto.getRandomValues(new Uint8Array(12));
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,encoder.encode(text));
+    return {ciphertext:b64(cipher),iv:b64(iv)};
+  }
+  async function decryptText(chatId,peerId,row) {
+    const key=await deriveChatKey(chatId,peerId);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(row.iv)},key,un64(row.ciphertext));
+    return decoder.decode(plain);
+  }
+  function shell() {
+    if(root) return root;
+    root=document.createElement('div'); root.id='yzPlatform'; root.className='yzp-overlay';
+    root.innerHTML='<section class="yzp-panel"><header class="yzp-head"><div><div class="yzp-brand">YZITK <span>PLATFORM</span></div><div class="yzp-title" id="yzpTitle">Секретные чаты</div></div><button class="yzp-close" type="button" aria-label="Закрыть">×</button></header><nav class="yzp-tabs"><button data-tab="secret">🔒 Секретные</button><button data-tab="apps">▦ Mini Apps</button><button data-tab="premium">✦ Premium</button></nav><main class="yzp-body" id="yzpBody"></main></section>';
+    document.body.appendChild(root);
+    root.querySelector('.yzp-close').onclick=close;
+    root.addEventListener('click',e=>{if(e.target===root)close();});
+    root.querySelector('.yzp-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab);});
+    return root;
+  }
+  function open(tab) {
+    const el=shell(); el.classList.add('open'); showTab(tab||'secret');
+  }
+  function close() {
+    if(root) root.classList.remove('open');
+    if(pollTimer) clearInterval(pollTimer); pollTimer=null; activeSession=null;
+  }
+  function setBody(html) { $('#yzpBody',shell()).innerHTML=html; }
+  function title(t) { $('#yzpTitle',shell()).textContent=t; }
+  async function showTab(tab) {
+    activeTab=tab; if(pollTimer) clearInterval(pollTimer); pollTimer=null; activeSession=null;
+    shell().querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+    if(tab==='secret'){title('Секретные чаты');await renderSecrets();}
+    else if(tab==='apps'){title('Mini Apps');await renderApps();}
+    else {title('YZITK Premium');await renderPremium();}
+  }
+  async function renderSecrets() {
+    const me=getMe(), sbc=getSB(); if(!me||!sbc){setBody('<div class="yzp-empty">Войди в аккаунт, чтобы пользоваться секретными чатами.</div>');return;}
+    setBody('<div class="yzp-loading">Загружаем секретные чаты…</div>');
+    try {
+      const [a,b]=await Promise.all([
+        sbc.from('secret_chat_sessions').select('*').eq('created_by',me.id).order('created_at',{ascending:false}),
+        sbc.from('secret_chat_sessions').select('*').eq('peer_id',me.id).order('created_at',{ascending:false})
+      ]);
+      if(a.error) throw a.error; if(b.error) throw b.error;
+      sessions=[...(a.data||[]),...(b.data||[])].sort((x,y)=>new Date(y.created_at)-new Date(x.created_at));
+      const ids=[...new Set(sessions.map(s=>s.created_by===me.id?s.peer_id:s.created_by))];
+      let profiles={};
+      if(ids.length){const p=await sbc.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);(p.data||[]).forEach(x=>profiles[x.id]=x);}
+      const pending=sessions.filter(s=>s.status==='pending'&&s.peer_id===me.id);
+      const active=sessions.filter(s=>s.status==='active');
+      const direct=await sbc.from('chats').select('id,chat_members(user_id,profiles(id,username,display_name))').eq('type','direct');
+      const known=new Set(sessions.map(s=>s.chat_id));
+      const candidates=(direct.data||[]).map(c=>{const members=(c.chat_members||[]).map(m=>m.profiles).filter(Boolean);const peer=members.find(p=>p.id!==me.id);return peer?{chatId:c.id,peer}:null;}).filter(x=>x&&!known.has(x.chatId));
+      setBody('<div class="yzp-intro"><b>Личная переписка с шифрованием</b><span>Текст шифруется на устройстве перед отправкой. Это ранняя бета, не прошедшая независимый аудит.</span></div>'+
+        (pending.length?'<div class="yzp-section">Приглашения</div>'+pending.map(s=>'<article class="yzp-row"><div class="yzp-icon">🔐</div><div class="yzp-grow"><b>@'+esc(profiles[s.created_by]?.username||'пользователь')+'</b><small>Предлагает секретный чат</small></div><button class="yzp-primary" data-accept="'+esc(s.chat_id)+'">Принять</button></article>').join(''):'')+
+        '<div class="yzp-section">Активные секретные чаты</div>'+
+        (active.length?active.map(s=>{const p=profiles[s.created_by===me.id?s.peer_id:s.created_by]||{};return '<button class="yzp-row yzp-open-secret" data-chat="'+esc(s.chat_id)+'" data-peer="'+esc(p.id||'')+'"><div class="yzp-icon">🔒</div><div class="yzp-grow"><b>'+esc(p.display_name||p.username||'Собеседник')+'</b><small>Зашифрованная переписка</small></div><span class="yzp-arrow">›</span></button>';}).join(''):'<div class="yzp-empty">Пока нет активных секретных чатов.</div>')+
+        '<div class="yzp-section">Создать секретный чат</div>'+
+        (candidates.length?candidates.map(x=>'<button class="yzp-row yzp-start-secret" data-chat="'+esc(x.chatId)+'" data-peer="'+esc(x.peer.id)+'"><div class="yzp-icon">＋</div><div class="yzp-grow"><b>'+esc(x.peer.display_name||x.peer.username||'Пользователь')+'</b><small>@'+esc(x.peer.username||'')+'</small></div><span class="yzp-arrow">›</span></button>').join(''):'<div class="yzp-empty">Нет подходящих личных чатов. Сначала начни обычную переписку с пользователем.</div>')+
+        '<div class="yzp-warning">Секретные чаты пока работают только на устройстве, где создан ключ. Очистка данных браузера или смена устройства может лишить доступа к старой переписке.</div>');
+      $('#yzpBody',root).onclick=async e=>{
+        const accept=e.target.closest('[data-accept]'); if(accept){accept.disabled=true;const r=await sbc.from('secret_chat_sessions').update({status:'active',accepted_at:new Date().toISOString()}).eq('chat_id',accept.dataset.accept).eq('status','pending');if(r.error){say('Не удалось принять приглашение: '+r.error.message,'red');accept.disabled=false;}else{say('Секретный чат активирован');secretKeyCache=null;await ensureDeviceKey();await renderSecrets();}return;}
+        const start=e.target.closest('.yzp-start-secret');if(start){start.disabled=true;try{await ensureDeviceKey();const r=await sbc.from('secret_chat_sessions').insert({chat_id:start.dataset.chat,created_by:me.id,peer_id:start.dataset.peer,status:'pending'});if(r.error)throw r.error;say('Приглашение отправлено');await renderSecrets();}catch(err){say('Не получилось создать: '+(err.message||err),'red');start.disabled=false;}return;}
+        const openBtn=e.target.closest('.yzp-open-secret');if(openBtn){await openSecret(openBtn.dataset.chat,openBtn.dataset.peer);}
+      };
+    } catch(err) { setBody('<div class="yzp-empty">Не удалось загрузить секретные чаты.<small>'+esc(err.message||err)+'</small></div>'); }
+  }
+  async function openSecret(chatId,peerId) {
+    activeSession={chatId,peerId};
+    setBody('<div class="yzp-loading">Подготавливаем шифрование…</div>');
+    try {
+      await ensureDeviceKey();
+      await deriveChatKey(chatId,peerId);
+      setBody('<div class="yzp-sec-head"><button class="yzp-back" id="yzpBack">‹ Все секретные чаты</button><span>🔒 Сквозное шифрование · бета</span></div><div class="yzp-msgs" id="yzpMsgs"></div><form class="yzp-compose" id="yzpSend"><input id="yzpText" maxlength="4000" autocomplete="off" placeholder="Зашифрованное сообщение…" required><button class="yzp-primary">Отправить</button></form><div class="yzp-warning">Сообщения зашифрованы этим устройством. Нет проверки безопасности реализации и нет синхронизации ключа между устройствами.</div>');
+      $('#yzpBack').onclick=()=>{if(pollTimer)clearInterval(pollTimer);pollTimer=null;secretKeyCache=null;renderSecrets();};
+      $('#yzpSend').onsubmit=async e=>{
+        e.preventDefault();const input=$('#yzpText');const text=input.value.trim();if(!text||!activeSession)return;
+        const btn=e.submitter; if(btn)btn.disabled=true;
+        try{const encrypted=await encryptText(chatId,peerId,text);const r=await getSB().from('secret_messages').insert({chat_id:chatId,sender_id:getMe().id,ciphertext:encrypted.ciphertext,iv:encrypted.iv});if(r.error)throw r.error;input.value='';await loadSecretMessages();}
+        catch(err){say('Не удалось отправить: '+(err.message||err),'red');}
+        finally{if(btn)btn.disabled=false;input.focus();}
+      };
+      await loadSecretMessages();
+      pollTimer=setInterval(()=>{if(activeSession&&activeSession.chatId===chatId)loadSecretMessages();},3500);
+    } catch(err) { setBody('<div class="yzp-empty">Не удалось открыть секретный чат.<small>'+esc(err.message||err)+'</small><button class="yzp-back" id="yzpBack">Назад</button></div>');$('#yzpBack').onclick=()=>renderSecrets(); }
+  }
+  async function loadSecretMessages() {
+    const session=activeSession;if(!session)return;
+    const box=$('#yzpMsgs');if(!box)return;
+    const r=await getSB().from('secret_messages').select('id,sender_id,ciphertext,iv,created_at').eq('chat_id',session.chatId).order('created_at',{ascending:true}).limit(150);
+    if(r.error){box.innerHTML='<div class="yzp-empty">Ошибка загрузки сообщений: '+esc(r.error.message)+'</div>';return;}
+    const me=getMe();const html=[];
+    for(const row of r.data||[]){
+      let text='Не удалось расшифровать на этом устройстве.';
+      try{text=await decryptText(session.chatId,session.peerId,row);}catch(_){}
+      html.push('<div class="yzp-bubble '+(row.sender_id===me.id?'own':'')+'"><div>'+esc(text)+'</div><small>'+new Date(row.created_at).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</small></div>');
+    }
+    box.innerHTML=html.join('')||'<div class="yzp-empty">Это начало секретной переписки.</div>';
+    box.scrollTop=box.scrollHeight;
+  }
+  async function renderApps() {
+    const sbc=getSB();setBody('<div class="yzp-loading">Загружаем каталог…</div>');
+    try{
+      const r=await sbc.from('mini_apps').select('slug,title,description,app_type,url,icon,category').eq('is_published',true).order('sort_order');
+      if(r.error)throw r.error;appRows=r.data||[];
+      setBody('<div class="yzp-intro"><b>Приложения внутри YZITK</b><span>Небольшие инструменты, которые открываются поверх чатов.</span></div><div class="yzp-app-grid">'+appRows.map(a=>'<button class="yzp-app-card" data-app="'+esc(a.slug)+'"><span class="yzp-app-icon">'+esc(a.icon||'▦')+'</span><b>'+esc(a.title)+'</b><small>'+esc(a.description)+'</small><em>'+esc(a.category)+'</em></button>').join('')+'</div><div class="yzp-note">Каталог будет пополняться. Внешние приложения появятся после проверки безопасности.</div>');
+      $('#yzpBody',root).onclick=e=>{const b=e.target.closest('[data-app]');if(b)runApp(b.dataset.app);};
+    }catch(err){setBody('<div class="yzp-empty">Каталог Mini Apps пока недоступен.<small>'+esc(err.message||err)+'</small></div>');}
+  }
+  function runApp(slug) {
+    const app=appRows.find(x=>x.slug===slug);if(!app)return;
+    if(app.app_type==='notes'){
+      const key='yzitk_notes_'+(getMe()?.id||'guest');
+      setBody('<div class="yzp-sec-head"><button class="yzp-back" id="yzpAppBack">‹ Каталог</button><span>Личный блокнот</span></div><textarea class="yzp-notes" id="yzpNotes" placeholder="Запиши идею, ссылку или заметку…"></textarea><div class="yzp-note">Заметки хранятся только в этом браузере и не синхронизируются между устройствами.</div>');
+      $('#yzpNotes').value=localStorage.getItem(key)||'';$('#yzpNotes').oninput=e=>localStorage.setItem(key,e.target.value);$('#yzpAppBack').onclick=renderApps;return;
+    }
+    if(app.app_type==='calculator'){
+      setBody('<div class="yzp-sec-head"><button class="yzp-back" id="yzpAppBack">‹ Каталог</button><span>Калькулятор</span></div><input class="yzp-calc-display" id="yzpCalc" inputmode="decimal" placeholder="0" readonly><div class="yzp-calc-grid">'+['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','⌫','+','C','(',')','='].map(x=>'<button type="button" data-calc="'+x+'">'+x+'</button>').join('')+'</div>');
+      const input=$('#yzpCalc');$('#yzpAppBack').onclick=renderApps;
+      $('#yzpBody').onclick=e=>{const b=e.target.closest('[data-calc]');if(!b)return;const v=b.dataset.calc;if(v==='C')input.value='';else if(v==='⌫')input.value=input.value.slice(0,-1);else if(v==='='){try{input.value=calcSafe(input.value);}catch(_){input.value='Ошибка';}}else input.value+=({'×':'*','÷':'/','−':'-'}[v]||v);};
+    }
+  }
+  function calcSafe(s) {
+    s=String(s).replace(/\s/g,'');if(!s||!/^[0-9+\-*/().]+$/.test(s)||s.length>80)throw Error('bad');
+    let i=0;
+    function expr(){let v=term();while(s[i]==='+'||s[i]==='-'){const op=s[i++],n=term();v=op==='+'?v+n:v-n;}return v;}
+    function term(){let v=factor();while(s[i]==='*'||s[i]==='/'){const op=s[i++],n=factor();if(op==='/'&&n===0)throw Error('zero');v=op==='*'?v*n:v/n;}return v;}
+    function factor(){if(s[i]==='+'){i++;return factor();}if(s[i]==='-'){i++;return -factor();}if(s[i]==='('){i++;const v=expr();if(s[i++]!==')')throw Error('paren');return v;}const m=s.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)/);if(!m)throw Error('number');i+=m[0].length;return Number(m[0]);}
+    const result=expr();if(i!==s.length||!Number.isFinite(result))throw Error('invalid');return String(Number(result.toPrecision(12)));
+  }
+  async function renderPremium() {
+    const me=getMe(),sbc=getSB();setBody('<div class="yzp-loading">Проверяем статус…</div>');
+    try{
+      const r=await sbc.from('premium_subscriptions').select('plan,status,starts_at,expires_at').eq('user_id',me.id).maybeSingle();if(r.error)throw r.error;
+      const active=!!(r.data&&r.data.status==='active'&&(!r.data.expires_at||new Date(r.data.expires_at)>new Date()));
+      const until=active&&r.data.expires_at?new Date(r.data.expires_at).toLocaleDateString('ru-RU'):'';
+      setBody('<div class="yzp-premium-hero"><div class="yzp-premium-mark">✦</div><div class="yzp-premium-name">YZITK <b>PREMIUM</b></div><p>Больше возможностей. Больше персонализации.</p><span class="yzp-premium-status '+(active?'active':'')+'">'+(active?'Активна · '+esc(r.data.plan.toUpperCase())+(until?' до '+until:''):'Не активна')+'</span></div><div class="yzp-section">Что появится в Premium</div><div class="yzp-perks"><div>✦ <span><b>Эксклюзивное оформление</b><small>Премиальные темы, эффекты и значки профиля.</small></span></div><div>◈ <span><b>Расширенная персонализация</b><small>Дополнительные настройки профиля и интерфейса.</small></span></div><div>☁ <span><b>Дополнительные возможности облака</b><small>Больше удобства для личных файлов — в пределах доступного хранилища.</small></span></div><div>⚡ <span><b>Ранний доступ</b><small>Тестирование новых функций YZITK.</small></span></div></div><div class="yzp-warning">Premium пока находится в разработке. Покупка и списание денег не подключены. Обычные чаты и основные функции останутся бесплатными.</div>');
+    }catch(err){setBody('<div class="yzp-empty">Не удалось проверить Premium.<small>'+esc(err.message||err)+'</small></div>');}
+  }
+  function addShortcuts() {
+    const search=$('.search'), list=$('#chatList');if(!search||!list||$('#yzpShortcuts'))return;
+    const nav=document.createElement('div');nav.id='yzpShortcuts';
+    nav.innerHTML='<button data-open="secret"><span>🔒</span><b>Секретные</b></button><button data-open="apps"><span>▦</span><b>Mini Apps</b></button><button data-open="premium"><span>✦</span><b>Premium</b></button>';
+    search.after(nav);nav.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open);});
+  }
+  function boot() {
+    addShortcuts();
+    const obs=new MutationObserver(addShortcuts);obs.observe(document.body,{childList:true,subtree:true});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root&&root.classList.contains('open'))close();});
+  }
+  window.YZITKPlatform={open,close,refresh:()=>showTab(activeTab)};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+})();
