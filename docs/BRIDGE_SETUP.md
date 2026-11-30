@@ -21,10 +21,10 @@
 Установи webhook методом setWebhook, передав HTTPS URL выше и secret_token, равный `TELEGRAM_WEBHOOK_SECRET`. Не публикуй токен бота в чате или репозитории.
 
 ## 4. MAX webhook
-Подпиши бота на события через MAX Bot API `POST /subscriptions`, указав HTTPS URL `/bridge/webhook/max`. Если платформа поддерживает передачу секретного заголовка для webhook, настрой его на значение `MAX_WEBHOOK_SECRET`; если нет — добавь проверку подписи по актуальному формату MAX прежде чем включать публичный webhook.
+Подпиши бота на события через MAX Bot API `POST `/subscriptions`, указав HTTPS URL `/bridge/webhook/max` and update types `message_created` and `bot_started`. Если платформа поддерживает передачу секретного заголовка для webhook, настрой его на значение `MAX_WEBHOOK_SECRET`; если нет — добавь проверку подписи по актуальному формату MAX прежде чем включать публичный webhook.
 
 ## 5. Проверка
 Авторизованный владелец получает историю через `GET /bridge/inbox` и отправляет ответ через `POST /bridge/send` с JSON:
-`{"platform":"telegram","external_chat_id":"...","text":"Ответ" }`.
+`{"platform":"telegram","external_chat_id":"...","external_chat_type":"chat","text":"Ответ" }`. For MAX direct messages, `external_chat_type` is `user`; for group chats it is `chat`.
 
 Сейчас это персональный мост одного владельца: входящие сообщения сохраняются в его inbox, а ответ отправляется обратно в исходный мессенджер. Автоматическая пересылка одного человека между разными ботами не включена, потому что для этого нужно безопасно связать его аккаунты на обеих платформах.
