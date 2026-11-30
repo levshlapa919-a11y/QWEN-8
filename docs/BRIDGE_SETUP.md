@@ -21,8 +21,12 @@
 Установи webhook методом setWebhook, передав HTTPS URL выше и secret_token, равный `TELEGRAM_WEBHOOK_SECRET`. Не публикуй токен бота в чате или репозитории.
 
 ## 4. MAX webhook
-Подпиши бота на события через MAX Bot API `POST `/subscriptions`, указав HTTPS URL `/bridge/webhook/max` and update types `message_created` and `bot_started`. Если платформа поддерживает передачу секретного заголовка для webhook, настрой его на значение `MAX_WEBHOOK_SECRET`; если нет — добавь проверку подписи по актуальному формату MAX прежде чем включать публичный webhook.
+Подпиши бота на события через MAX Bot API `POST /subscriptions`. В теле запроса укажи:
+- `url`: `https://<DENO_DEPLOY_HOST>/bridge/webhook/max`
+- `update_types`: `["message_created", "bot_started"]`
+- `secret`: значение `MAX_WEBHOOK_SECRET`
 
+MAX будет передавать секрет в заголовке `X-Max-Bot-Api-Secret`; сервер проверяет его перед обработкой. Используй HTTPS и актуальный адрес API `platform-api2.max.ru`.
 ## 5. Проверка
 Авторизованный владелец получает историю через `GET /bridge/inbox` и отправляет ответ через `POST /bridge/send` с JSON:
 `{"platform":"telegram","external_chat_id":"...","external_chat_type":"chat","text":"Ответ" }`. For MAX direct messages, `external_chat_type` is `user`; for group chats it is `chat`.
