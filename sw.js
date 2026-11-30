@@ -1,6 +1,6 @@
 /* golda-mesenger service worker: push + офлайн-оболочка */
-const CACHE = 'golda-shell-v92';
-const SHELL = ['./', './index.html', './manifest.json', './mobile.css', './push.js', './icon-192.png', './telegram-next.css', './mint.js'];
+const CACHE = 'golda-shell-v93';
+const SHELL = ['./', './index.html', './manifest.json', './mobile.css', './push.js', './icon-192.png', './telegram-next.css', './mint.js', './platform.js', './platform.css'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {})));
