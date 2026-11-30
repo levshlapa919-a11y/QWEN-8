@@ -21,14 +21,20 @@
   }
   async function refresh(){
     const db=sbc(),u=me();if(!db||!u)return;
-    const [c,p]=await Promise.all([
+    const [c,all]=await Promise.all([
       db.from('premium_emoji_catalog').select('code,emoji,label,sort_order').eq('active',true).order('sort_order'),
-      db.from('profiles').select('premium_emoji').eq('id',u.id).maybeSingle()
+      db.from('profiles').select('id,premium_emoji')
     ]);
     if(!c.error)catalog=c.data||[];
-    if(!p.error)myEmoji=p.data?.premium_emoji||null;
-    const maps=window.PROFILES;if(maps&&maps[u.id])maps[u.id].premium_emoji=myEmoji;
-    const users=window.USERS;if(Array.isArray(users)){const x=users.find(v=>v.id===u.id);if(x)x.premium_emoji=myEmoji;}
+    if(!all.error){
+      const maps=(()=>{try{return PROFILES}catch(e){return window.PROFILES}})();
+      const users=(()=>{try{return USERS}catch(e){return window.USERS}})();
+      (all.data||[]).forEach(row=>{
+        if(maps&&maps[row.id])maps[row.id].premium_emoji=row.premium_emoji;
+        if(Array.isArray(users)){const x=users.find(v=>v.id===row.id);if(x)x.premium_emoji=row.premium_emoji;}
+      });
+      const own=(all.data||[]).find(row=>row.id===u.id);myEmoji=own?.premium_emoji||null;
+    }
     decorate();
   }
   async function premiumActive(){
@@ -49,8 +55,8 @@
       const r=await sbc().rpc('set_my_premium_emoji',{p_code:code});
       busy=false;
       if(r.error||!r.data?.ok){toast(r.error?.message||r.data?.error||'Не удалось сохранить','red');return;}
-      myEmoji=code;const u=me(),maps=window.PROFILES;if(maps&&maps[u.id])maps[u.id].premium_emoji=code;
-      if(Array.isArray(window.USERS)){const x=window.USERS.find(v=>v.id===u.id);if(x)x.premium_emoji=code;}
+      myEmoji=code;const u=me(),maps=(()=>{try{return PROFILES}catch(e){return window.PROFILES}})();if(maps&&maps[u.id])maps[u.id].premium_emoji=code;
+      const users=(()=>{try{return USERS}catch(e){return window.USERS}})();if(Array.isArray(users)){const x=users.find(v=>v.id===u.id);if(x)x.premium_emoji=code;}
       o.remove();decorate();toast(code?'Premium-эмодзи установлено':'Эмодзи убрано');
     });
     document.body.appendChild(o);
@@ -60,8 +66,8 @@
     await refresh();showSheet();
   }
   function profileFor(uid){
-    const map=window.PROFILES||{};if(map[uid])return map[uid];
-    const list=window.USERS||[];return Array.isArray(list)?list.find(x=>x.id===uid):null;
+    const map=(()=>{try{return PROFILES||{}}catch(e){return window.PROFILES||{}}})();if(map[uid])return map[uid];
+    const list=(()=>{try{return USERS||[]}catch(e){return window.USERS||[]}})();return Array.isArray(list)?list.find(x=>x.id===uid):null;
   }
   function addBadge(el,emoji){
     if(!el)return;let b=el.querySelector(':scope > .yzp-name-emoji');
