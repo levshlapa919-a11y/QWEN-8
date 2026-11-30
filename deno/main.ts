@@ -36,14 +36,14 @@ async function currentUser(req: Request) {
 function ownerAllowed(user: any) {
   return !!user?.id && !!env("BRIDGE_OWNER_USER_ID") && user.id === env("BRIDGE_OWNER_USER_ID");
 }
-async function saveIncoming(platform: "telegram" | "max", chatId: string, userId: string, name: string, text: string, messageId: string, payload: unknown) {
+async function saveIncoming(platform: "telegram" | "max", chatId: string, userId: string, name: string, text: string, messageId: string, payload: unknown, chatType = "chat") {
   if (!chatId || !text) return;
   const r = await db("bridge_messages?on_conflict=platform,external_message_id", {
     method: "POST",
     headers: { prefer: "resolution=ignore-duplicates,return=minimal" },
     body: JSON.stringify({
       owner_id: env("BRIDGE_OWNER_USER_ID"), platform, external_chat_id: chatId,
-      external_user_id: userId || null, sender_name: name || "Пользователь",
+      external_user_id: userId || null, external_chat_type: chatType, sender_name: name || "Пользователь",
       text: text.slice(0, 4000), external_message_id: messageId || (platform + "-" + crypto.randomUUID()),
       direction: "in", payload,
     }),
@@ -62,14 +62,16 @@ async function webhookTelegram(req: Request) {
 }
 async function webhookMax(req: Request) {
   const secret = env("MAX_WEBHOOK_SECRET");
-  if (!secret || req.headers.get("x-max-webhook-secret") !== secret) return json({ error: "unauthorized" }, 401);
+  if (!secret || req.headers.get("x-max-bot-api-secret") !== secret) return json({ error: "unauthorized" }, 401);
   const u = await readJson(req); const m = u?.message || u?.update?.message;
   const body = m?.body || m;
-  const chatId = m?.recipient?.chat_id ?? m?.chat_id ?? u?.chat_id;
+  const recipient = m?.recipient || {};
   const sender = m?.sender || m?.user || {};
+  const chatType = recipient.chat_type === "dialog" ? "user" : "chat";
+  const chatId = chatType === "user" ? sender.user_id : (recipient.chat_id ?? m?.chat_id ?? u?.chat_id);
   const msgText = body?.text ?? m?.text;
   if (chatId != null && typeof msgText === "string") {
-    await saveIncoming("max", String(chatId), String(sender.user_id || sender.id || ""), [sender.first_name, sender.last_name].filter(Boolean).join(" ") || sender.name || "Пользователь", msgText, String(body?.mid || m?.mid || u?.timestamp || crypto.randomUUID()), u);
+    await saveIncoming("max", String(chatId), String(sender.user_id || sender.id || ""), [sender.first_name, sender.last_name].filter(Boolean).join(" ") || sender.name || "Пользователь", msgText, String(body?.mid || m?.mid || u?.timestamp || crypto.randomUUID()), u, chatType);
   }
   return json({ ok: true });
 }
@@ -77,13 +79,14 @@ async function bridgeApi(req: Request, u: URL) {
   const user = await currentUser(req);
   if (!ownerAllowed(user)) return json({ error: "forbidden" }, 403);
   if (u.pathname === "/bridge/inbox" && req.method === "GET") {
-    const r = await db("bridge_messages?select=id,platform,external_chat_id,external_user_id,sender_name,text,direction,created_at&order=created_at.desc&limit=100");
+    const r = await db("bridge_messages?select=id,platform,external_chat_id,external_chat_type,external_user_id,sender_name,text,direction,created_at&order=created_at.desc&limit=100");
     return new Response(await r.text(), { status: r.status, headers: { ...CORS, "content-type": "application/json" } });
   }
   if (u.pathname === "/bridge/send" && req.method === "POST") {
     const b = await readJson(req);
     const platform = b?.platform;
     const chatId = String(b?.external_chat_id || "");
+    const chatType = b?.external_chat_type === "user" ? "user" : "chat";
     const text = String(b?.text || "").trim();
     if (!["telegram", "max"].includes(platform) || !chatId || !text || text.length > 4000) return json({ error: "invalid_request" }, 400);
     let response: Response;
@@ -95,7 +98,7 @@ async function bridgeApi(req: Request, u: URL) {
       });
     } else {
       const token = env("MAX_BOT_TOKEN"); if (!token) return json({ error: "max_not_configured" }, 503);
-      const q = new URLSearchParams({ chat_id: chatId });
+      const q = new URLSearchParams(chatType === "user" ? { user_id: chatId } : { chat_id: chatId });
       response = await fetch("https://platform-api2.max.ru/messages?" + q.toString(), {
         method: "POST", headers: { authorization: token, "content-type": "application/json" },
         body: JSON.stringify({ text }),
@@ -104,7 +107,7 @@ async function bridgeApi(req: Request, u: URL) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok || result?.ok === false || result?.success === false) return json({ error: "delivery_failed", platform_response: result }, 502);
     const save = await db("bridge_messages", { method: "POST", headers: { prefer: "return=minimal" },
-      body: JSON.stringify({ owner_id: user.id, platform, external_chat_id: chatId, sender_name: "Я", text, direction: "out", external_message_id: platform + "-out-" + crypto.randomUUID() }) });
+      body: JSON.stringify({ owner_id: user.id, platform, external_chat_id: chatId, external_chat_type: chatType, sender_name: "Я", text, direction: "out", external_message_id: platform + "-out-" + crypto.randomUUID() }) });
     if (!save.ok) return json({ error: "sent_but_history_failed" }, 502);
     return json({ ok: true });
   }
