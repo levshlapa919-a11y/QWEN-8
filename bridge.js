@@ -6,20 +6,20 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function mount(){
  const list=$('#chatList'); if(!list||$('#yzBridgeEntry'))return;
  const entry=document.createElement('button');entry.id='yzBridgeEntry';entry.type='button';
- entry.innerHTML='<span class="yb-icon">⇄</span><span class="yb-copy"><b>МОСТ</b><small>MAX · Telegram · YZITK</small></span><span class="yb-state"><i></i> настройка</span>';
+ entry.innerHTML='<span class="yb-icon">⇄</span><span class="yb-copy"><b>МОСТ</b><small>Telegram · YZITK</small></span><span class="yb-state"><i></i> настройка</span>';
  list.before(entry);entry.addEventListener('click',open);
 }
 function sessionToken(){
  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k)||'{}');const t=v.access_token||v.currentSession?.access_token;if(t)return t;}}}catch(e){}return '';
 }
-const API='https://qwen-8-na41ghp7kcc8.levshlapa919-a11y.deno.net';
+const API='https://zuxvcqdttptahwinlnpz.supabase.co/functions/v1/telegram-bridge';
 let inboxTimer=null;
 async function inbox(){
  const box=$('#yzbInbox');if(!box)return;
  const token=sessionToken();if(!token){box.innerHTML='<p class="yzb-empty">Войди в YZITK, чтобы открыть мост.</p>';return;}
  box.innerHTML='<p class="yzb-empty">Загружаю сообщения…</p>';
  try{
-  const r=await fetch(API+'/bridge/inbox',{headers:{authorization:'Bearer '+token}});
+  const r=await fetch(API+'/inbox',{headers:{authorization:'Bearer '+token}});
   if(!r.ok)throw new Error(r.status===403?'Этот аккаунт ещё не назначен владельцем моста.':'Ошибка сервера: '+r.status);
   const rows=await r.json();
   if(!Array.isArray(rows)||!rows.length){box.innerHTML='<p class="yzb-empty">Пока нет входящих сообщений. Когда кто-нибудь напишет подключённому боту, переписка появится здесь.</p>';return;}
@@ -32,7 +32,7 @@ async function sendReply(){
  if(!token||!chat||!text){status.textContent='Выбери сообщение и напиши ответ.';return;}
  status.textContent='Отправляю…';
  try{
-  const r=await fetch(API+'/bridge/send',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({platform,external_chat_id:chat,external_chat_type:$('#yzbReplyType').value,text})});
+  const r=await fetch(API+'/send',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({platform,external_chat_id:chat,external_chat_type:$('#yzbReplyType').value,text})});
   const data=await r.json();if(!r.ok)throw new Error(data.error==='telegram_not_configured'?'Telegram-бот ещё не настроен.':data.error==='max_not_configured'?'MAX-бот ещё не настроен.':'Не удалось отправить: '+(data.error||r.status));
   $('#yzbReplyText').value='';status.textContent='Доставлено.';inbox();
  }catch(e){status.textContent=e.message||'Ошибка отправки';}
@@ -42,11 +42,11 @@ async function setupBots(){
  if(!token){status.textContent='Сначала войди в YZITK.';return;}
  button.disabled=true;button.textContent='Подключаю…';status.textContent='Регистрирую webhook-и…';
  try{
-  const r=await fetch(API+'/bridge/setup',{method:'POST',headers:{authorization:'Bearer '+token}});
+  const r=await fetch(API+'/setup',{method:'POST',headers:{authorization:'Bearer '+token}});
   const data=await r.json();if(!r.ok)throw new Error(r.status===403?'Этот аккаунт не назначен владельцем моста.':'Ошибка настройки: '+r.status);
   const tg=data.results?.telegram,max=data.results?.max;
   const tgOk=!!tg?.ok,maxOk=!!(max?.success??max?.ok);
-  status.textContent='Telegram: '+(tgOk?'подключён':'не настроен')+' · MAX: '+(maxOk?'подключён':'не настроен')+'.';
+  status.textContent='Telegram: '+(tgOk?'подключён':'не настроен')+'.';
   button.textContent='Обновить подключения';
  }catch(e){status.textContent=e.message||'Не удалось настроить';button.textContent='Повторить';}
  finally{button.disabled=false;}
@@ -56,17 +56,17 @@ function open(){
  const ov=document.createElement('div');ov.id='yzBridgeOverlay';ov.className='yzb-overlay';
  ov.innerHTML=`
  <section class="yzb-panel" role="dialog" aria-modal="true" aria-labelledby="yzbTitle">
-  <header class="yzb-head"><div><div class="yzb-kicker">YZITK CHATS / INTEGRATIONS</div><h2 id="yzbTitle">МОСТ</h2><p>Единый вход для сообщений из разных мессенджеров</p></div><button class="yzb-close" type="button" aria-label="Закрыть">×</button></header>
-  <div class="yzb-notice"><span>ⓘ</span><div><b>Как это будет работать</b><p>Человек пишет подключённому боту MAX или Telegram — сообщение появляется здесь и в выбранных каналах доставки. Ответ из YZITK можно отправить обратно через того же бота.</p></div></div>
+  <header class="yzb-head"><div><div class="yzb-kicker">YZITK CHATS / INTEGRATIONS</div><h2 id="yzbTitle">МОСТ</h2><p>Сообщения Telegram прямо в YZITK CHATS</p></div><button class="yzb-close" type="button" aria-label="Закрыть">×</button></header>
+  <div class="yzb-notice"><span>ⓘ</span><div><b>Как это будет работать</b><p>Человек пишет твоему Telegram-боту — сообщение появляется здесь. Ответ из YZITK отправляется обратно в Telegram.</p></div></div>
   <div class="yzb-section-title">ПОДКЛЮЧЕНИЯ</div>
   <div class="yzb-connect-grid">
-   <article class="yzb-connect"><div class="yzb-brand"><span class="yzb-logo max">M</span><div><b>MAX</b><small>Бот-приёмник</small></div></div><span class="yzb-pill pending">Не подключён</span><p>Создай бота в кабинете MAX и укажи его серверный webhook.</p><a href="https://dev.max.ru/docs-api/" target="_blank" rel="noopener">Документация MAX ↗</a></article>
+   
    <article class="yzb-connect"><div class="yzb-brand"><span class="yzb-logo tg">➤</span><div><b>Telegram</b><small>Бот-приёмник</small></div></div><span class="yzb-pill pending">Не подключён</span><p>Создай бота через BotFather. Токен добавляется только в секреты сервера.</p><a href="https://core.telegram.org/bots/api" target="_blank" rel="noopener">Telegram Bot API ↗</a></article>
    <article class="yzb-connect yzb-native"><div class="yzb-brand"><span class="yzb-logo yz">Y</span><div><b>YZITK CHATS</b><small>Внутренние диалоги</small></div></div><span class="yzb-pill ready">Интерфейс доступен</span><p>Внутренние сообщения остаются в твоём аккаунте YZITK.</p></article>
   </div>
   <div class="yzb-section-title">МАРШРУТИЗАЦИЯ</div>
-  <div class="yzb-route"><div><b>Входящие сообщения</b><small>MAX / Telegram → единая переписка YZITK</small></div><span class="yzb-route-arrow">→</span><strong>YZITK</strong></div>
-  <div class="yzb-route"><div><b>Ответы</b><small>Ответ из YZITK → исходная платформа</small></div><span class="yzb-route-arrow">↔</span><strong>Бот-источник</strong></div>
+  <div class="yzb-route"><div><b>Входящие сообщения</b><small>Telegram → единая переписка YZITK</small></div><span class="yzb-route-arrow">→</span><strong>YZITK</strong></div>
+  <div class="yzb-route"><div><b>Ответы</b><small>Ответ из YZITK → Telegram</small></div><span class="yzb-route-arrow">↔</span><strong>Бот-источник</strong></div>
   <div class="yzb-section-title">ЕДИНЫЙ ВХОДЯЩИЙ</div>
   <div id="yzbInbox" class="yzb-inbox"><p class="yzb-empty">Загрузка…</p></div>
   <div class="yzb-reply-box"><div id="yzbReplyTo">Ответ через выбранного бота</div><input id="yzbReplyPlatform" type="hidden" value="telegram"><input id="yzbReplyChat" type="hidden"><input id="yzbReplyType" type="hidden" value="chat"><textarea id="yzbReplyText" maxlength="4000" placeholder="Напиши ответ…" rows="3"></textarea><button type="button" id="yzbSendReply">Отправить</button><small id="yzbReplyStatus"></small></div>
