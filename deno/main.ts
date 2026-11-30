@@ -72,7 +72,7 @@ async function sendExternal(platform: "telegram" | "max", chatId: string, chatTy
   return data;
 }
 async function replyToBridgeMessage(id: string, text: string) {
-  if (!/^\\d+$/.test(id) || !text || text.length > 4000) return false;
+  if (!/^\d+$/.test(id) || !text || text.length > 4000) return false;
   const r = await db("bridge_messages?select=id,platform,external_chat_id,external_chat_type&owner_id=eq." + encodeURIComponent(env("BRIDGE_OWNER_USER_ID")) + "&id=eq." + id + "&direction=eq.in&limit=1");
   const rows = await r.json().catch(() => []);
   const row = rows?.[0]; if (!r.ok || !row) return false;
@@ -84,7 +84,8 @@ async function replyToBridgeMessage(id: string, text: string) {
 }
 async function notifyOwner(platform: "telegram" | "max", id: number | null, name: string, text: string) {
   if (!id) return;
-  const note = "[" + platform.toUpperCase() + "] " + name + " (#" + id + "): " + text + "\\nОтветь командой: /reply " + id + " текст";
+  const note = "[" + platform.toUpperCase() + "] " + name + " (#" + id + "): " + text + "
+Ответь командой: /reply " + id + " текст";
   try {
     if (platform === "telegram" && env("MAX_OWNER_USER_ID")) await sendExternal("max", env("MAX_OWNER_USER_ID"), "user", note);
     if (platform === "max" && env("TELEGRAM_OWNER_CHAT_ID")) await sendExternal("telegram", env("TELEGRAM_OWNER_CHAT_ID"), "chat", note);
@@ -97,7 +98,7 @@ async function webhookTelegram(req: Request) {
   if (m?.chat?.id != null && typeof m?.text === "string") {
     const from = m.from || {};
     const ownerChat = env("TELEGRAM_OWNER_CHAT_ID");
-    const command = m.text.match(/^\\/reply\\s+(\\d+)\\s+([\\s\\S]+)/i);
+    const command = m.text.match(/^\/reply\s+(\d+)\s+([\s\S]+)/i);
     if (ownerChat && String(m.chat.id) === ownerChat && command) {
       try { await replyToBridgeMessage(command[1], command[2].trim()); } catch (e) { console.error("Telegram bridge reply failed", e); }
       return json({ ok: true });
@@ -121,7 +122,7 @@ async function webhookMax(req: Request) {
   const msgText = body?.text ?? m?.text;
   if (chatId != null && typeof msgText === "string") {
     const ownerId = env("MAX_OWNER_USER_ID");
-    const command = msgText.match(/^\\/reply\\s+(\\d+)\\s+([\\s\\S]+)/i);
+    const command = msgText.match(/^\/reply\s+(\d+)\s+([\s\S]+)/i);
     if (ownerId && String(sender.user_id || sender.id || "") === ownerId && command) {
       try { await replyToBridgeMessage(command[1], command[2].trim()); } catch (e) { console.error("MAX bridge reply failed", e); }
       return json({ ok: true });
