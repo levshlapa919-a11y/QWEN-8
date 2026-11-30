@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Main extends Activity {
+    public static volatile boolean fg = false;
     private static final int FILE_PICKER = 4102;
     private static final int MEDIA_PERMISSION = 4103;
     private WebView web;
@@ -48,6 +49,18 @@ public class Main extends Activity {
         createWebView();
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
         web.loadUrl(HOME);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        fg = true;
+        if (web != null) web.onResume();
+    }
+
+    @Override protected void onPause() {
+        fg = false;
+        if (web != null) web.onPause();
+        super.onPause();
     }
 
     private WebView createWebView() {
