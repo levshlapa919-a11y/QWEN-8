@@ -182,7 +182,7 @@ public class Main extends Activity {
             }finally{c.disconnect();}
             String publicUrl=DIRECT+"/storage/v1/object/public/avatars/media/"+id+"/"+object.replace(" ","%20");
             String encodedName=java.net.URLEncoder.encode(name,"UTF-8");
-            String kind=mime.startsWith("image/")?"image":"file";
+            String kind=mime.startsWith("image/")?"image":mime.startsWith("video/")?"video":"file";
             String content="[["+kind+"|"+publicUrl+"|"+encodedName+"]]";
             request("rest/v1/messages","POST",new JSONObject().put("chat_id",id).put("sender_id",uid).put("content",content),true);
             runOnUiThread(()->{toast("Файл отправлен");loadMessages(id);});
