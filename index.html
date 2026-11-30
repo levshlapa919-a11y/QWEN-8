@@ -802,7 +802,7 @@ async function loadChatReactions(chatId){
 async function toggleUltraReaction(messageId,emoji){
  if(!ME||!CURRENT)return;
  if(ULTRA_EXTRA_REACTIONS.includes(emoji)&&!await hasUltraReactionAccess()){
-  toast('Эта реакция доступна с ULTRA YZITK','red');return;
+  toast('Эта реакция недоступна','red');return;
  }
  const chatId=CURRENT;
  const lookup=await sb.from('message_reactions').select('message_id').eq('message_id',messageId).eq('user_id',ME.id).eq('emoji',emoji).maybeSingle();
