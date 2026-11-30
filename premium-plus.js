@@ -9,7 +9,7 @@
   premium_frame:[['gold','Золото'],['nebula','Туманность'],['emerald','Изумруд'],['fire','Огонь']],
   premium_cover:[['sunset','Закат'],['aurora','Северное сияние'],['midnight','Полночь'],['mint','Мята']],
   premium_status:[['crown','👑 Корона'],['spark','✨ Искры'],['comet','☄️ Комета'],['ghost','👻 Призрак'],['dragon','🐉 Дракон']],
-  premium_chat_theme:[['classic','Классическая'],['gold','Золотая'],['forest','Лесная'],['midnight','Полночь'],['ocean','Океан']],
+  premium_chat_theme:[['classic','Классическая'],['gold','Золотая'],['forest','Лесная'],['midnight','Полночь'],['ocean','Океан'],['femboy','Femboy pastel'],['femboy_night','Femboy night'],['femboy_lavender','Лавандовая'],['femboy_sky','Небесная']],
   premium_sound:[['soft','Мягкий'],['chime','Колокольчик'],['pulse','Пульс'],['off','Без звука']]
  };
  function css(){
