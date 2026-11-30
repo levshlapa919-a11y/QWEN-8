@@ -1,7 +1,7 @@
 // Deno Deploy: Supabase proxy + YZITK Bridge API.
 // Configure secrets in Deno Deploy: SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY,
 // BRIDGE_OWNER_USER_ID, TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET,
-// MAX_BOT_TOKEN, MAX_WEBHOOK_SECRET.
+// MAX_BOT_TOKEN, MAX_WEBHOOK_SECRET, TELEGRAM_OWNER_CHAT_ID, MAX_OWNER_USER_ID.
 const TARGET = "zuxvcqdttptahwinlnpz.supabase.co";
 const SUPABASE = "https://" + TARGET;
 const CORS = {
@@ -40,7 +40,7 @@ async function saveIncoming(platform: "telegram" | "max", chatId: string, userId
   if (!chatId || !text) return;
   const r = await db("bridge_messages?on_conflict=platform,external_message_id", {
     method: "POST",
-    headers: { prefer: "resolution=ignore-duplicates,return=minimal" },
+    headers: { prefer: "resolution=ignore-duplicates,return=representation" },
     body: JSON.stringify({
       owner_id: env("BRIDGE_OWNER_USER_ID"), platform, external_chat_id: chatId,
       external_user_id: userId || null, external_chat_type: chatType, sender_name: name || "Пользователь",
@@ -49,6 +49,46 @@ async function saveIncoming(platform: "telegram" | "max", chatId: string, userId
     }),
   });
   if (!r.ok) throw new Error("Database insert failed: " + r.status + " " + (await r.text()).slice(0, 300));
+  const rows = await r.json().catch(() => []);
+  return rows?.[0]?.id || null;
+}
+async function sendExternal(platform: "telegram" | "max", chatId: string, chatType: string, text: string) {
+  if (platform === "telegram") {
+    const token = env("TELEGRAM_BOT_TOKEN"); if (!token) throw new Error("Telegram bot is not configured");
+    const r = await fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chatId, text }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || data?.ok === false) throw new Error("Telegram delivery failed");
+    return data;
+  }
+  const token = env("MAX_BOT_TOKEN"); if (!token) throw new Error("MAX bot is not configured");
+  const q = new URLSearchParams(chatType === "user" ? { user_id: chatId } : { chat_id: chatId });
+  const r = await fetch("https://platform-api2.max.ru/messages?" + q.toString(), {
+    method: "POST", headers: { authorization: token, "content-type": "application/json" }, body: JSON.stringify({ text }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || data?.success === false) throw new Error("MAX delivery failed");
+  return data;
+}
+async function replyToBridgeMessage(id: string, text: string) {
+  if (!/^\\d+$/.test(id) || !text || text.length > 4000) return false;
+  const r = await db("bridge_messages?select=id,platform,external_chat_id,external_chat_type&owner_id=eq." + encodeURIComponent(env("BRIDGE_OWNER_USER_ID")) + "&id=eq." + id + "&direction=eq.in&limit=1");
+  const rows = await r.json().catch(() => []);
+  const row = rows?.[0]; if (!r.ok || !row) return false;
+  await sendExternal(row.platform, row.external_chat_id, row.external_chat_type || "chat", text);
+  const saved = await db("bridge_messages", { method: "POST", headers: { prefer: "return=minimal" },
+    body: JSON.stringify({ owner_id: env("BRIDGE_OWNER_USER_ID"), platform: row.platform, external_chat_id: row.external_chat_id, external_chat_type: row.external_chat_type || "chat", sender_name: "Я", text, direction: "out", external_message_id: row.platform + "-reply-" + crypto.randomUUID() }) });
+  if (!saved.ok) throw new Error("Reply sent but history insert failed");
+  return true;
+}
+async function notifyOwner(platform: "telegram" | "max", id: number | null, name: string, text: string) {
+  if (!id) return;
+  const note = "[" + platform.toUpperCase() + "] " + name + " (#" + id + "): " + text + "\\nОтветь командой: /reply " + id + " текст";
+  try {
+    if (platform === "telegram" && env("MAX_OWNER_USER_ID")) await sendExternal("max", env("MAX_OWNER_USER_ID"), "user", note);
+    if (platform === "max" && env("TELEGRAM_OWNER_CHAT_ID")) await sendExternal("telegram", env("TELEGRAM_OWNER_CHAT_ID"), "chat", note);
+  } catch (e) { console.error("Bridge owner notification failed", e); }
 }
 async function webhookTelegram(req: Request) {
   const secret = env("TELEGRAM_WEBHOOK_SECRET");
@@ -56,7 +96,16 @@ async function webhookTelegram(req: Request) {
   const u = await readJson(req); const m = u?.message || u?.edited_message;
   if (m?.chat?.id != null && typeof m?.text === "string") {
     const from = m.from || {};
-    await saveIncoming("telegram", String(m.chat.id), String(from.id || ""), [from.first_name, from.last_name].filter(Boolean).join(" ") || from.username || "Пользователь", m.text, String(m.message_id), u);
+    const ownerChat = env("TELEGRAM_OWNER_CHAT_ID");
+    const command = m.text.match(/^\\/reply\\s+(\\d+)\\s+([\\s\\S]+)/i);
+    if (ownerChat && String(m.chat.id) === ownerChat && command) {
+      try { await replyToBridgeMessage(command[1], command[2].trim()); } catch (e) { console.error("Telegram bridge reply failed", e); }
+      return json({ ok: true });
+    }
+    const name = [from.first_name, from.last_name].filter(Boolean).join(" ") || from.username || "Пользователь";
+    if (ownerChat && String(m.chat.id) === ownerChat) return json({ ok: true });
+    const id = await saveIncoming("telegram", String(m.chat.id), String(from.id || ""), name, m.text, String(m.message_id), u);
+    await notifyOwner("telegram", id, name, m.text);
   }
   return json({ ok: true });
 }
@@ -71,7 +120,16 @@ async function webhookMax(req: Request) {
   const chatId = chatType === "user" ? sender.user_id : (recipient.chat_id ?? m?.chat_id ?? u?.chat_id);
   const msgText = body?.text ?? m?.text;
   if (chatId != null && typeof msgText === "string") {
-    await saveIncoming("max", String(chatId), String(sender.user_id || sender.id || ""), [sender.first_name, sender.last_name].filter(Boolean).join(" ") || sender.name || "Пользователь", msgText, String(body?.mid || m?.mid || u?.timestamp || crypto.randomUUID()), u, chatType);
+    const ownerId = env("MAX_OWNER_USER_ID");
+    const command = msgText.match(/^\\/reply\\s+(\\d+)\\s+([\\s\\S]+)/i);
+    if (ownerId && String(sender.user_id || sender.id || "") === ownerId && command) {
+      try { await replyToBridgeMessage(command[1], command[2].trim()); } catch (e) { console.error("MAX bridge reply failed", e); }
+      return json({ ok: true });
+    }
+    const name = [sender.first_name, sender.last_name].filter(Boolean).join(" ") || sender.name || "Пользователь";
+    if (ownerId && String(sender.user_id || sender.id || "") === ownerId) return json({ ok: true });
+    const id = await saveIncoming("max", String(chatId), String(sender.user_id || sender.id || ""), name, msgText, String(body?.mid || m?.mid || u?.timestamp || crypto.randomUUID()), u, chatType);
+    await notifyOwner("max", id, name, msgText);
   }
   return json({ ok: true });
 }
