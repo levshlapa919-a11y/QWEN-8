@@ -264,6 +264,8 @@
   function boot() {
     addSecretMenuItem();
     const obs=new MutationObserver(addSecretMenuItem);obs.observe(document.body,{childList:true,subtree:true});
+    const hub=$('#btnPlatform');
+    if(hub&&hub.dataset.bound!=='1'){hub.dataset.bound='1';hub.addEventListener('click',()=>open('apps'));}
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root&&root.classList.contains('open'))close();});
   }
   window.YZITKPlatform={open,close,refresh:()=>showTab(activeTab)};
