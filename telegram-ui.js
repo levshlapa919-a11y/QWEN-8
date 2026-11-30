@@ -9,7 +9,14 @@
   const el=document.createElement('nav');el.id='tgFolders';el.setAttribute('aria-label','Фильтр чатов');
   el.innerHTML='<div class="tg-folder-main"><button class="active" data-filter="all">Все чаты</button><button data-filter="direct">Личные</button><button data-filter="group">Группы</button></div><button type="button" id="tgMoreBtn" aria-expanded="false">Прочее <span>⌄</span></button>';
   list.before(el);
-  el.addEventListener('click',e=>{const b=e.target.closest('button[data-filter]');if(!b)return;$$('button',el).forEach(x=>x.classList.toggle('active',x===b));applyFilter()});
+  const menu=document.createElement('div');menu.id='tgMoreMenu';menu.hidden=true;menu.innerHTML='<div class="tg-more-title">ДЕЙСТВИЯ</div>';
+  ['btnNewChat','btnNewGroup','btnPlatform','btnAdmin','btnSettings','btnLogout'].forEach(id=>{const b=document.getElementById(id);if(b)menu.appendChild(b)});
+  el.after(menu);
+  const more=el.querySelector('#tgMoreBtn');
+  more.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;more.setAttribute('aria-expanded',String(open));more.querySelector('span').textContent=open?'⌃':'⌄'});
+  el.addEventListener('click',e=>{const b=e.target.closest('button[data-filter]');if(!b)return;$('button[data-filter]',el).forEach(x=>x.classList.toggle('active',x===b));applyFilter()});
+  document.addEventListener('click',e=>{if(!el.contains(e.target)&&!menu.contains(e.target)){menu.hidden=true;more.setAttribute('aria-expanded','false');more.querySelector('span').textContent='⌄'}});
+
  }
  let filter='all';
  function applyFilter(){
