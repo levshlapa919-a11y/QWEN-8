@@ -11,7 +11,7 @@ const say=(s,k)=>{try{if(typeof toast==='function')toast(s,k)}catch(e){}};
 const url=s=>{try{const u=new URL(String(s||''));return /^https?:$/.test(u.protocol)?u.href:''}catch(e){return ''}};
 const norm=x=>Object.assign({},DEFAULT,x&&typeof x==='object'?x:{});
 let own=norm(),cache={},pending={},editor=null,lastUid='';
-function bg(v){const u=url(v.cover_url);return u?'linear-gradient(180deg,rgba(8,13,24,.08),rgba(8,13,24,.86)),url("'+u+'")':'radial-gradient(ellipse at 82% 15%,rgba(169,200,255,.35),transparent 38%),linear-gradient(130deg,#263a58,#111a2b 62%,#252a40)'}
+function bg(v){const u=url(v.cover_url);if(u)return 'linear-gradient(180deg,rgba(8,13,24,.08),rgba(8,13,24,.86)),url("'+u+'")';const themes={ice:'radial-gradient(ellipse at 82% 15%,rgba(169,200,255,.35),transparent 38%),linear-gradient(130deg,#263a58,#111a2b 62%,#252a40)',violet:'radial-gradient(ellipse at 82% 15%,rgba(202,160,255,.38),transparent 38%),linear-gradient(130deg,#493064,#20152f 62%,#171323)',smoke:'radial-gradient(ellipse at 82% 15%,rgba(205,216,232,.24),transparent 38%),linear-gradient(130deg,#3b4658,#1b2432 62%,#111722)'};return themes[v.theme]||themes.ice}
 function load(uid){
  if(!uid)return Promise.resolve(norm());
  if(cache[uid])return Promise.resolve(cache[uid]);
@@ -27,7 +27,7 @@ async function persist(v){
  if(r.error)throw r.error;own=norm(r.data.customization);cache[u.id]=own;return own;
 }
 function heroMarkup(v,name,handle){
- return '<div class="yzgp-preview-cover" style="--profile-accent:'+esc(v.accent)+'"><span class="yzgp-brand">YZITK / PERSONAL SPACE</span><span class="yzgp-preview-title">'+esc(name||'Твой профиль')+'</span><span class="yzgp-preview-handle">@'+esc(handle||'username')+'</span>'+(v.status?'<span class="yzgp-preview-status">'+esc(v.status)+'</span>':'')+'</div>';
+ return '<div class="yzgp-preview-cover theme-'+esc(v.theme)+' layout-'+esc(v.layout)+'" style="--profile-accent:'+esc(v.accent)+'"><span class="yzgp-brand">YZITK / PERSONAL SPACE</span><span class="yzgp-preview-title">'+esc(name||'Твой профиль')+'</span><span class="yzgp-preview-handle">@'+esc(handle||'username')+'</span>'+(v.status?'<span class="yzgp-preview-status">'+esc(v.status)+'</span>':'')+'</div>';
 }
 function setPreviewBg(root,v){const el=$('.yzgp-preview-cover',root);if(el)el.style.backgroundImage=bg(v)}
 function editorHtml(v,u){
@@ -93,7 +93,7 @@ function observe(){
  if(pubOv)new MutationObserver(()=>{if(pubOv.classList.contains('open')){pubOv.classList.add('tg-prof');const uid=$('#uName')?.dataset.uid;if(uid&&uid!==lastUid){lastUid=uid;load(uid).then(v=>{cache[uid]=v;renderPublic(uid)})}}else lastUid=''}).observe(pubOv,{attributes:true,attributeFilter:['class']});
  const mc=$('#meCard');if(mc)mc.addEventListener('click',()=>setTimeout(()=>{const u=me();if(u)load(u.id).then(v=>{own=v;paintOwn()})},80));
 }
-async function init(){const u=me();if(u){own=await load(u.id);cache[u.id]=own}paintOwn();observe()}
+function init(){observe();const u=me();paintOwn();if(u){load(u.id).then(v=>{own=v;cache[u.id]=v;paintOwn();if($('#userOverlay')?.classList.contains('open'))renderPublic(u.id)}).catch(e=>console.warn('[YZITK Glass] init',e))}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 window.YZITKGlassProfile={open:openEditor,load,renderPublic,paintOwn};
 })();
