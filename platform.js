@@ -317,10 +317,14 @@
             feature('🖼️','Профиль и оформление','Рамки, обложки и статусы','style')+
             feature('🎨','Темы приложения','Выбери цвет и атмосферу интерфейса','style')+
             feature('🔔','Звуки уведомлений','Персональные звуковые варианты','style')+
+            feature('💬','Расширенные реакции','12 дополнительных реакций в сообщениях','reactions')+
             '</div><div class="uz-note">Доступность функций определяется активной подпиской. Покупка проводится сервером и списывает TIX только после твоего подтверждения.</div>';
         } else if(page==='emoji'){
           content='<button class="uz-back" data-uztab="home">← Назад к обзору</button><div class="uz-section-title">Эмодзи-статусы</div>'+
             (active?'<div class="uz-row"><span class="uz-row-icon">✦</span><span class="uz-row-copy"><b>Твой значок у ника</b><small>'+(prefs.premium_emoji?esc(((catalog.data||[]).find(x=>x.code===prefs.premium_emoji)||{}).emoji||'Выбран'):'Пока не выбран')+'</small></span></div><button class="uz-action" id="uzOpenEmoji">Открыть коллекцию · '+emojiCount+' значков</button><p class="uz-note">Выбранный значок отображается рядом с именем в поддерживаемых списках чатов и профиле.</p>':locked());
+        } else if(page==='reactions'){
+          content='<button class="uz-back" data-uztab="home">← Назад к обзору</button><div class="uz-section-title">Реакции ULTRA</div>'+
+            (active?'<div class="uz-row"><span class="uz-row-icon">💬</span><span class="uz-row-copy"><b>Расширенная коллекция</b><small>12 дополнительных реакций доступны прямо под сообщениями.</small></span></div><div class="uz-grid">'+['🥰','🤩','💯','👑','💎','✨','🚀','🦋','🐉','🌈','🪐','👻'].map(x=>'<div class="uz-feature"><span class="uz-feature-icon">'+x+'</span><span class="uz-feature-copy"><b>'+x+'</b><small>Реакция ULTRA</small></span></div>').join('')+'</div><p class="uz-note">Открой любой чат и нажми «＋» под сообщением. Расширенные реакции также проверяются сервером.</p>':locked());
         } else if(page==='style'){
           content='<button class="uz-back" data-uztab="home">← Назад к обзору</button><div class="uz-section-title">Профиль и оформление</div>'+
             (active?'<div class="uz-row"><span class="uz-row-icon">🖼️</span><span class="uz-row-copy"><b>Рамка аватара</b><small>'+esc(prefs.premium_frame||'Не выбрана')+'</small></span></div>'+
@@ -336,7 +340,8 @@
             '<div class="uz-row"><span class="uz-row-icon">🖼️</span><span class="uz-row-copy"><b>Оформление профиля</b><small>Рамки аватара, обложки и статус.</small></span></div>'+
             '<div class="uz-row"><span class="uz-row-icon">🎨</span><span class="uz-row-copy"><b>Темы интерфейса</b><small>Дополнительные цветовые оформления.</small></span></div>'+
             '<div class="uz-row"><span class="uz-row-icon">🔔</span><span class="uz-row-copy"><b>Звуки уведомлений</b><small>Выбор звуков с предварительным прослушиванием.</small></span></div>'+
-            '<div class="uz-row"><span class="uz-row-icon">🧩</span><span class="uz-row-copy"><b>Стикеры и расширенные реакции</b><small>В базе есть заготовки для стикеров и реакций, но полноценная привязка к ULTRA и отправка ещё не реализованы.</small></span></div>'+
+            '<div class="uz-row"><span class="uz-row-icon">💬</span><span class="uz-row-copy"><b>Расширенные реакции ULTRA</b><small>12 дополнительных реакций в сообщениях; доступ проверяется подпиской на сервере.</small></span></div>'+
+            '<div class="uz-row"><span class="uz-row-icon">🧩</span><span class="uz-row-copy"><b>Стикер-паки</b><small>Каталог и отправка стикеров ещё требуют отдельной интеграции с чатом.</small></span></div>'+
             '<div class="uz-note">Не включаю в список готовых преимуществ увеличение лимита загрузки, расшифровку голосовых или ускорение скачивания: эти возможности требуют отдельных изменений сервера и хранилища.</div>';
         }
         setBody('<div class="uz-premium">'+tabs()+content+'</div>');
