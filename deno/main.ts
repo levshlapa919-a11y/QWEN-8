@@ -84,8 +84,7 @@ async function replyToBridgeMessage(id: string, text: string) {
 }
 async function notifyOwner(platform: "telegram" | "max", id: number | null, name: string, text: string) {
   if (!id) return;
-  const note = "[" + platform.toUpperCase() + "] " + name + " (#" + id + "): " + text + "
-Ответь командой: /reply " + id + " текст";
+  const note = "[" + platform.toUpperCase() + "] " + name + " (#" + id + "): " + text + "\nОтветь командой: /reply " + id + " текст";
   try {
     if (platform === "telegram" && env("MAX_OWNER_USER_ID")) await sendExternal("max", env("MAX_OWNER_USER_ID"), "user", note);
     if (platform === "max" && env("TELEGRAM_OWNER_CHAT_ID")) await sendExternal("telegram", env("TELEGRAM_OWNER_CHAT_ID"), "chat", note);
