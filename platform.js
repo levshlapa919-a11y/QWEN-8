@@ -248,7 +248,17 @@
       const active=!!(sub.data&&sub.data.status==='active'&&sub.data.expires_at&&new Date(sub.data.expires_at)>new Date());
       const until=active?new Date(sub.data.expires_at).toLocaleDateString('ru-RU'):'';
       const balance=Number(wallet.data?.balance||0);
-      setBody('<div class="yzp-premium-hero"><div class="yzp-premium-mark">✦</div><div class="yzp-premium-name">YZITK <b>PREMIUM</b></div><p>Больше возможностей. Больше персонализации.</p><span class="yzp-premium-status '+(active?'active':'')+'">'+(active?'Активна до '+esc(until):'Не активна')+'</span></div><div class="yzp-premium-balance"><span>Твой баланс</span><b>'+balance.toLocaleString('ru-RU')+' TIX</b></div><div class="yzp-premium-buy"><div><b>Premium на 30 дней</b><small>Продлевает действующую подписку ещё на 30 дней.</small></div><strong>1 000 TIX</strong><button class="yzp-primary" id="yzpBuyPremium">'+(active?'Продлить Premium':'Купить Premium')+'</button></div><div class="yzp-section">Возможности Premium</div><div class="yzp-perks"><div>✦ <span><b>Премиум-эмодзи у ника</b><small>Выбирай значок из эксклюзивной коллекции и показывай его рядом со своим именем.</small></span></div><div>◈ <span><b>Эксклюзивное оформление</b><small>Премиальные темы и значки профиля.</small></span></div><div>☁ <span><b>Дополнительная персонализация</b><small>Больше способов оформить свой профиль.</small></span></div><div>⚡ <span><b>Ранний доступ</b><small>Доступ к новым функциям до общего запуска.</small></span></div></div><button class="yzp-primary yzp-emoji-open" id="yzpOpenEmoji">Выбрать Premium-эмодзи у ника</button><div class="yzp-warning">Оплата списывается только во внутренней валюте TIX. Подписка не снимает технические ограничения хранилища платформы.</div>');
+      setBody('<div class="yzp-premium-hero"><div class="yzp-premium-mark">✦</div><div class="yzp-premium-name">YZITK <b>PREMIUM</b></div><p>Больше возможностей. Больше персонализации.</p><span class="yzp-premium-status '+(active?'active':'')+'">'+(active?'Активна до '+esc(until):'Не активна')+'</span></div><div class="yzp-premium-balance"><span>Твой баланс</span><b>'+balance.toLocaleString('ru-RU')+' TIX</b></div><div class="yzp-premium-buy"><div><b>Premium на 30 дней</b><small>Продлевает действующую подписку ещё на 30 дней.</small></div><strong>1 000 TIX</strong><button class="yzp-primary" id="yzpBuyPremium">'+(active?'Продлить Premium':'Купить Premium')+'</button></div><div class="yzp-section">Возможности Premium</div><div class="yzp-perks">
+<div>✦ <span><b>24 премиум-эмодзи у ника</b><small>Эксклюзивные значки рядом с именем, видимые всем.</small></span></div>
+<div>🎭 <span><b>Анимированные реакции</b><small>Отдельный набор ярких реакций с анимацией.</small></span></div>
+<div>🖼️ <span><b>Рамки и обложки профиля</b><small>Золото, туманность, изумруд, закат и другие стили.</small></span></div>
+<div>🎨 <span><b>Темы оформления</b><small>Золотая, лесная, ночная и океанская палитры.</small></span></div>
+<div>🔔 <span><b>Персональные звуки</b><small>Выбор звукового сигнала и предпрослушивание.</small></span></div>
+<div>👑 <span><b>Эксклюзивные статусы</b><small>Корона, комета, дракон и другие значки.</small></span></div>
+<div>📊 <span><b>Расширенная статистика историй</b><small>Дополнительная аналитика просмотров — следующий этап интеграции.</small></span></div>
+<div>🌐 <span><b>Перевод сообщений</b><small>Автоматический перевод — следующий этап подключения переводчика.</small></span></div>
+<div>⚡ <span><b>Ранний доступ</b><small>Новые возможности YZITK до общего запуска.</small></span></div>
+</div><button class="yzp-primary yzp-emoji-open" id="yzpOpenEmoji">Выбрать Premium-эмодзи у ника</button><button class="yzp-primary" id="yzpOpenStyle" style="margin-top:9px">Настроить оформление Premium</button><div class="yzp-warning">Оплата списывается только во внутренней валюте TIX. Подписка не снимает технические ограничения хранилища платформы.</div>');
       $('#yzpBuyPremium').onclick=async()=>{
         const btn=$('#yzpBuyPremium');if(!btn)return;btn.disabled=true;btn.textContent='Обрабатываем…';
         try{
@@ -262,6 +272,8 @@
       };
       const emojiBtn=$('#yzpOpenEmoji');
       if(emojiBtn)emojiBtn.onclick=()=>window.YZITKPremiumEmoji?window.YZITKPremiumEmoji.openPicker():say('Обнови страницу и попробуй снова','red');
+      const styleBtn=$('#yzpOpenStyle');
+      if(styleBtn)styleBtn.onclick=()=>window.YZITKPremiumPlus?window.YZITKPremiumPlus.openSettings():say('Обнови страницу и попробуй снова','red');
     }catch(err){setBody('<div class="yzp-empty">Не удалось проверить Premium.<small>'+esc(err.message||err)+'</small></div>');}
   }
   function addSecretMenuItem() {
