@@ -157,3 +157,55 @@ button{ -webkit-tap-highlight-color:transparent}
  #app .side{height:100dvh!important;min-height:0!important}
  #app .chat-list{flex:1 1 0!important;height:0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;padding-bottom:max(18px,env(safe-area-inset-bottom))!important}
 }
+
+
+/* Sidebar v4: compact folder row, actions live only inside More */
+#app .side{position:relative!important;display:flex!important;flex-direction:column!important;height:100dvh!important;min-height:0!important;overflow:hidden!important}
+#app .side-head{flex:0 0 auto!important;min-height:58px!important;padding:14px 16px!important}
+#app .search{flex:0 0 auto!important;margin:10px 12px!important}
+#tgFolders{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;padding:8px 10px!important;margin:0!important;border-bottom:1px solid rgba(180,200,230,.09)!important;background:transparent!important}
+#tgFolders .tg-folder-main{display:flex!important;align-items:center!important;gap:5px!important;min-width:0!important}
+#tgFolders button{min-height:34px!important;padding:7px 10px!important;border:1px solid transparent!important;border-radius:11px!important;background:transparent!important;color:#9baac0!important;font-size:12px!important;white-space:nowrap!important}
+#tgFolders button.active{background:rgba(169,200,255,.13)!important;color:#dce8ff!important;border-color:rgba(169,200,255,.16)!important}
+#tgFolders #tgMoreBtn{display:flex!important;align-items:center!important;gap:7px!important;background:#182337!important;border:1px solid rgba(169,200,255,.16)!important;color:#d7e4fa!important;font-weight:750!important}
+#tgMoreMenu{position:absolute!important;z-index:60!important;left:12px!important;right:12px!important;top:151px!important;padding:10px!important;border:1px solid rgba(169,200,255,.2)!important;border-radius:17px!important;background:rgba(13,20,32,.98)!important;box-shadow:0 18px 48px rgba(0,0,0,.5)!important;backdrop-filter:blur(18px)!important}
+#tgMoreMenu[hidden]{display:none!important}
+#tgMoreMenu .tg-more-title{padding:5px 9px 9px!important;color:#8294b1!important;font-size:9px!important;font-weight:900!important;letter-spacing:.18em!important}
+#tgMoreMenu button{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;min-height:43px!important;margin:3px 0!important;padding:9px 12px!important;border:1px solid rgba(169,200,255,.08)!important;border-radius:11px!important;background:rgba(255,255,255,.035)!important;color:#e3ecfa!important;font-size:13px!important;text-align:left!important}
+#tgMoreMenu button svg{width:18px!important;height:18px!important}
+#tgMoreMenu .hidden{display:none!important}
+#app #chatList.chat-list{display:block!important;flex:1 1 0!important;width:100%!important;height:0!important;min-height:0!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;padding:5px 7px max(18px,env(safe-area-inset-bottom))!important}
+#app #chatList .chat-item{flex-shrink:0!important}
+#app .me{flex:0 0 auto!important}
+#app .side-collapse{display:none!important}
+@media(max-width:900px){
+ #app .side{width:100%!important;height:100dvh!important;max-height:100dvh!important}
+ #tgMoreMenu{top:146px!important}
+ #app #chatList.chat-list{height:0!important;flex:1 1 0!important;overflow-y:scroll!important}
+}
+
+/* New personal profile surface */
+#profileOverlay.tg-prof .modal{max-width:560px!important;width:min(560px,calc(100vw - 22px))!important;max-height:92dvh!important;overflow-y:auto!important;padding:0!important;border:1px solid rgba(174,199,238,.18)!important;border-radius:26px!important;background:#0b1220!important;box-shadow:0 28px 90px rgba(0,0,0,.6)!important}
+#profileOverlay.tg-prof .m-head{position:sticky!important;top:0!important;z-index:5!important;padding:17px 18px!important;background:rgba(11,18,32,.92)!important;backdrop-filter:blur(18px)!important;border-bottom:1px solid rgba(174,199,238,.1)!important}
+#profileOverlay.tg-prof .m-title{font-size:15px!important;letter-spacing:.02em!important}
+#yzgpOwnWrap{padding:14px!important}
+.yzgp-profile-v3{overflow:hidden!important;border:1px solid rgba(180,205,245,.14)!important;border-radius:23px!important;background:linear-gradient(155deg,#15243a,#0c1422 68%)!important;box-shadow:0 18px 48px rgba(0,0,0,.28)!important}
+.yzgp-profile-v3 .yzgp-preview-cover{min-height:205px!important;border-radius:0!important;padding:18px!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;gap:7px!important;position:relative!important;overflow:hidden!important}
+.yzgp-profile-v3 .yzgp-preview-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,9,17,.03),rgba(5,9,17,.78));pointer-events:none}
+.yzgp-profile-v3 .yzgp-preview-cover>*{position:relative!important;z-index:1!important}
+.yzgp-profile-v3 .yzgp-brand{font-size:9px!important;letter-spacing:.2em!important;opacity:.8!important}
+.yzgp-profile-v3 .yzgp-preview-title{font-size:clamp(25px,7vw,34px)!important;font-weight:900!important;letter-spacing:-.04em!important}
+.yzgp-profile-v3 .yzgp-preview-handle{font-size:13px!important;color:#d0def2!important}
+.yzgp-profile-v3 .yzgp-preview-status{font-size:12px!important;color:#e4edff!important}
+.yzgp-profile-summary{padding:18px!important}
+.yzgp-profile-kicker{display:flex;justify-content:space-between;color:#91a7c7;font:900 9px var(--mono);letter-spacing:.16em}
+.yzgp-profile-kicker span{color:#8ed8c0}
+.yzgp-profile-name{margin-top:14px;color:#f2f6ff;font-size:24px;font-weight:900;letter-spacing:-.035em}
+.yzgp-profile-handle{margin-top:3px;color:#91a4c2;font:500 12px var(--mono)}
+.yzgp-profile-status{margin:14px 0 0;color:#d3dff1;font-size:13px;line-height:1.5}
+.yzgp-profile-status.muted{color:#71839e}
+.yzgp-profile-chips{display:flex;flex-wrap:wrap;gap:7px;margin:17px 0}
+.yzgp-profile-chips span{padding:7px 9px;border:1px solid rgba(169,200,255,.14);border-radius:9px;background:rgba(169,200,255,.07);color:#b8cce9;font:800 9px var(--mono);letter-spacing:.08em}
+#yzgpOpenEditor{width:100%!important;min-height:48px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;padding:0 15px!important;border:1px solid rgba(169,200,255,.26)!important;border-radius:14px!important;background:linear-gradient(110deg,rgba(169,200,255,.2),rgba(169,200,255,.08))!important;color:#eaf2ff!important;font-size:13px!important;font-weight:850!important}
+#yzgpOpenEditor span{font-size:19px!important}
+#profileOverlay.tg-prof .pf-ava,#profileOverlay.tg-prof .pf-fields{margin:0 14px 14px!important}
