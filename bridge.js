@@ -44,9 +44,7 @@ async function setupBots(){
  try{
   const r=await fetch(API+'/setup',{method:'POST',headers:{authorization:'Bearer '+token}});
   const data=await r.json();if(!r.ok)throw new Error(r.status===403?'Этот аккаунт не назначен владельцем моста.':'Ошибка настройки: '+r.status);
-  const tg=data.results?.telegram,max=data.results?.max;
-  const tgOk=!!tg?.ok,maxOk=!!(max?.success??max?.ok);
-  status.textContent='Telegram: '+(tgOk?'подключён':'не настроен')+'.';
+  status.textContent=data.ok?'Telegram: webhook зарегистрирован.':'Не удалось подключить Telegram.';
   button.textContent='Обновить подключения';
  }catch(e){status.textContent=e.message||'Не удалось настроить';button.textContent='Повторить';}
  finally{button.disabled=false;}
