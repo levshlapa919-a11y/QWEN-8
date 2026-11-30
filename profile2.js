@@ -151,7 +151,11 @@
     const modal = ov.querySelector('.modal'), about = $('#uAbout'), lbl = about && about.previousElementSibling;
     const act = document.createElement('div'); act.id = 'uActions'; act.className = 'tg-act';
     act.innerHTML = `<button type="button" data-a="write"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M4 7l8 6 8-6"/></svg></i><span>Написать</span></button><button type="button" data-a="call"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4h3.5l1.5 4-2 1.500a11 11 0 0 0 5 5l1.500-2 4 1.500v3.500a2 2 0 0 1-2 2A15 15 0 0 1 3.500 6a2 2 0 0 1 2-2z"/></svg></i><span>Звонок</span></button><button type="button" data-a="video"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/></svg></i><span>Видео</span></button><button type="button" data-a="gift"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="8" width="17" height="12" rx="1.500"/><path d="M12 8v12M3.500 12.500h17M12 8c-2-3.500-5.500-3-5.500-.8C6.500 8.500 9 8 12 8zm0 0c2-3.500 5.500-3 5.500-.8C17.500 8.500 15 8 12 8z"/></svg></i><span>Подарить</span></button><button type="button" data-a="tix"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M12 7v11"/></svg></i><span>TIX</span></button>`;
-    modal.querySelector('.prof-row').after(act);
+    const hero = document.createElement('section'); hero.id = 'uProfileHero'; hero.className = 'u-profile-hero';
+    hero.innerHTML = '<div class="uph-noise"></div><div class="uph-top"><span class="uph-mark">Y</span><span class="uph-label">YZITK / PROFILE</span><span class="uph-live">● COMMUNITY</span></div><div class="uph-bottom"><div class="uph-kicker">PERSONAL SPACE</div><div class="uph-name" id="uphName">Профиль</div><div class="uph-handle" id="uphHandle">@username</div></div><div class="uph-orbit"></div>';
+    const profileRow = modal.querySelector('.prof-row');
+    profileRow.before(hero);
+    profileRow.after(act);
     const sec = document.createElement('div'); sec.className = 'tg-sec'; sec.id = 'uGiftSec';
     sec.innerHTML = '<div class="tg-sec-h">🎁 Подарки <span id="uGiftCnt" class="tg-cnt"></span></div><div class="gift-grid" id="uGifts"></div>';
     const rb = modal.querySelector('.row-btns'); rb.before(sec);
@@ -170,6 +174,10 @@
     window.openUserModal = function (u) {
       _ou(u); try {
         ensureUserUi(); lastUser = u;
+        const heroName = $('#uphName'), heroHandle = $('#uphHandle');
+        if (heroName) heroName.textContent = u.display_name || u.username || 'Профиль';
+        if (heroHandle) heroHandle.textContent = '@' + (u.username || 'user');
+        const hero = $('#uProfileHero'); if (hero) hero.classList.toggle('is-self', u.id === meId());
         const isBot = !!BOTS[u.id], me = u.id === meId();
         $('#uActions').style.display = me ? 'none' : '';
         $('#uActions').querySelectorAll('[data-a=call],[data-a=video],[data-a=gift]').forEach(b => b.style.display = isBot ? 'none' : '');
