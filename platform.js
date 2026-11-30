@@ -78,6 +78,11 @@
     try {
       const el=shell();
       el.style.display='flex';
+      el.style.visibility='visible';
+      el.style.opacity='1';
+      el.style.pointerEvents='auto';
+      el.style.zIndex='2147483000';
+      el.classList.remove('hidden');
       el.classList.add('open');
       const target=tab||'secret';
       showTab(target).catch(err=>{
@@ -303,24 +308,25 @@
       },true);
     }
   }
+  function bindPremiumShortcut() {
+    const shortcut=$('#yzpPremiumShortcut');
+    if(!shortcut || shortcut.dataset.platformBound==='1') return;
+    shortcut.dataset.platformBound='1';
+    shortcut.addEventListener('click',e=>{
+      e.preventDefault();
+      e.stopPropagation();
+      open('premium');
+    });
+  }
   function boot() {
     addSecretMenuItem();
-    const obs=new MutationObserver(addSecretMenuItem);obs.observe(document.body,{childList:true,subtree:true});
+    bindPremiumShortcut();
+    const obs=new MutationObserver(()=>{addSecretMenuItem();bindPremiumShortcut();});
+    obs.observe(document.body,{childList:true,subtree:true});
     const hub=$('#btnPlatform');
     if(hub&&hub.dataset.bound!=='1'){hub.dataset.bound='1';hub.addEventListener('click',()=>open('apps'));}
-    // Delegated capture handler: works even if the sidebar button is re-rendered.
-    if(!document.documentElement.dataset.yzPremiumShortcutBound){
-      document.documentElement.dataset.yzPremiumShortcutBound='1';
-      document.addEventListener('click',e=>{
-        const shortcut=e.target&&e.target.closest?e.target.closest('#yzpPremiumShortcut'):null;
-        if(!shortcut)return;
-        e.preventDefault();
-        e.stopPropagation();
-        open('premium');
-      },true);
-    }
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root&&root.classList.contains('open'))close();});
   }
-  window.YZITKPlatform={open,close,refresh:()=>showTab(activeTab)};
+  window.YZITKPlatform={open,openPremium:()=>open('premium'),close,refresh:()=>showTab(activeTab)};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
