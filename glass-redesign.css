@@ -78,3 +78,16 @@ body::before{background:radial-gradient(850px 600px at 8% -10%,rgba(120,158,225,
 .yzgp-actions{display:flex;gap:9px;margin-top:17px}.yzgp-actions button{flex:1;min-height:46px;border-radius:14px;font:800 12px 'Manrope',sans-serif}
 .yzgp-secondary{border:1px solid rgba(220,232,255,.14);background:rgba(255,255,255,.04);color:#cbd8eb}.yzgp-save{border:0;background:linear-gradient(135deg,#dceaff,#91b5ed);color:#111a2a;box-shadow:0 9px 22px rgba(134,174,238,.22)}
 @media(min-width:700px){.yzgp-backdrop{align-items:center}.yzgp-studio{max-height:88dvh}}@media(max-width:380px){.yzgp-fields{grid-template-columns:1fr}.yzgp-field.full,.yzgp-toggles{grid-column:1}.yzgp-toggles{grid-template-columns:1fr}}
+
+/* Additional Glass surfaces across the main messenger */
+.chat-head,.input-bar,.side,.me,.side-head{background:rgba(13,19,32,.78)!important;backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important}
+.search .inp,#msgInput,.inp{background:rgba(7,12,22,.58)!important;border-color:rgba(220,232,255,.13)!important;color:#edf3ff!important}
+.chat-item{background:rgba(25,36,55,.30)!important;border-color:transparent!important}
+.chat-item:hover,.chat-item.active{background:rgba(169,200,255,.10)!important;border-color:rgba(169,200,255,.22)!important}
+.bubble{background:rgba(27,39,59,.76)!important;border-color:rgba(220,232,255,.10)!important;backdrop-filter:blur(14px)!important}
+.msg.own .bubble{background:linear-gradient(145deg,rgba(169,200,255,.19),rgba(22,33,52,.84))!important;border-color:rgba(169,200,255,.23)!important}
+.icon-btn{background:rgba(255,255,255,.035)!important;color:#b8c8e1!important}
+.me{border-top-color:rgba(220,232,255,.10)!important}
+.overlay{background:rgba(3,6,12,.72)!important;backdrop-filter:blur(16px)!important}
+.modal{background:linear-gradient(155deg,rgba(27,39,60,.96),rgba(10,16,28,.98))!important;border:1px solid rgba(220,232,255,.14)!important;box-shadow:0 24px 70px rgba(0,0,0,.42)!important}
+#profileOverlay.tg-prof .modal,#userOverlay.tg-prof .modal{background:linear-gradient(160deg,rgba(19,28,44,.96),rgba(8,13,23,.98))!important}
