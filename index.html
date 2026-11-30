@@ -373,6 +373,7 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
   <aside class="side">
     <div class="side-head">
       <div class="side-brand"><b>YZITK</b> Chats</div>
+      <button class="side-collapse" id="sideCollapse" type="button" aria-label="Свернуть меню" aria-expanded="true" title="Свернуть кнопки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <div class="side-actions">
         <button class="icon-btn" id="btnPlatform" title="Секретные чаты и Mini Apps"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
         <button class="icon-btn" id="btnNewChat" title="Новый чат"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -1072,5 +1073,15 @@ d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;
 <script src="admin-panel.js?v=2"></script>
 <script src="visual-upgrade.js?v=3"></script>
 <script src="glass-profile.js?v=4"></script>\n<script src="yzitk-studio.js?v=1"></script>
+<script>
+(function(){
+ const app=document.getElementById('app'),btn=document.getElementById('sideCollapse');
+ if(!app||!btn)return;
+ try{if(localStorage.getItem('yzitk-side-collapsed')==='1')app.classList.add('side-collapsed')}catch(e){}
+ function sync(){const c=app.classList.contains('side-collapsed');btn.setAttribute('aria-expanded',String(!c));btn.setAttribute('aria-label',c?'Показать кнопки':'Свернуть меню');btn.title=c?'Показать кнопки':'Свернуть меню';}
+ btn.addEventListener('click',function(){app.classList.toggle('side-collapsed');try{localStorage.setItem('yzitk-side-collapsed',app.classList.contains('side-collapsed')?'1':'0')}catch(e){}sync()});
+ sync();
+})();
+</script>
 </body>
 </html>
