@@ -4,7 +4,7 @@
  const $=(s,r=document)=>r.querySelector(s), esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const db=()=>{try{return window.sb||sb}catch(e){return window.sb||null}};
  const user=()=>{try{return window.ME||ME}catch(e){return window.ME||null}};
- let prefs={premium_frame:null,premium_cover:null,premium_status:null,premium_chat_theme:null,premium_sound:null};
+ let premiumOn=false; let prefs={premium_frame:null,premium_cover:null,premium_status:null,premium_chat_theme:'femboy',premium_sound:null};
  const options={
   premium_frame:[['gold','Золото'],['nebula','Туманность'],['emerald','Изумруд'],['fire','Огонь']],
   premium_cover:[['sunset','Закат'],['aurora','Северное сияние'],['midnight','Полночь'],['mint','Мята']],
@@ -32,11 +32,16 @@
  }
  async function refresh(){
   const u=user(),s=db();if(!u||!s)return;
-  const r=await s.from('profiles').select('premium_frame,premium_cover,premium_status,premium_chat_theme,premium_sound').eq('id',u.id).maybeSingle();
-  if(!r.error&&r.data){prefs=Object.assign(prefs,r.data);apply();}
+  const [r,sub]=await Promise.all([
+   s.from('profiles').select('premium_frame,premium_cover,premium_status,premium_chat_theme,premium_sound').eq('id',u.id).maybeSingle(),
+   s.from('premium_subscriptions').select('status,expires_at').eq('user_id',u.id).maybeSingle()
+  ]);
+  premiumOn=!sub.error&&!!(sub.data&&sub.data.status==='active'&&sub.data.expires_at&&new Date(sub.data.expires_at)>new Date());
+  if(!premiumOn){document.body.removeAttribute('data-yz-premium-theme');return;}
+  if(!r.error&&r.data){prefs=Object.assign(prefs,r.data);if(!prefs.premium_chat_theme)prefs.premium_chat_theme='femboy';apply();}
  }
  function apply(){
-  css();document.body.dataset.yzPremiumTheme=prefs.premium_chat_theme||'classic';
+  css();if(!premiumOn){document.body.removeAttribute('data-yz-premium-theme');return;}document.body.dataset.yzPremiumTheme=prefs.premium_chat_theme||'femboy';
   const ov=$('#profileOverlay'),modal=ov?.querySelector('.modal');if(!modal)return;
   ['gold','nebula','emerald','fire'].forEach(x=>modal.classList.remove('yzp-frame-'+x));
   if(prefs.premium_frame)modal.classList.add('yzp-frame-'+prefs.premium_frame);
@@ -63,7 +68,8 @@
  async function premiumActive(){
   const u=user(),s=db();if(!u||!s)return false;
   const r=await s.from('premium_subscriptions').select('status,expires_at').eq('user_id',u.id).maybeSingle();
-  return !r.error&&r.data?.status==='active'&&r.data?.expires_at&&new Date(r.data.expires_at)>new Date();
+  premiumOn=!r.error&&r.data?.status==='active'&&r.data?.expires_at&&new Date(r.data.expires_at)>new Date();
+  return premiumOn;
  }
  async function openSettings(){
   if(!await premiumActive()){toast('Для настроек нужна активная подписка ULTRA YZITK','red');return;}
