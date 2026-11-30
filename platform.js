@@ -104,12 +104,14 @@
       let profiles={};
       if(ids.length){const p=await sbc.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);(p.data||[]).forEach(x=>profiles[x.id]=x);}
       const pending=sessions.filter(s=>s.status==='pending'&&s.peer_id===me.id);
+      const outgoing=sessions.filter(s=>s.status==='pending'&&s.created_by===me.id);
       const active=sessions.filter(s=>s.status==='active');
       const direct=await sbc.from('chats').select('id,chat_members(user_id,profiles(id,username,display_name))').eq('type','direct');
       const known=new Set(sessions.map(s=>s.chat_id));
       const candidates=(direct.data||[]).map(c=>{const members=(c.chat_members||[]).map(m=>m.profiles).filter(Boolean);const peer=members.find(p=>p.id!==me.id);return peer?{chatId:c.id,peer}:null;}).filter(x=>x&&!known.has(x.chatId));
       setBody('<div class="yzp-intro"><b>Личная переписка с шифрованием</b><span>Текст шифруется на устройстве перед отправкой. Это ранняя бета, не прошедшая независимый аудит.</span></div>'+
         (pending.length?'<div class="yzp-section">Приглашения</div>'+pending.map(s=>'<article class="yzp-row"><div class="yzp-icon">🔐</div><div class="yzp-grow"><b>@'+esc(profiles[s.created_by]?.username||'пользователь')+'</b><small>Предлагает секретный чат</small></div><button class="yzp-primary" data-accept="'+esc(s.chat_id)+'">Принять</button></article>').join(''):'')+
+        (outgoing.length?'<div class="yzp-section">Ожидают подтверждения</div>'+outgoing.map(s=>'<div class="yzp-row"><div class="yzp-icon">⌛</div><div class="yzp-grow"><b>@'+esc(profiles[s.peer_id]?.username||'пользователь')+'</b><small>Приглашение отправлено</small></div></div>').join(''):'')+
         '<div class="yzp-section">Активные секретные чаты</div>'+
         (active.length?active.map(s=>{const p=profiles[s.created_by===me.id?s.peer_id:s.created_by]||{};return '<button class="yzp-row yzp-open-secret" data-chat="'+esc(s.chat_id)+'" data-peer="'+esc(p.id||'')+'"><div class="yzp-icon">🔒</div><div class="yzp-grow"><b>'+esc(p.display_name||p.username||'Собеседник')+'</b><small>Зашифрованная переписка</small></div><span class="yzp-arrow">›</span></button>';}).join(''):'<div class="yzp-empty">Пока нет активных секретных чатов.</div>')+
         '<div class="yzp-section">Создать секретный чат</div>'+
