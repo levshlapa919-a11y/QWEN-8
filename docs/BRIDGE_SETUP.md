@@ -18,7 +18,7 @@
 - Telegram: `https://qwen-8-na41ghp7kcc8.levshlapa919-a11y.deno.net/bridge/webhook/telegram`
 - MAX: `https://qwen-8-na41ghp7kcc8.levshlapa919-a11y.deno.net/bridge/webhook/max`
 
-После добавления основных секретов открой вкладку «МОСТ» и нажми «Подключить ботов»: сервер сам зарегистрирует webhook-и. Затем отправь `/start` обоим ботам. В YZITK inbox появятся их ID чатов: добавь ID Telegram в `TELEGRAM_OWNER_CHAT_ID`, а ID MAX в `MAX_OWNER_USER_ID`, затем перезапусти приложение Deno Deploy. Ручные шаги ниже нужны только для диагностики или повторной настройки.\n\n## 3. Telegram webhook
+После добавления основных секретов открой вкладку «МОСТ» и нажми «Подключить ботов»: сервер сам зарегистрирует webhook-и. Отправь `/start` обоим ботам, затем посмотри их ID в YZITK inbox и добавь их в `TELEGRAM_OWNER_CHAT_ID` и `MAX_OWNER_USER_ID`. После сохранения этих двух секретов перезапусти Deno Deploy. Затем отправь `/start` обоим ботам. В YZITK inbox появятся их ID чатов: добавь ID Telegram в `TELEGRAM_OWNER_CHAT_ID`, а ID MAX в `MAX_OWNER_USER_ID`, затем перезапусти приложение Deno Deploy. Ручные шаги ниже нужны только для диагностики или повторной настройки.\n\n## 3. Telegram webhook
 Установи webhook методом setWebhook, передав HTTPS URL выше и secret_token, равный `TELEGRAM_WEBHOOK_SECRET`. Не публикуй токен бота в чате или репозитории.
 
 ## 4. MAX webhook
