@@ -188,4 +188,4 @@ public class Main extends Activity {
             runOnUiThread(()->{toast("Файл отправлен");loadMessages(id);});
         });
     }
-\n}\n
+}
