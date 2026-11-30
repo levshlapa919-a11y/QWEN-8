@@ -166,7 +166,7 @@
   async function loadStats() {
     body('<div class="ya-loading">Считаем статистику…</div>');
     const tables = ['profiles','chats','messages','premium_subscriptions'];
-    const results = await Promise.all(tables.map(t => db().from(t).select('id', {count:'exact',head:true})));
+    const results = await Promise.all(tables.map(t => db().from(t).select(t === 'premium_subscriptions' ? 'user_id' : 'id', {count:'exact',head:true})));
     const labels = ['Пользователи','Чаты','Сообщения','Записи Premium'];
     body('<div class="ya-stats">' + results.map((r,i) => '<div class="ya-stat"><b>' + (r.error ? '—' : Number(r.count || 0).toLocaleString('ru-RU')) + '</b><span>' + labels[i] + '</span></div>').join('') + '</div><div class="ya-note">Статистика отображает данные, доступные серверной роли администратора.</div>');
   }
