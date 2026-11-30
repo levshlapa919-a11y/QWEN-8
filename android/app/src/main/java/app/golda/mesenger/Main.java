@@ -134,7 +134,50 @@ public class Main extends Activity {
     void showGiftDetail(String id){runBg(()->{JSONArray rows=array("rest/v1/user_gifts?select=id,serial,msg,anon,created_at,gifts(name,price,rarity,kind,supply)&id=eq."+enc(id)+"&limit=1");if(rows.length()==0){runOnUiThread(()->toast("Подарок не найден"));return;}JSONObject ug=rows.getJSONObject(0),g=ug.optJSONObject("gifts");String details=(g==null?"Подарок":g.optString("name","Подарок"))+"\n"+(g==null?"":g.optString("rarity",""))+"\n"+(ug.optString("serial").isEmpty()?"": "NFT #"+ug.optString("serial"))+"\n"+ug.optString("msg","");runOnUiThread(()->new AlertDialog.Builder(this).setTitle("🎁 Подарок").setMessage(details).setPositiveButton("OK",null).show());});}
     void openGiftShopForChat(){String id=chatId;if(id==null)return;runBg(()->{JSONArray members=array("rest/v1/chat_members?select=user_id&chat_id=eq."+enc(id));String peer=null;for(int i=0;i<members.length();i++){String x=members.getJSONObject(i).optString("user_id");if(!uid.equals(x)){peer=x;break;}}if(peer==null){runOnUiThread(()->toast("Не удалось определить получателя"));return;}String to=peer;JSONArray gifts=array("rest/v1/gifts?select=id,name,emoji,price,kind,supply,sold,rarity&order=price.asc");JSONArray available=new JSONArray();for(int i=0;i<gifts.length();i++){JSONObject g=gifts.getJSONObject(i);int supply=g.optInt("supply",0),sold=g.optInt("sold",0);if(supply<=0||sold<supply)available.put(g);}JSONArray wallets=array("rest/v1/prime_wallets?select=balance_t&limit=1");String balance=wallets.length()>0?wallets.getJSONObject(0).optString("balance_t","?"):"?";runOnUiThread(()->showGiftChoices(to,available,balance));});}
     void showGiftChoices(String to,JSONArray items,String balance){if(items.length()==0){toast("Каталог подарков пуст");return;}String[] labels=new String[items.length()];for(int i=0;i<items.length();i++){JSONObject g=items.optJSONObject(i);labels[i]=g.optString("emoji","🎁")+"  "+g.optString("name","Подарок")+" — "+g.optString("price","?")+" TIX";}new AlertDialog.Builder(this).setTitle("Подарки · баланс "+balance+" TIX").setItems(labels,(d,n)->{JSONObject g=items.optJSONObject(n);EditText note=field("Сообщение к подарку",false);CheckBox anon=new CheckBox(this);anon.setText("Скрыть отправителя");anon.setTextColor(Color.WHITE);LinearLayout box=column();box.addView(note);box.addView(anon);new AlertDialog.Builder(this).setTitle("Подарить "+g.optString("name")).setView(box).setNegativeButton("Отмена",null).setPositiveButton("Отправить",(x,w)->runBg(()->{JSONObject result=request("rest/v1/rpc/send_gift","POST",new JSONObject().put("p_gift",g.optLong("id")).put("p_to",to).put("p_msg",note.getText().toString()).put("p_anon",anon.isChecked()),true);boolean ok=result.optBoolean("ok",false);runOnUiThread(()->toast(ok?"Подарок отправлен 🎁":"Не удалось отправить подарок: проверь баланс и наличие"));})).show();}).show();}
-    void showGifts(){root=baseRoot();top("‹  Мои подарки",null,null);body=column();body.setPadding(16,16,16,16);ScrollView sc=new ScrollView(this);sc.addView(body);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);runBg(()->{JSONArray owned=array("rest/v1/user_gifts?select=*,gifts(name,emoji,rarity,kind,image_url)&owner_id=eq."+enc(uid)+"&order=id.desc&limit=100");runOnUiThread(()->{body.removeAllViews();if(owned.length()==0){body.addView(txt("Пока подарков нет",15,MUTED,false));return;}for(int i=0;i<owned.length();i++){JSONObject g=owned.optJSONObject(i),gift=g.optJSONObject("gifts");String nm=gift==null?"Подарок":gift.optString("name","Подарок");body.addView(txt("✦  "+nm+"  ·  "+(gift==null?"":gift.optString("rarity","")),16,Color.WHITE,true),lp(-1,58));}});});}
+    void showGifts(){
+        root=baseRoot();top("‹  Мои подарки",null,null);body=column();body.setPadding(14,14,14,24);
+        ScrollView sc=new ScrollView(this);sc.addView(body);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
+        runBg(()->{
+            JSONArray owned=array("rest/v1/user_gifts?select=id,serial,msg,anon,created_at,gifts(name,emoji,rarity,kind,image_url,collection)&owner_id=eq."+enc(uid)+"&order=id.desc&limit=100");
+            runOnUiThread(()->{
+                body.removeAllViews();
+                if(owned.length()==0){TextView empty=txt("Пока подарков нет. Открой магазин в чате, чтобы отправить первый.",15,MUTED,false);empty.setPadding(12,28,12,28);body.addView(empty);return;}
+                for(int i=0;i<owned.length();i++){
+                    JSONObject ug=owned.optJSONObject(i),g=ug==null?null:ug.optJSONObject("gifts");if(g==null)continue;
+                    String name=g.optString("name","Подарок"),rarity=g.optString("rarity","common"),image=g.optString("image_url","");
+                    int tint=rarityColor(rarity);
+                    LinearLayout card=row();card.setPadding(12,10,12,10);card.setBackground(shape(PANEL,18));
+                    LinearLayout.LayoutParams cp=lp(-1,104);cp.bottomMargin=10;
+                    ImageView art=new ImageView(this);art.setScaleType(ImageView.ScaleType.CENTER_CROP);art.setBackground(shape(tint,14));card.addView(art,lp(82,82));
+                    LinearLayout info=column();info.setPadding(14,4,0,0);info.addView(txt(name,16,Color.WHITE,true));info.addView(txt(g.optString("collection","Коллекция"),12,MUTED,false));
+                    String serial=ug.optString("serial","");info.addView(txt(serial.isEmpty()?"Подарок":"Коллекционный · #"+serial,12,tint,true));
+                    card.addView(info,new LinearLayout.LayoutParams(0,-2,1));card.setOnClickListener(v->showGiftDetail(ug.optString("id")));body.addView(card,cp);
+                    if(!image.isEmpty())loadImageAsync(art,image);
+                }
+            });
+        });
+    }
+    int rarityColor(String rarity){
+        switch(rarity.toLowerCase(Locale.ROOT)){
+            case "uncommon":return Color.rgb(55,105,82);
+            case "rare":return Color.rgb(49,91,130);
+            case "epic":return Color.rgb(105,73,153);
+            case "legendary":return Color.rgb(155,119,48);
+            default:return Color.rgb(54,68,82);
+        }
+    }
+    void loadImageAsync(ImageView target,String url){
+        new Thread(()->{
+            HttpURLConnection c=null;
+            try{
+                c=(HttpURLConnection)new URL(url).openConnection();c.setConnectTimeout(7000);c.setReadTimeout(10000);c.setInstanceFollowRedirects(true);
+                try(InputStream in=c.getInputStream()){
+                    android.graphics.Bitmap bitmap=android.graphics.BitmapFactory.decodeStream(in);
+                    if(bitmap!=null)runOnUiThread(()->{if(target.getParent()!=null)target.setImageBitmap(bitmap);});
+                }
+            }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}
+        },"gift-image").start();
+    }
     void newChat(){LinearLayout box=column();EditText q=field("Юзернейм человека",false);box.addView(q);new AlertDialog.Builder(this).setTitle("Новый чат").setView(box).setNegativeButton("Отмена",null).setPositiveButton("Найти", (d,w)->searchUser(q.getText().toString().trim().toLowerCase())).show();}
     void searchUser(String q){if(q.length()<2){toast("Введи минимум 2 символа");return;}runBg(()->{JSONArray a=array("rest/v1/profiles?select=id,username,display_name&id=neq."+enc(uid)+"&username=ilike.*"+enc(q)+"*&limit=20");if(a.length()==0){runOnUiThread(()->toast("Пользователь не найден"));return;}String[] labels=new String[a.length()];for(int i=0;i<a.length();i++){JSONObject p=a.getJSONObject(i);labels[i]=p.optString("display_name",p.optString("username"))+"  @"+p.optString("username");}runOnUiThread(()->new AlertDialog.Builder(this).setTitle("Выбери пользователя").setItems(labels,(d,n)->createDirect(a.optJSONObject(n))).show());});}
     void createDirect(JSONObject user){runBg(()->{JSONObject cr=request("rest/v1/chats?select=id","POST",new JSONObject().put("type","direct").put("created_by",uid),true);JSONArray ca=cr.optJSONArray("array");JSONObject c=ca!=null&&ca.length()>0?ca.getJSONObject(0):cr;String cid=c.getString("id");request("rest/v1/chat_members","POST",new JSONObject().put("chat_id",cid).put("user_id",uid),true);request("rest/v1/chat_members","POST",new JSONObject().put("chat_id",cid).put("user_id",user.getString("id")),true);runOnUiThread(()->openChat(cid,user.optString("display_name",user.optString("username"))));});}
