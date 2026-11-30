@@ -91,3 +91,6 @@ body::before{background:radial-gradient(850px 600px at 8% -10%,rgba(120,158,225,
 .overlay{background:rgba(3,6,12,.72)!important;backdrop-filter:blur(16px)!important}
 .modal{background:linear-gradient(155deg,rgba(27,39,60,.96),rgba(10,16,28,.98))!important;border:1px solid rgba(220,232,255,.14)!important;box-shadow:0 24px 70px rgba(0,0,0,.42)!important}
 #profileOverlay.tg-prof .modal,#userOverlay.tg-prof .modal{background:linear-gradient(160deg,rgba(19,28,44,.96),rgba(8,13,23,.98))!important}
+
+/* Glass profile studio: real theme and layout previews */
+.yzgp-preview-cover.theme-violet{background-color:#30203f}.yzgp-preview-cover.theme-smoke{background-color:#273241}.yzgp-preview-cover.layout-centered{align-items:center;text-align:center}.yzgp-preview-cover.layout-compact{min-height:124px;padding-top:14px;padding-bottom:14px}#yzgpPublicHero.theme-violet{background-color:#30203f}#yzgpPublicHero.theme-smoke{background-color:#273241}#yzgpPublicHero.layout-centered .yzgp-public-main{text-align:center}#yzgpPublicHero.layout-compact{min-height:160px;padding-top:14px;padding-bottom:16px}#yzgpPublicHero.layout-compact .yzgp-public-main{bottom:15px}
