@@ -14,15 +14,15 @@
 - `MAX_BOT_TOKEN` и `MAX_WEBHOOK_SECRET`.
 
 После деплоя адреса:
-- Telegram: `https://<DENO_DEPLOY_HOST>/bridge/webhook/telegram`
-- MAX: `https://<DENO_DEPLOY_HOST>/bridge/webhook/max`
+- Telegram: `https://qwen-8-na41ghp7kcc8.levshlapa919-a11y.deno.net/bridge/webhook/telegram`
+- MAX: `https://qwen-8-na41ghp7kcc8.levshlapa919-a11y.deno.net/bridge/webhook/max`
 
 После добавления секретов открой вкладку «МОСТ» и нажми «Подключить ботов»: сервер сам зарегистрирует webhook-и. Ручные шаги ниже нужны только для диагностики или повторной настройки.\n\n## 3. Telegram webhook
 Установи webhook методом setWebhook, передав HTTPS URL выше и secret_token, равный `TELEGRAM_WEBHOOK_SECRET`. Не публикуй токен бота в чате или репозитории.
 
 ## 4. MAX webhook
 Подпиши бота на события через MAX Bot API `POST /subscriptions`. В теле запроса укажи:
-- `url`: `https://<DENO_DEPLOY_HOST>/bridge/webhook/max`
+- `url`: `https://qwen-8-na41ghp7kcc8.levshlapa919-a11y.deno.net/bridge/webhook/max`
 - `update_types`: `["message_created", "bot_started"]`
 - `secret`: значение `MAX_WEBHOOK_SECRET`
 
