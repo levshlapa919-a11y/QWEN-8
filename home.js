@@ -32,14 +32,17 @@
       card.innerHTML = '<button class="hc-main" data-a="q"><div class="hc-t">Задания дня</div><div class="hc-sub">Загрузка…</div><div class="hc-bar"><i></i></div></button>';
       card.onclick = e => { if (e.target.closest('[data-a=q]')) openQuests(); };
     }
-    if (card.nextElementSibling !== list) list.before(card);
+    const moreMenu = Q('#tgMoreMenu');
+    if (moreMenu) { card.classList.add('tg-more-entry'); if (card.parentElement !== moreMenu) moreMenu.appendChild(card); }
+    else if (card.nextElementSibling !== list) list.before(card);
     let games = Q('#gamesHub');
     if (!games) {
       games = document.createElement('button'); games.id = 'gamesHub'; games.type = 'button';
       games.innerHTML = '<span class="gh-ico">🎮</span><span class="gh-copy"><b>Игры</b><small>Все мини-игры CatCrypt</small></span><span class="gh-arrow">›</span>';
       games.onclick = openGamesHub;
     }
-    if (games.nextElementSibling !== card) card.before(games);
+    if (moreMenu) { games.classList.add('tg-more-entry'); if (games.parentElement !== moreMenu) moreMenu.appendChild(games); }
+    else if (games.nextElementSibling !== card) card.before(games);
   }
 
   function openGamesHub() {
