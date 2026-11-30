@@ -67,7 +67,7 @@
   function shell() {
     if(root) return root;
     root=document.createElement('div'); root.id='yzPlatform'; root.className='yzp-overlay';
-    root.innerHTML='<section class="yzp-panel"><header class="yzp-head"><div><div class="yzp-brand">YZITK <span>PLATFORM</span></div><div class="yzp-title" id="yzpTitle">Секретные чаты</div></div><button class="yzp-close" type="button" aria-label="Закрыть">×</button></header><nav class="yzp-tabs"><button data-tab="secret">🔒 Секретные</button><button data-tab="apps">▦ Mini Apps</button><button data-tab="premium">✦ ULTRA</button></nav><main class="yzp-body" id="yzpBody"></main></section>';
+    root.innerHTML='<section class="yzp-panel"><header class="yzp-head"><div><div class="yzp-brand">YZITK <span>PLATFORM</span></div><div class="yzp-title" id="yzpTitle">Секретные чаты</div></div><button class="yzp-close" type="button" aria-label="Закрыть">×</button></header><nav class="yzp-tabs"><button data-tab="secret">🔒 Секретные</button><button data-tab="apps">▦ Mini Apps</button></nav><main class="yzp-body" id="yzpBody"></main></section>';
     document.body.appendChild(root);
     root.querySelector('.yzp-close').onclick=close;
     root.addEventListener('click',e=>{if(e.target===root)close();});
@@ -91,7 +91,7 @@
       });
     } catch(err) {
       console.error('[YZITK Platform] shell failed:',err);
-      say('Не удалось открыть ULTRA YZITK: '+(err.message||err),'red');
+      say('Не удалось открыть раздел: '+(err.message||err),'red');
     }
   }
   function close() {
@@ -105,7 +105,7 @@
     shell().querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
     if(tab==='secret'){title('Секретные чаты');await renderSecrets();}
     else if(tab==='apps'){title('Mini Apps');await renderApps();}
-    else {title('ULTRA YZITK');await renderPremium();}
+    else {activeTab='secret';title('Секретные чаты');await renderSecrets();}
   }
   async function renderSecrets() {
     const me=getMe(), sbc=getSB(); if(!me||!sbc){setBody('<div class="yzp-empty">Войди в аккаунт, чтобы пользоваться секретными чатами.</div>');return;}
