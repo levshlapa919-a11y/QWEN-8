@@ -12,12 +12,13 @@
 - `BRIDGE_OWNER_USER_ID` — UUID владельца.
 - `TELEGRAM_BOT_TOKEN` и `TELEGRAM_WEBHOOK_SECRET`.
 - `MAX_BOT_TOKEN` и `MAX_WEBHOOK_SECRET`.
+- `TELEGRAM_OWNER_CHAT_ID` и `MAX_OWNER_USER_ID` — можно добавить после первого запуска ботов.
 
 После деплоя адреса:
 - Telegram: `https://qwen-8-na41ghp7kcc8.levshlapa919-a11y.deno.net/bridge/webhook/telegram`
 - MAX: `https://qwen-8-na41ghp7kcc8.levshlapa919-a11y.deno.net/bridge/webhook/max`
 
-После добавления секретов открой вкладку «МОСТ» и нажми «Подключить ботов»: сервер сам зарегистрирует webhook-и. Ручные шаги ниже нужны только для диагностики или повторной настройки.\n\n## 3. Telegram webhook
+После добавления основных секретов открой вкладку «МОСТ» и нажми «Подключить ботов»: сервер сам зарегистрирует webhook-и. Затем отправь `/start` обоим ботам. В YZITK inbox появятся их ID чатов: добавь ID Telegram в `TELEGRAM_OWNER_CHAT_ID`, а ID MAX в `MAX_OWNER_USER_ID`, затем перезапусти приложение Deno Deploy. Ручные шаги ниже нужны только для диагностики или повторной настройки.\n\n## 3. Telegram webhook
 Установи webhook методом setWebhook, передав HTTPS URL выше и secret_token, равный `TELEGRAM_WEBHOOK_SECRET`. Не публикуй токен бота в чате или репозитории.
 
 ## 4. MAX webhook
@@ -31,4 +32,4 @@ MAX будет передавать секрет в заголовке `X-Max-Bo
 Авторизованный владелец получает историю через `GET /bridge/inbox` и отправляет ответ через `POST /bridge/send` с JSON:
 `{"platform":"telegram","external_chat_id":"...","external_chat_type":"chat","text":"Ответ" }`. For MAX direct messages, `external_chat_type` is `user`; for group chats it is `chat`.
 
-Сейчас это персональный мост одного владельца: входящие сообщения сохраняются в его inbox, а ответ отправляется обратно в исходный мессенджер. Автоматическая пересылка одного человека между разными ботами не включена, потому что для этого нужно безопасно связать его аккаунты на обеих платформах.
+Входящие сообщения от контактов сохраняются в YZITK и дублируются в личный чат владельца на другой платформе (после настройки owner ID). Ответить можно из YZITK кнопкой «Ответить» или из личного чата с ботом командой `/reply ID текст`. Это не зеркало личных аккаунтов: собеседники пишут именно подключённым ботам и должны сами начать с ними диалог.
