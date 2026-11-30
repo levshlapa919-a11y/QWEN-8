@@ -3,7 +3,7 @@
   'use strict';
   const $=(s,r=document)=>r.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const sbc=()=>{try{return window.sb||sb||null}catch(e){return window.sb||null}}, me=()=>{try{return window.ME||ME||null}catch(e){return window.ME||null}};
-  let catalog=[], myEmoji=null, busy=false;
+  let catalog=[], myEmoji=null, busy=false; const emojiByUser=Object.create(null);
   function toast(m,k){try{if(typeof window.toast==='function')window.toast(m,k||'');else if(typeof window.say==='function')window.say(m,k||'');}catch(e){}}
   function style(){
     if($('#yzPremiumEmojiStyle'))return;
@@ -30,6 +30,7 @@
       const maps=(()=>{try{return PROFILES}catch(e){return window.PROFILES}})();
       const users=(()=>{try{return USERS}catch(e){return window.USERS}})();
       (all.data||[]).forEach(row=>{
+        emojiByUser[row.id]=row.premium_emoji||null;
         if(maps&&maps[row.id])maps[row.id].premium_emoji=row.premium_emoji;
         if(Array.isArray(users)){const x=users.find(v=>v.id===row.id);if(x)x.premium_emoji=row.premium_emoji;}
       });
@@ -66,13 +67,13 @@
     await refresh();showSheet();
   }
   function profileFor(uid){
-    const map=(()=>{try{return PROFILES||{}}catch(e){return window.PROFILES||{}}})();if(map[uid])return map[uid];
-    const list=(()=>{try{return USERS||[]}catch(e){return window.USERS||[]}})();return Array.isArray(list)?list.find(x=>x.id===uid):null;
+    const map=(()=>{try{return PROFILES||{}}catch(e){return window.PROFILES||{}}})();if(map[uid])return Object.assign({},map[uid],{premium_emoji:map[uid].premium_emoji||emojiByUser[uid]||null});
+    const list=(()=>{try{return USERS||[]}catch(e){return window.USERS||[]}})();const found=Array.isArray(list)?list.find(x=>x.id===uid):null;return found?Object.assign({},found,{premium_emoji:found.premium_emoji||emojiByUser[uid]||null}):(emojiByUser[uid]?{id:uid,premium_emoji:emojiByUser[uid]}:null);
   }
   function addBadge(el,emoji){
     if(!el)return;let b=el.querySelector(':scope > .yzp-name-emoji');
     if(!emoji){if(b)b.remove();return;}
-    if(!b){b=document.createElement('span');b.className='yzp-name-emoji';el.appendChild(b);}
+    if(!b){b=document.createElement('span');b.className='yzp-name-emoji';const streak=el.querySelector(':scope > .yp');if(streak)el.insertBefore(b,streak);else el.appendChild(b);}
     b.textContent=emoji;
   }
   function decorate(){
