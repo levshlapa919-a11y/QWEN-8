@@ -1,6 +1,6 @@
 /* golda-mesenger service worker: push + офлайн-оболочка */
-const CACHE = 'golda-shell-v125';
-const SHELL = ['./', './index.html', './manifest.json', './mobile.css', './push.js', './icon-192.png', './telegram-next.css', './mint.js', './platform.js', './platform.css', './admin-panel.js', './social.js', './visual-upgrade.js', './profile2.js', './profile2.css', './glass-redesign.css', './glass-profile.js', './yzitk-studio.css', './yzitk-studio.js', './yzitk-identity.css'];
+const CACHE = 'golda-shell-v126';
+const SHELL = ['./', './index.html', './manifest.json', './mobile.css', './push.js', './icon-192.png', './telegram-next.css', './mint.js', './platform.js', './platform.css', './admin-panel.js', './social.js', './visual-upgrade.js', './profile2.js', './profile2.css', './glass-redesign.css', './glass-profile.js', './yzitk-studio.css', './yzitk-studio.js', './yzitk-identity.css', './yzitk-final.css'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {})));
