@@ -42,10 +42,10 @@
     '<div class="w-name"><b>YZITK</b> Chats</div><div class="w-sub">Общайся красиво</div>' +
     '<div class="w-btns"><button class="a-btn main" id="wReg" type="button">Создать аккаунт</button><button class="a-btn sec" id="wLogin" type="button">Войти</button></div>';
   document.body.appendChild(w);
-  let shown = false;
-  const hideW = m => { w.classList.add('out'); setTimeout(() => w.classList.add('hidden'), 350); window.setMode(m); };
+  let shown = false, welcomeHideTimer = null;
+  const hideW = m => { clearTimeout(welcomeHideTimer); w.classList.add('out'); welcomeHideTimer = setTimeout(() => w.classList.add('hidden'), 350); window.setMode(m); };
   Q('#wReg').onclick = () => hideW('reg'); Q('#wLogin').onclick = () => hideW('login');
-  Q('#aBack').onclick = () => { w.classList.remove('hidden'); void w.offsetWidth; w.classList.remove('out'); };
+  Q('#aBack').onclick = () => { clearTimeout(welcomeHideTimer); welcomeHideTimer = null; w.classList.remove('hidden'); void w.offsetWidth; w.classList.remove('out'); };
 
   function sync() {
     const authOn = !authEl.classList.contains('hidden'), setOn = setupEl && !setupEl.classList.contains('hidden');
