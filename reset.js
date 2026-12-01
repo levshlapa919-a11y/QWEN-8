@@ -1,54 +1,118 @@
-/* Восстановление пароля: «Забыли пароль?» → письмо со ссылкой → ввод нового пароля */
+/* YZITK: восстановление пароля по одноразовому коду из письма */
 (function () {
   'use strict';
-  const Q = s => document.querySelector(s), SITE = 'https://levshlapa919-a11y.github.io/QWEN-8/';
-  const form = Q('#authForm'); if (!form || typeof sb === 'undefined') return;
-  const tst = (m, k) => { try { toast(m, k); } catch (e) { } };
-  const ru = m => /rate limit|too many|seconds/i.test(m || '') ? 'Слишком часто. Подожди минуту и попробуй снова.' : /invalid.*email|valid email/i.test(m || '') ? 'Проверь адрес почты' : (m || 'Ошибка');
+  const Q = s => document.querySelector(s), form = Q('#authForm');
+  if (!form || typeof sb === 'undefined') return;
 
-  const a = document.createElement('button'); a.type = 'button'; a.id = 'aForgot'; a.textContent = 'Забыли пароль?';
+  const a = document.createElement('button');
+  a.type = 'button'; a.id = 'aForgot'; a.textContent = 'Забыли пароль?';
   a.style.cssText = 'background:none;border:0;color:var(--ac,#7aa2ff);font:inherit;font-size:14px;padding:10px 0 2px;cursor:pointer;display:block;margin:0 auto';
-  const btn = Q('#authSubmit'); btn.parentNode.insertBefore(a, btn.nextSibling);
-  const sync = () => { const reg = !Q('#unameWrap').classList.contains('hidden'); a.style.display = reg ? 'none' : 'block'; };
+  const submit = Q('#authSubmit');
+  submit.insertAdjacentElement('afterend', a);
+  const sync = () => { a.style.display = Q('#unameWrap').classList.contains('hidden') ? 'block' : 'none'; };
   new MutationObserver(sync).observe(Q('#unameWrap'), { attributes: true, attributeFilter: ['class'] }); sync();
 
-  function sheet(html) {
-    const o = document.createElement('div');
-    o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px';
-    o.innerHTML = '<div style="width:100%;max-width:380px;background:var(--p1,#171a21);color:var(--tx,#fff);border-radius:18px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5)">' + html + '</div>';
-    document.body.appendChild(o); return o;
-  }
   const field = 'width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:var(--p2,#20242d);color:inherit;font:inherit;font-size:16px;margin-top:10px';
   const bt = 'width:100%;padding:13px;border-radius:12px;border:0;background:var(--ac,#7aa2ff);color:var(--on-ac,#000);font:inherit;font-weight:700;font-size:16px;margin-top:14px';
+  const ghost = 'background:none;border:0;color:var(--ac,#7aa2ff);font:inherit;font-size:14px;padding:10px 0;cursor:pointer';
+  const friendly = m => /rate limit|too many|seconds/i.test(m || '') ? 'Слишком часто. Подожди минуту и попробуй снова.'
+    : /invalid.*email|valid email/i.test(m || '') ? 'Проверь адрес почты.'
+    : /expired|invalid|token|otp/i.test(m || '') ? 'Код неверный или устарел. Запроси новый.'
+    : /password.*(weak|short)|weak password/i.test(m || '') ? 'Пароль слишком простой. Придумай более надёжный.'
+    : (m || 'Не удалось выполнить действие.');
+
+  function sheet() {
+    const o = document.createElement('div');
+    o.id = 'yzResetOtp';
+    o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:20px';
+    o.innerHTML = '<div style="width:100%;max-width:390px;background:var(--p1,#171a21);color:var(--tx,#fff);border-radius:18px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5)">' +
+      '<div style="font-size:20px;font-weight:800">Восстановление пароля</div>' +
+      '<div id="rzDesc" style="opacity:.72;margin-top:6px;font-size:14px;line-height:1.45">Укажи почту аккаунта. Мы отправим шестизначный код.</div>' +
+      '<input id="rzEmail" type="email" autocomplete="email" placeholder="Почта" style="' + field + '">' +
+      '<input id="rzCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Код из письма" style="' + field + ';display:none;text-align:center;letter-spacing:7px;font-size:22px">' +
+      '<input id="rzP1" type="password" autocomplete="new-password" minlength="6" placeholder="Новый пароль (минимум 6 символов)" style="' + field + ';display:none">' +
+      '<input id="rzP2" type="password" autocomplete="new-password" minlength="6" placeholder="Повтори новый пароль" style="' + field + ';display:none">' +
+      '<div id="rzMsg" aria-live="polite" style="min-height:20px;margin-top:9px;font-size:13px"></div>' +
+      '<button id="rzGo" type="button" style="' + bt + '">Отправить код</button>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><button id="rzBack" type="button" style="' + ghost + ';display:none">Назад</button><button id="rzClose" type="button" style="' + ghost + ';margin-left:auto;opacity:.75">Закрыть</button></div>' +
+      '</div>';
+    document.body.appendChild(o);
+    return o;
+  }
 
   a.onclick = () => {
-    const o = sheet('<div style="font-size:20px;font-weight:700">Восстановление пароля</div><div style="opacity:.7;margin-top:6px;font-size:14px">Укажи почту аккаунта — пришлём ссылку для нового пароля.</div><input id="rsE" type="email" autocomplete="email" placeholder="Почта" style="' + field + '"><button id="rsGo" style="' + bt + '">Отправить ссылку</button><button id="rsX" style="width:100%;margin-top:8px;padding:10px;background:none;border:0;color:inherit;opacity:.7;font:inherit">Отмена</button><div id="rsM" style="margin-top:8px;font-size:14px;min-height:18px"></div>');
-    const E = o.querySelector('#rsE'); E.value = (Q('#authEmail').value || '').trim();
-    o.querySelector('#rsX').onclick = () => o.remove();
-    o.querySelector('#rsGo').onclick = async () => {
-      const em = E.value.trim(), m = o.querySelector('#rsM'), b = o.querySelector('#rsGo');
-      if (!/^\S+@\S+\.\S+$/.test(em)) { m.textContent = 'Введи почту полностью'; return; }
-      b.disabled = true; b.textContent = 'Отправляю…';
-      try {
-        const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: SITE });
-        if (error) throw error;
-        m.style.color = '#6fd98a'; m.textContent = 'Готово. Если такой аккаунт есть, письмо уже в пути. Проверь и «Спам».'; b.textContent = 'Отправлено';
-      } catch (e) { m.style.color = '#ff7a7a'; m.textContent = ru(e.message); b.disabled = false; b.textContent = 'Отправить ссылку'; }
-    };
-  };
+    const o = sheet(), $ = s => o.querySelector(s);
+    const email = $('#rzEmail'), code = $('#rzCode'), p1 = $('#rzP1'), p2 = $('#rzP2'), go = $('#rzGo'), msg = $('#rzMsg'), desc = $('#rzDesc'), back = $('#rzBack');
+    let step = 'email', currentEmail = '', busy = false;
+    email.value = (Q('#authEmail').value || '').trim();
+    const say = (t, ok) => { msg.textContent = t || ''; msg.style.color = ok ? '#70df9a' : '#ff8585'; };
+    const close = () => o.remove();
+    $('#rzClose').onclick = close;
 
-  function newPass() {
-    if (document.getElementById('rsNew')) return;
-    const o = sheet('<div id="rsNew" style="font-size:20px;font-weight:700">Новый пароль</div><input id="rsP1" type="password" autocomplete="new-password" placeholder="Новый пароль (мин. 6)" style="' + field + '"><input id="rsP2" type="password" autocomplete="new-password" placeholder="Повтори пароль" style="' + field + '"><button id="rsSave" style="' + bt + '">Сохранить</button><div id="rsM" style="margin-top:8px;font-size:14px;min-height:18px;color:#ff7a7a"></div>');
-    o.querySelector('#rsSave').onclick = async () => {
-      const p1 = o.querySelector('#rsP1').value, p2 = o.querySelector('#rsP2').value, m = o.querySelector('#rsM');
-      if (p1.length < 6) { m.textContent = 'Минимум 6 символов'; return; }
-      if (p1 !== p2) { m.textContent = 'Пароли не совпадают'; return; }
-      const { error } = await sb.auth.updateUser({ password: p1 });
-      if (error) { m.textContent = ru(error.message); return; }
-      o.remove(); tst('Пароль изменён'); try { history.replaceState(null, '', location.pathname); } catch (e) { }
-    };
-  }
-  try { sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') setTimeout(newPass, 300); }); } catch (e) { }
-  if (/type=recovery/.test(location.hash)) setTimeout(newPass, 1500);
+    function setBusy(v, label) { busy = v; go.disabled = v; go.textContent = label; }
+    function showStep(next) {
+      step = next;
+      email.style.display = next === 'email' ? '' : 'none';
+      code.style.display = next === 'code' ? '' : 'none';
+      p1.style.display = p2.style.display = next === 'password' ? '' : 'none';
+      back.style.display = next === 'email' ? 'none' : '';
+      go.textContent = next === 'email' ? 'Отправить код' : next === 'code' ? 'Подтвердить код' : 'Сохранить пароль';
+      desc.textContent = next === 'email' ? 'Укажи почту аккаунта. Мы отправим шестизначный код.'
+        : next === 'code' ? 'Введи шестизначный код из письма, чтобы подтвердить восстановление.'
+        : 'Придумай новый пароль и повтори его для проверки.';
+      say('');
+    }
+
+    async function sendCode() {
+      const em = email.value.trim();
+      if (!/^\S+@\S+\.\S+$/.test(em)) return say('Введи корректный адрес почты.');
+      setBusy(true, 'Отправляем…');
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(em);
+        if (error) throw error;
+        currentEmail = em;
+        showStep('code');
+        code.value = '';
+        code.focus();
+        say('Если аккаунт с такой почтой существует, код отправлен. Проверь «Входящие» и «Спам».', true);
+      } catch (e) { say(friendly(e.message)); }
+      finally { setBusy(false, step === 'email' ? 'Отправить код' : 'Подтвердить код'); }
+    }
+
+    async function verifyCode() {
+      const token = code.value.replace(/\D/g, '');
+      if (token.length !== 6) return say('Введи все 6 цифр из письма.');
+      setBusy(true, 'Проверяем…');
+      try {
+        const { error } = await sb.auth.verifyOtp({ email: currentEmail, token, type: 'recovery' });
+        if (error) throw error;
+        showStep('password');
+        p1.focus();
+        say('Почта подтверждена. Теперь задай новый пароль.', true);
+      } catch (e) { say(friendly(e.message)); }
+      finally { setBusy(false, step === 'password' ? 'Сохранить пароль' : 'Подтвердить код'); }
+    }
+
+    async function savePassword() {
+      const a = p1.value, b = p2.value;
+      if (a.length < 6) return say('Пароль должен содержать минимум 6 символов.');
+      if (a !== b) return say('Пароли не совпадают.');
+      setBusy(true, 'Сохраняем…');
+      try {
+        const { error } = await sb.auth.updateUser({ password: a });
+        if (error) throw error;
+        close();
+        if (typeof enterApp === 'function') await enterApp();
+        else if (typeof authMsg === 'function') authMsg('Пароль изменён. Теперь войди с новым паролем.', true);
+      } catch (e) { say(friendly(e.message)); setBusy(false, 'Сохранить пароль'); }
+    }
+
+    go.onclick = () => step === 'email' ? sendCode() : step === 'code' ? verifyCode() : savePassword();
+    code.oninput = () => { code.value = code.value.replace(/\D/g, '').slice(0, 6); };
+    email.onkeydown = e => { if (e.key === 'Enter') sendCode(); };
+    code.onkeydown = e => { if (e.key === 'Enter') verifyCode(); };
+    p2.onkeydown = e => { if (e.key === 'Enter') savePassword(); };
+    back.onclick = () => showStep('email');
+    setTimeout(() => (email.value ? email : email).focus(), 50);
+  };
 })();
