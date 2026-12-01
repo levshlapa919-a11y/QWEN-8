@@ -20,7 +20,7 @@
       '#yzAdminV2 .ya-brand{font-weight:900;letter-spacing:.08em;color:#f1d27c}',
       '#yzAdminV2 .ya-sub{font-size:11px;color:#9eb5a3;margin-top:3px}',
       '#yzAdminV2 .ya-close{width:38px;height:38px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff0b;color:#fff;font-size:23px}',
-      '#yzAdminV2 .ya-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:12px 14px;overflow:visible;border-bottom:1px solid #ffffff12}',
+      '#yzAdminV2 .ya-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:12px 14px;overflow:visible;border-bottom:1px solid #ffffff12}',
       '#yzAdminV2 .ya-tab{min-width:0;width:100%;border:1px solid #ffffff1b;border-radius:12px;padding:10px 8px;background:#ffffff08;color:#b9cbbd;font-weight:800;white-space:normal}',
       '#yzAdminV2 .ya-tab.on{background:#e7c56d18;border-color:#e7c56d80;color:#ffe7a2}',
       '#yzAdminV2 .ya-body{padding:15px;overflow:auto;min-height:180px}',
@@ -53,7 +53,7 @@
     if (root) return root;
     styles();
     root = document.createElement('div'); root.id = 'yzAdminV2';
-    root.innerHTML = '<section class="ya-card"><header class="ya-head"><div><div class="ya-brand">' + (isOwner() ? 'YZITK · OWNER' : 'YZITK · ADMIN') + '</div><div class="ya-sub">' + (isOwner() ? 'Панель создателя · полный доступ' : 'Управление мессенджером') + '</div></div><button class="ya-close" type="button" aria-label="Закрыть">×</button></header><nav class="ya-tabs"><button class="ya-tab on" data-tab="users">Пользователи</button><button class="ya-tab" data-tab="chats">Чаты</button><button class="ya-tab" data-tab="premium">Premium</button><button class="ya-tab" data-tab="history">История</button><button class="ya-tab" data-tab="stats">Статистика</button></nav><main class="ya-body" id="yaBody"><div class="ya-loading">Загрузка…</div></main></section>';
+    root.innerHTML = '<section class="ya-card"><header class="ya-head"><div><div class="ya-brand">' + (isOwner() ? 'YZITK · OWNER' : 'YZITK · ADMIN') + '</div><div class="ya-sub">' + (isOwner() ? 'Панель создателя · полный доступ' : 'Управление мессенджером') + '</div></div><button class="ya-close" type="button" aria-label="Закрыть">×</button></header><nav class="ya-tabs"><button class="ya-tab on" data-tab="users">Пользователи</button><button class="ya-tab" data-tab="chats">Чаты</button>' + (isOwner() ? '<button class="ya-tab" data-tab="groups">Группы</button>' : '') + '<button class="ya-tab" data-tab="premium">Premium</button><button class="ya-tab" data-tab="history">История</button><button class="ya-tab" data-tab="stats">Статистика</button></nav><main class="ya-body" id="yaBody"><div class="ya-loading">Загрузка…</div></main></section>';
     document.body.appendChild(root);
     $('.ya-close', root).onclick = close;
     root.addEventListener('click', e => { if (e.target === root) close(); });
@@ -92,6 +92,7 @@
   async function loadTab(tab) {
     if (tab === 'users') return loadUsers();
     if (tab === 'chats') return loadChats();
+    if (tab === 'groups') return loadGroups();
     if (tab === 'premium') return loadPremium();
     if (tab === 'history') return loadHistory();
     if (tab === 'stats') return loadStats();
@@ -135,22 +136,48 @@
       '<div class="ya-meta">ID: ' + esc(u.id) + '</div>' +
       '<label class="ya-meta" for="yaEditUsername">Юзернейм</label><input id="yaEditUsername" maxlength="20" value="' + esc(u.username || '') + '" class="ya-search" style="margin:5px 0 12px">' +
       '<label class="ya-meta" for="yaEditDisplay">Отображаемое имя</label><input id="yaEditDisplay" maxlength="50" value="' + esc(u.display_name || '') + '" class="ya-search" style="margin:5px 0 12px">' +
-      '<div class="ya-meta">Email: ' + esc(u.email || 'не указан') + ' · изменение email из панели не поддерживается</div>' +
+      '<div class="ya-meta">Email аккаунта</div>' + (isOwner() && !protectedUser ? '<input id="yaEditEmail" type="email" maxlength="254" value="' + esc(u.email || '') + '" class="ya-search" style="margin:5px 0 12px"><button class="ya-action gold" data-act="save-email" data-uid="' + esc(uid) + '">Сменить почту</button>' : '<div class="ya-meta">' + esc(u.email || 'не указан') + '</div>') +
       '<div class="ya-meta">Регистрация: ' + (u.created_at ? esc(new Date(u.created_at).toLocaleString('ru-RU')) : 'нет данных') + '</div>' +
       '<div class="ya-actions" style="margin-top:14px">' +
       (protectedUser ? '<span class="ya-note">Изменение защищённого аккаунта недоступно</span>' : '<button class="ya-action gold" data-act="save-profile" data-uid="' + esc(uid) + '">Сохранить данные</button>') +
       (u.email ? '<button class="ya-action" data-act="reset-password" data-uid="' + esc(uid) + '">Отправить сброс пароля</button>' : '') +
+      (isOwner() && !protectedUser ? '<button class="ya-action red" data-act="delete-user" data-uid="' + esc(uid) + '">Полностью удалить аккаунт</button>' : '') +
       '</div>' +
       (isOwner() && !protectedUser ? '<label class="ya-meta" for="yaNewPassword" style="display:block;margin-top:16px">Новый пароль пользователя</label><input id="yaNewPassword" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="Минимум 10 символов" class="ya-search" style="margin:5px 0 10px"><button class="ya-action gold" data-act="set-password" data-uid="' + esc(uid) + '">Задать новый пароль</button>' : '') +
       '<div class="ya-note">Пароль не показывается и не сохраняется в панели. Создатель может задать новый пароль через защищённую серверную функцию; также доступен сброс письмом.</div></div>');
   }
 
   async function handleAction(e) {
+    const groupAction = e.target.closest('[data-gact]'); if (groupAction) { await handleGroupAction(groupAction); return; }
     const back = e.target.closest('[data-back]'); if (back) { loadTab(back.dataset.back); return; }
     const detail = e.target.closest('[data-act="details"]'); if (detail) { showUserDetails(detail.dataset.uid); return; }
+    const groupCard = e.target.closest('[data-group-id]'); if (groupCard) { openGroup(groupCard.dataset.groupId); return; }
     const chat = e.target.closest('[data-chat]'); if (chat) { openChat(chat.dataset.chat); return; }
     const b = e.target.closest('[data-act],[data-premium]'); if (!b || busy) return;
     const uid = b.dataset.uid; if (!uid) return;
+    if (b.dataset.act === 'save-email') {
+      if (!isOwner()) { say('Только создатель может менять почту', 'red'); return; }
+      const email = ($('#yaEditEmail', root).value || '').trim().toLowerCase();
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { say('Введите корректный email', 'red'); return; }
+      if (!window.confirm('Изменить email этого аккаунта на ' + email + '?')) return;
+      b.disabled = true;
+      const result = await db().functions.invoke('owner-manage-accounts', { body: { action: 'set-email', user_id: uid, email } });
+      if (result.error || !result.data || result.data.ok !== true) { say('Не удалось сменить почту: ' + ((result.data && result.data.error) || (result.error && result.error.message) || 'ошибка сервера'), 'red'); b.disabled = false; return; }
+      say('Почта аккаунта изменена');
+      await loadUsers();
+      return;
+    }
+    if (b.dataset.act === 'delete-user') {
+      if (!isOwner()) { say('Только создатель может удалять аккаунты', 'red'); return; }
+      const typed = window.prompt('Полностью удалить аккаунт вместе с профилем и связанными данными? Для подтверждения введи DELETE.');
+      if (typed !== 'DELETE') { say('Удаление отменено'); return; }
+      b.disabled = true;
+      const result = await db().functions.invoke('owner-manage-accounts', { body: { action: 'delete-user', user_id: uid } });
+      if (result.error || !result.data || result.data.ok !== true) { say('Не удалось удалить аккаунт: ' + ((result.data && result.data.error) || (result.error && result.error.message) || 'ошибка сервера'), 'red'); b.disabled = false; return; }
+      say('Аккаунт полностью удалён');
+      await loadUsers();
+      return;
+    }
     if (b.dataset.act === 'reset-password') {
       const u = users.find(x => x.id === uid);
       if (!u || !u.email) { say('У пользователя нет email', 'red'); return; }
@@ -207,6 +234,61 @@
       say('Изменения сохранены');
       await loadTab(currentTab);
     } catch (err) { say('Ошибка: ' + (err.message || err), 'red'); b.disabled = false; }
+    finally { busy = false; }
+  }
+
+
+  async function loadGroups() {
+    if (!isOwner()) { body('<div class="ya-empty">Раздел доступен только создателю</div>'); return; }
+    body('<div class="ya-loading">Загружаем группы…</div>');
+    const r = await db().from('chats').select('id,name,description,created_at,chat_members(user_id)').eq('type','group').order('created_at',{ascending:false}).limit(300);
+    if (r.error) { body('<div class="ya-empty">Ошибка загрузки групп: ' + esc(r.error.message) + '</div>'); return; }
+    body('<div class="ya-note">Полное управление группами: название, описание, участники и администраторы. Действия доступны только создателю.</div>' +
+      (r.data || []).map(g => '<button class="ya-row" style="width:100%;text-align:left;color:inherit" data-group-id="' + esc(g.id) + '"><div class="ya-info"><div class="ya-name">' + esc(g.name || 'Группа без названия') + '</div><div class="ya-meta">' + (g.chat_members || []).length + ' участников · ' + esc(g.description || 'Без описания') + '</div></div><span class="ya-tag">Управлять</span></button>').join('') || '<div class="ya-empty">Групп пока нет</div>');
+  }
+
+  async function openGroup(id) {
+    body('<div class="ya-loading">Загружаем управление группой…</div>');
+    const [g,m,a] = await Promise.all([
+      db().from('chats').select('id,name,description').eq('id',id).eq('type','group').maybeSingle(),
+      db().from('chat_members').select('user_id,profiles(username,display_name)').eq('chat_id',id),
+      db().from('group_admins').select('user_id').eq('chat_id',id)
+    ]);
+    if (g.error || m.error || a.error || !g.data) { body('<button class="ya-action" data-back="groups">← К группам</button><div class="ya-empty">Ошибка: ' + esc((g.error || m.error || a.error || {}).message || 'Группа не найдена') + '</div>'); return; }
+    const admins = new Set((a.data || []).map(x => x.user_id));
+    body('<button class="ya-action" data-back="groups">← К группам</button><div class="ya-row" style="display:block"><div class="ya-name">Настройки группы</div><label class="ya-meta" for="yaGroupName">Название</label><input id="yaGroupName" maxlength="80" class="ya-search" value="' + esc(g.data.name || '') + '"><label class="ya-meta" for="yaGroupDescription">Описание</label><textarea id="yaGroupDescription" maxlength="500" class="ya-search" rows="3">' + esc(g.data.description || '') + '</textarea><button class="ya-action gold" data-gact="rename" data-chat-id="' + esc(id) + '">Сохранить группу</button> <button class="ya-action red" data-gact="delete-group" data-chat-id="' + esc(id) + '">Удалить группу</button></div>' +
+      '<div class="ya-row" style="display:block"><div class="ya-name">Добавить участника</div><input id="yaGroupAddUser" class="ya-search" placeholder="Точный @username"><button class="ya-action gold" data-gact="add-member" data-chat-id="' + esc(id) + '">Добавить</button></div><div class="ya-name" style="margin:14px 3px">Участники (' + (m.data || []).length + ')</div>' +
+      (m.data || []).map(x => '<article class="ya-row"><div class="ya-info"><div class="ya-name">' + esc((x.profiles && (x.profiles.display_name || x.profiles.username)) || x.user_id) + '</div><div class="ya-meta">@' + esc((x.profiles && x.profiles.username) || '—') + '</div><div class="ya-tags">' + (admins.has(x.user_id) ? '<span class="ya-tag gold">Администратор группы</span>' : '<span class="ya-tag">Участник</span>') + '</div></div><div class="ya-actions"><button class="ya-action gold" data-gact="set-group-admin" data-value="' + (!admins.has(x.user_id)) + '" data-chat-id="' + esc(id) + '" data-uid="' + esc(x.user_id) + '">' + (admins.has(x.user_id) ? 'Снять админа' : 'Выдать админа') + '</button><button class="ya-action red" data-gact="remove-member" data-chat-id="' + esc(id) + '" data-uid="' + esc(x.user_id) + '">Удалить</button></div></article>').join('') || '<div class="ya-empty">В группе пока нет участников</div>');
+  }
+
+  async function handleGroupAction(b) {
+    if (!isOwner()) { say('Только создатель может управлять группами', 'red'); return; }
+    if (busy) return;
+    const chatId = b.dataset.chatId;
+    const action = b.dataset.gact;
+    const payload = { action, chat_id: chatId };
+    if (action === 'rename') {
+      payload.name = ($('#yaGroupName', root).value || '').trim();
+      payload.description = ($('#yaGroupDescription', root).value || '').trim();
+    } else if (action === 'add-member') {
+      const username = ($('#yaGroupAddUser', root).value || '').trim().replace(/^@/,'');
+      if (!username) { say('Введи юзернейм', 'red'); return; }
+      const found = await db().from('profiles').select('id').eq('username', username).maybeSingle();
+      if (found.error || !found.data) { say('Пользователь не найден', 'red'); return; }
+      payload.user_id = found.data.id;
+    } else if (action === 'remove-member' || action === 'set-group-admin') {
+      payload.user_id = b.dataset.uid;
+      if (action === 'set-group-admin') payload.name = b.dataset.value;
+    }
+    if (action === 'delete-group' && !window.confirm('Удалить группу и всю её переписку? Это действие необратимо.')) return;
+    if (action === 'remove-member' && !window.confirm('Удалить пользователя из группы?')) return;
+    busy = true; b.disabled = true;
+    try {
+      const result = await db().functions.invoke('owner-manage-groups', { body: payload });
+      if (result.error || !result.data || result.data.ok !== true) throw new Error((result.data && result.data.error) || (result.error && result.error.message) || 'Ошибка сервера');
+      say('Изменения группы сохранены');
+      if (action === 'delete-group') await loadGroups(); else await openGroup(chatId);
+    } catch (e) { say('Ошибка: ' + (e.message || e), 'red'); b.disabled = false; }
     finally { busy = false; }
   }
 
