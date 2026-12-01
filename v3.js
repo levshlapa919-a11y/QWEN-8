@@ -39,7 +39,11 @@
     ['night', 'Ночь', 'linear-gradient(180deg,#05060f,#141a3a)'],
     ['forest', 'Лес', 'linear-gradient(160deg,#04180c,#0f5132 60%,#9be15d)'],
     ['dots', 'Точки', 'radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--neon) 35%,transparent) 1.4px,transparent 1.6px) 0 0/22px 22px,var(--bg)'],
-    ['grid', 'Сетка', 'linear-gradient(color-mix(in srgb,var(--neon) 12%,transparent) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,color-mix(in srgb,var(--neon) 12%,transparent) 1px,transparent 1px) 0 0/28px 28px,var(--bg)']
+    ['grid', 'Сетка', 'linear-gradient(color-mix(in srgb,var(--neon) 12%,transparent) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,color-mix(in srgb,var(--neon) 12%,transparent) 1px,transparent 1px) 0 0/28px 28px,var(--bg)'],
+    ['aurora-live', 'Живая аврора', 'linear-gradient(125deg,#061b24,#123d46,#183b2c,#392d54,#061b24)'],
+    ['ocean-live', 'Живой океан', 'linear-gradient(125deg,#03152e,#075b75,#12a6a0,#062a51,#03152e)'],
+    ['sunset-live', 'Живой закат', 'linear-gradient(125deg,#35104d,#a53d68,#ef8750,#54244f,#35104d)'],
+    ['matrix-live', 'Живая матрица', 'linear-gradient(125deg,#020b08,#063b20,#0b7040,#031b12,#020b08)']
   ];
   const DEF = { font: 'Manrope', size: null, accent: '', bub: 'round', wall: 'none', wallImg: '', rx: ['❤️', '👍', '😂', '🔥', '😮', '😢'] };
   let CUST = Object.assign({}, DEF);
@@ -76,6 +80,89 @@
     if (CUST.wall === 'img' && CUST.wallImg) { b.dataset.wall = 'img'; st.setProperty('--wall', `linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url("${CUST.wallImg}")`); }
     else if (w && w[2]) { b.dataset.wall = w[0]; st.setProperty('--wall', w[2]); }
     else { delete b.dataset.wall; st.removeProperty('--wall'); }
+    if (CUST.wall && CUST.wall.endsWith('-live')) b.dataset.liveWall = CUST.wall;
+    else delete b.dataset.liveWall;
+  }
+
+
+  /* ================= СТАТИСТИКА ПЕРЕПИСКИ ================= */
+  function statsStyles() {
+    if (Q('#yzStatsStyles')) return;
+    const s = document.createElement('style'); s.id = 'yzStatsStyles';
+    s.textContent = `
+      .yz-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+      .yz-stat-card{padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--p2);min-width:0}
+      .yz-stat-num{font:800 22px var(--disp);color:var(--neon);overflow-wrap:anywhere}
+      .yz-stat-cap{font-size:11px;color:var(--mut);margin-top:4px}
+      .yz-stat-title{font:800 12px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:16px 0 8px}
+      .yz-stat-row{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px}
+      .yz-stat-name{width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+      .yz-stat-track{height:9px;border-radius:99px;background:var(--p3);flex:1;overflow:hidden}
+      .yz-stat-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--neon),var(--gold))}
+      .yz-stat-val{font:700 11px var(--mono);color:var(--mut);width:34px;text-align:right}
+      .yz-stat-foot{font-size:11px;color:var(--mut2);line-height:1.5;margin-top:12px}
+      .yz-stats-loading{padding:28px;text-align:center;color:var(--mut)}
+    `;
+    document.head.appendChild(s);
+  }
+  async function showChatStats() {
+    if (!window.sb || !window.ME || !window.CURRENT) return;
+    const chatId = window.CURRENT;
+    const chat = (window.CHATS || []).find(c => c.id === chatId);
+    if (!chat) return;
+    statsStyles();
+    const ov = document.createElement('div'); ov.className = 'overlay open'; ov.id = 'yzStatsOverlay';
+    ov.innerHTML = '<div class="modal wide"><div class="m-head"><div class="m-title">📊 Статистика переписки</div><button class="icon-btn" data-stats-close>✕</button></div><div class="yz-stats-loading">Считаю сообщения…</div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-stats-close]')) ov.remove(); });
+    try {
+      const all = []; let from = 0, pageSize = 1000, more = true;
+      while (more) {
+        const { data, error } = await sb.from('messages').select('id,sender_id,content,created_at').eq('chat_id', chatId).order('created_at', { ascending: true }).range(from, from + pageSize - 1);
+        if (error) throw error;
+        const batch = data || []; all.push(...batch); more = batch.length === pageSize; from += pageSize;
+        if (all.length >= 20000) { more = false; }
+      }
+      if (!document.body.contains(ov)) return;
+      const total = all.length, now = Date.now(), day = 86400000;
+      const last7 = Array.from({length:7},(_,i)=>{const d=new Date(now-(6-i)*day);return {key:d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'}),start:new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),count:0};});
+      const people = new Map(), media = {photo:0,video:0,voice:0,file:0}, hour = Array(24).fill(0);
+      all.forEach(m=>{
+        const p=(window.PROFILES||{})[m.sender_id]||((chat.members||[]).find(x=>x.id===m.sender_id))||{};
+        const name=m.sender_id===ME.id?'Вы':(p.display_name||p.username||'Участник');
+        people.set(name,(people.get(name)||0)+1);
+        const t=Date.parse(m.created_at); if(Number.isFinite(t)){const d=new Date(t);hour[d.getHours()]++;const bucket=last7.find(x=>t>=x.start&&t<x.start+day);if(bucket)bucket.count++;}
+        const c=String(m.content||'');
+        if(/^\s*(?:\[?media:)?(?:image|img):/i.test(c))media.photo++;
+        else if(/^\s*(?:\[?media:)?video:/i.test(c))media.video++;
+        else if(/^\s*(?:\[?media:)?(?:audio|voice):/i.test(c))media.voice++;
+        else if(/^\s*(?:\[?media:)?file:/i.test(c))media.file++;
+      });
+      const top=[...people.entries()].sort((a,b)=>b[1]-a[1]);
+      const max=Math.max(1,...last7.map(x=>x.count));
+      const bars=last7.map(x=>'<div class="yz-stat-row"><span class="yz-stat-name">'+E(x.key)+'</span><div class="yz-stat-track"><div class="yz-stat-fill" style="width:'+(x.count/max*100)+'%"></div></div><span class="yz-stat-val">'+x.count+'</span></div>').join('');
+      const topHtml=top.map(([n,v])=>'<div class="yz-stat-row"><span class="yz-stat-name">'+E(n)+'</span><div class="yz-stat-track"><div class="yz-stat-fill" style="width:'+(v/Math.max(1,total)*100)+'%"></div></div><span class="yz-stat-val">'+v+'</span></div>').join('');
+      const med=Object.values(media).reduce((a,b)=>a+b,0);
+      const peak=hour.indexOf(Math.max(...hour));
+      const first=all[0]?.created_at?new Date(all[0].created_at).toLocaleDateString('ru-RU'):'—';
+      const last=all.at(-1)?.created_at?new Date(all.at(-1).created_at).toLocaleDateString('ru-RU'):'—';
+      ov.querySelector('.modal').innerHTML='<div class="m-head"><div class="m-title">📊 Статистика переписки</div><button class="icon-btn" data-stats-close>✕</button></div>'+
+        '<div style="color:var(--mut);font-size:12px">'+E(chat.name||((chat.members||[]).map(x=>x.display_name||x.username).join(' и ')))+'</div>'+
+        '<div class="yz-stat-grid"><div class="yz-stat-card"><div class="yz-stat-num">'+total.toLocaleString('ru-RU')+'</div><div class="yz-stat-cap">Всего сообщений</div></div><div class="yz-stat-card"><div class="yz-stat-num">'+(people.size)+'</div><div class="yz-stat-cap">Участников писали</div></div><div class="yz-stat-card"><div class="yz-stat-num">'+med+'</div><div class="yz-stat-cap">Медиафайлов</div></div><div class="yz-stat-card"><div class="yz-stat-num">'+(total?String(peak).padStart(2,'0')+':00':'—')+'</div><div class="yz-stat-cap">Самый активный час</div></div></div>'+
+        '<div class="yz-stat-title">Сообщения за 7 дней</div>'+(total?bars:'<div class="yz-stat-foot">Пока нет сообщений</div>')+
+        '<div class="yz-stat-title">Активность участников</div>'+(topHtml||'<div class="yz-stat-foot">Нет данных</div>')+
+        '<div class="yz-stat-title">Медиа</div><div style="font-size:13px;line-height:1.9">📷 Фото: '+media.photo+' · 🎬 Видео: '+media.video+'<br>🎤 Аудио: '+media.voice+' · 📎 Файлы: '+media.file+'</div>'+
+        '<div class="yz-stat-foot">Период переписки: '+first+' — '+last+(total>=20000?' · Для очень больших чатов показаны последние 20 000 сообщений':'')+'. Данные загружены из истории чата.</div>';
+    } catch (err) {
+      const body=ov.querySelector('.modal'); if(body) body.innerHTML='<div class="m-head"><div class="m-title">Статистика переписки</div><button class="icon-btn" data-stats-close>✕</button></div><div class="yz-stats-loading">Не удалось загрузить статистику: '+E(err.message||err)+'</div>';
+    }
+  }
+  function installStatsMenu() {
+    const menu=Q('#chatMenu'); if(!menu||menu.dataset.statsHook)return; menu.dataset.statsHook='1';
+    const add=()=>{if(!Q('[data-act="stats"]',menu)){const b=document.createElement('button');b.className='menu-i';b.dataset.act='stats';b.textContent='📊 Статистика переписки';menu.prepend(b);}};
+    new MutationObserver(add).observe(menu,{childList:true});
+    add();
+    document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="stats"]');if(!b)return;e.preventDefault();e.stopPropagation();menu.classList.remove('open');showChatStats();},true);
   }
 
   const EMOJI = '😀😃😄😁😆😅😂🤣🥲😊😇🙂😉😍🥰😘😋😛😜🤪😎🤩🥳😏😒😞😔😢😭😤😡🤬🤯😳🥵🥶😱😨🤗🤔🤫🙄😴🤤😷🤒🤡👻💀👽🤖💩🙈🙉🙊❤️🧡💛💚💙💜🖤🤍💔❣️💕💯💥🔥✨⭐🌈☀️🌙⚡❄️👍👎👌✌️🤞🤟🤘👏🙌🙏💪👀🧠🎉🎁🏆🥇🎮🎧🎵🍕🍔🍟🍺🍷☕🍀🌹'.match(/\p{Extended_Pictographic}️?(‍\p{Extended_Pictographic}️?)*/gu) || [];
@@ -96,6 +183,8 @@
       <div class="cz-lbl">Форма сообщений</div><div class="cz-opts" id="czBub">${bub}</div>
       <div class="cz-lbl">Фон чата</div><div class="cz-wall" id="czWall">${walls}</div>
       <input type="file" id="czWallFile" accept="image/*" class="hidden">
+      <div class="cz-lbl">Живые темы — анимированный фон чата</div>
+      <div class="cz-live-note">Фон плавно переливается во время переписки. Настройка действует только у тебя.</div>
       <div class="cz-lbl">Быстрые реакции (нажми — убрать)</div>
       <div class="cz-rx" id="czRx"></div>
       <div class="cz-row"><input class="inp" id="czRxIn" placeholder="Добавить эмодзи 😎" maxlength="12"><button class="btn primary" id="czRxAdd" style="padding:0 18px">＋</button></div>
