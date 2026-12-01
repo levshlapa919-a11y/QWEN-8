@@ -1081,5 +1081,37 @@ d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;
  sync();
 })();
 </script>
+
+<script>
+/* Убираем лишние пункты из интерфейса: YZITK Moments и приглашение в профиль */
+(function(){
+  const norm = s => (s || '').toLocaleLowerCase('ru').replace(/[ё]/g,'е').replace(/\\s+/g,' ').trim();
+  const matches = el => {
+    const t = norm(el.innerText || el.textContent);
+    return (t.includes('момент') && (t.includes('yzitk') || t.includes('узитк') || t === 'moments' || t === 'моментс')) ||
+      t === 'пригласить в профиль' || t.includes('пригласить в профиль');
+  };
+  function clean(root){
+    (root || document).querySelectorAll('button,a,[role="button"],.nav-item,.menu-item,.tab,.action').forEach(el=>{
+      if(!matches(el)) return;
+      const text=norm(el.innerText || el.textContent);
+      if(text.length > 90) return;
+      const target=el.closest('button,a,[role="button"],.nav-item,.menu-item,.action') || el;
+      target.style.setProperty('display','none','important');
+      target.setAttribute('aria-hidden','true');
+    });
+  }
+  clean();
+  const observer=new MutationObserver(records=>records.forEach(r=>{
+    r.addedNodes.forEach(n=>{if(n.nodeType===1)clean(n);});
+    if(r.target && r.target.nodeType===1)clean(r.target);
+  }));
+  observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+  setTimeout(()=>clean(),500);
+  setTimeout(()=>clean(),1500);
+  setTimeout(()=>clean(),3500);
+})();
+</script>
+
 </body>
 </html>
