@@ -250,7 +250,7 @@
       } else if (p.t === 'screen-answer') {
         if (window.YZITKNative) window.YZITKNative.answer(p.sdp && p.sdp.sdp ? p.sdp.sdp : p.sdp);
       } else if (p.t === 'screen-ice') {
-        if (window.YZITKNative) window.YZITKNative.ice(p.candidate || p.c, (p.candidate || p.c).sdpMid || '0', (p.candidate || p.c).sdpMLineIndex || 0);
+        if (window.YZITKNative) { const ice = p.candidate || p.c; window.YZITKNative.ice(ice.candidate, ice.sdpMid || '0', ice.sdpMLineIndex || 0); }
       } else if (p.t === 'reaction' && typeof p.emoji === 'string' && ['❤️','😂','💩','🔥','👏','🤡'].includes(p.emoji)) {
         showReaction(p.emoji);
       } else if (p.t === 'hangup') {
