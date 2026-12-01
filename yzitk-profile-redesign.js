@@ -15,11 +15,11 @@
   if(!saveButton)saveButton=$('#pfSave',panel);
   if(avatarButton&&avatarButton.parentNode!==avatar){avatar.replaceChildren();avatar.appendChild(avatarButton);avatarButton.setAttribute('aria-label','Изменить аватар');}
   const kicker=$('.yzgp-profile-kicker',summary);
-  if(kicker)kicker.innerHTML='<span class="yzitk-kicker-dot"></span> ЛИЧНЫЙ ПРОФИЛЬ <span class="yzitk-kicker-tag">YZITK</span>';
+  if(kicker&&kicker.dataset.yzitkStyled!=='1'){kicker.innerHTML='<span class="yzitk-kicker-dot"></span> ЛИЧНЫЙ ПРОФИЛЬ <span class="yzitk-kicker-tag">YZITK</span>';kicker.dataset.yzitkStyled='1';}
   const chips=$('.yzgp-profile-chips',summary);
-  if(chips)chips.innerHTML='<span>✦ PERSONAL SPACE</span><span>◈ CUSTOM PROFILE</span>';
+  if(chips&&chips.dataset.yzitkStyled!=='1'){chips.innerHTML='<span>✦ PERSONAL SPACE</span><span>◈ CUSTOM PROFILE</span>';chips.dataset.yzitkStyled='1';}
   const edit=$('#yzgpOpenEditor',summary);
-  if(edit){edit.innerHTML='<span>✦</span> Настроить оформление <b>↗</b>';edit.classList.add('yzitk-main-edit');}
+  if(edit){if(edit.dataset.yzitkStyled!=='1'){edit.innerHTML='<span>✦</span> Настроить оформление <b>↗</b>';edit.dataset.yzitkStyled='1';}edit.classList.add('yzitk-main-edit');}
   let details=$('#yzitkProfileData',summary);
   if(!details){details=document.createElement('details');details.id='yzitkProfileData';details.className='yzitk-profile-data';details.innerHTML='<summary><span><b>Данные аккаунта</b><small>Имя, юзернейм, описание и аватар</small></span><i>⌄</i></summary><div class="yzitk-profile-data-body"></div>';summary.appendChild(details);}
   const body=$('.yzitk-profile-data-body',details);
