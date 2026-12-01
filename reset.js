@@ -27,9 +27,9 @@
     o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:20px';
     o.innerHTML = '<div style="width:100%;max-width:390px;background:var(--p1,#171a21);color:var(--tx,#fff);border-radius:18px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5)">' +
       '<div style="font-size:20px;font-weight:800">Восстановление пароля</div>' +
-      '<div id="rzDesc" style="opacity:.72;margin-top:6px;font-size:14px;line-height:1.45">Укажи почту аккаунта. Мы отправим шестизначный код.</div>' +
+      '<div id="rzDesc" style="opacity:.72;margin-top:6px;font-size:14px;line-height:1.45">Укажи почту аккаунта. Мы отправим восьмизначный код.</div>' +
       '<input id="rzEmail" type="email" autocomplete="email" placeholder="Почта" style="' + field + '">' +
-      '<input id="rzCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Код из письма" style="' + field + ';display:none;text-align:center;letter-spacing:7px;font-size:22px">' +
+      '<input id="rzCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Код из письма" style="' + field + ';display:none;text-align:center;letter-spacing:7px;font-size:22px">' +
       '<input id="rzP1" type="password" autocomplete="new-password" minlength="6" placeholder="Новый пароль (минимум 6 символов)" style="' + field + ';display:none">' +
       '<input id="rzP2" type="password" autocomplete="new-password" minlength="6" placeholder="Повтори новый пароль" style="' + field + ';display:none">' +
       '<div id="rzMsg" aria-live="polite" style="min-height:20px;margin-top:9px;font-size:13px"></div>' +
@@ -57,8 +57,8 @@
       p1.style.display = p2.style.display = next === 'password' ? '' : 'none';
       back.style.display = next === 'email' ? 'none' : '';
       go.textContent = next === 'email' ? 'Отправить код' : next === 'code' ? 'Подтвердить код' : 'Сохранить пароль';
-      desc.textContent = next === 'email' ? 'Укажи почту аккаунта. Мы отправим шестизначный код.'
-        : next === 'code' ? 'Введи шестизначный код из письма, чтобы подтвердить восстановление.'
+      desc.textContent = next === 'email' ? 'Укажи почту аккаунта. Мы отправим восьмизначный код.'
+        : next === 'code' ? 'Введи восьмизначный код из письма, чтобы подтвердить восстановление.'
         : 'Придумай новый пароль и повтори его для проверки.';
       say('');
     }
@@ -81,7 +81,7 @@
 
     async function verifyCode() {
       const token = code.value.replace(/\D/g, '');
-      if (token.length !== 6) return say('Введи все 6 цифр из письма.');
+      if (token.length !== 8) return say('Введи все 8 цифр из письма.');
       setBusy(true, 'Проверяем…');
       try {
         const { error } = await sb.auth.verifyOtp({ email: currentEmail, token, type: 'recovery' });
@@ -108,7 +108,7 @@
     }
 
     go.onclick = () => step === 'email' ? sendCode() : step === 'code' ? verifyCode() : savePassword();
-    code.oninput = () => { code.value = code.value.replace(/\D/g, '').slice(0, 6); };
+    code.oninput = () => { code.value = code.value.replace(/\D/g, '').slice(0, 8); };
     email.onkeydown = e => { if (e.key === 'Enter') sendCode(); };
     code.onkeydown = e => { if (e.key === 'Enter') verifyCode(); };
     p2.onkeydown = e => { if (e.key === 'Enter') savePassword(); };
