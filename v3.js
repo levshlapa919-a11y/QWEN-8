@@ -734,6 +734,7 @@
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.theme-opt') && CUST.accent) { CUST.accent = ''; saveCust(); applyCust(); QA('#czAcc button').forEach(x => x.classList.remove('on')); } }, true);
   applyCust();
   injectSettings();
+  installStatsMenu();
   addStickerInput();
   let booted = false;
   function boot() {
