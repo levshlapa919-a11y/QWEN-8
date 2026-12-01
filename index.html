@@ -792,7 +792,7 @@ $('#banScreen').addEventListener('pointerdown',()=>{
   if(v&&v.paused){v.play().then(()=>{screamReady=true;}).catch(()=>{});}
   else if(!v&&screamAudio)screamAudio.play().catch(()=>{});
 });
-$('#bsLogoutReal').onclick=async(e)=>{e.stopPropagation();try{await sb.auth.signOut();}catch{}location.reload();};
+const oldBanLogout=$('#bsLogoutReal');if(oldBanLogout)oldBanLogout.onclick=async(e)=>{e.stopPropagation();try{await sb.auth.signOut();}catch{}location.reload();};
 
 function showUpdateScreen(){$('#updateScreen').classList.add('show');}
 function hideUpdateScreen(){$('#updateScreen').classList.remove('show');}
