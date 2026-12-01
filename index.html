@@ -1148,9 +1148,16 @@ d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;
 (function(){
  const app=document.getElementById('app'),btn=document.getElementById('sideCollapse');
  if(!app||!btn)return;
+ const side=app.querySelector('.side');
+ function mount(){
+  const actions=side&&side.querySelector('#s2Top .tb');
+  if(actions&&btn.parentNode!==actions)actions.insertBefore(btn,actions.querySelector('#s2Plus'));
+ }
  try{if(localStorage.getItem('yzitk-side-collapsed')==='1')app.classList.add('side-collapsed')}catch(e){}
- function sync(){const c=app.classList.contains('side-collapsed');btn.setAttribute('aria-expanded',String(!c));btn.setAttribute('aria-label',c?'Показать кнопки':'Свернуть меню');btn.title=c?'Показать кнопки':'Свернуть меню';}
+ function sync(){const c=app.classList.contains('side-collapsed');btn.setAttribute('aria-expanded',String(!c));btn.setAttribute('aria-label',c?'Показать полный список':'Свернуть меню');btn.title=c?'Показать полный список':'Свернуть меню';}
  btn.addEventListener('click',function(){app.classList.toggle('side-collapsed');try{localStorage.setItem('yzitk-side-collapsed',app.classList.contains('side-collapsed')?'1':'0')}catch(e){}sync()});
+ mount();
+ if(side&&window.MutationObserver){const mo=new MutationObserver(mount);mo.observe(side,{childList:true,subtree:true});}
  sync();
 })();
 </script>
