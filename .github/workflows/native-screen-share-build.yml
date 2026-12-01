@@ -1,5 +1,7 @@
 name: Native screen share Android compile check
 on:
+  push:
+    branches: [native-screen-share]
   pull_request:
     branches: [main]
     paths:
