@@ -50,7 +50,9 @@ public class ScreenShareService extends Service {
                 .setVideoDecoderFactory(new DefaultVideoDecoderFactory(EglBase.create().getEglBaseContext())).createPeerConnectionFactory();
             List<PeerConnection.IceServer> ice=Arrays.asList(
                 PeerConnection.IceServer.builder("stun:stun.l.google.com:19302").createIceServer(),
-                PeerConnection.IceServer.builder("stun:stun.cloudflare.com:3478").createIceServer());
+                PeerConnection.IceServer.builder("stun:stun.cloudflare.com:3478").createIceServer(),
+                PeerConnection.IceServer.builder("turn:openrelay.metered.ca:80").setUsername("openrelayproject").setPassword("openrelayproject").createIceServer(),
+                PeerConnection.IceServer.builder("turn:openrelay.metered.ca:443").setUsername("openrelayproject").setPassword("openrelayproject").createIceServer());
             PeerConnection.RTCConfiguration cfg=new PeerConnection.RTCConfiguration(ice);
             peer=factory.createPeerConnection(cfg,new PeerConnection.Observer() {
                 public void onSignalingChange(PeerConnection.SignalingState s) {}
@@ -69,7 +71,7 @@ public class ScreenShareService extends Service {
             if(peer==null) throw new IllegalStateException("PeerConnection unavailable");
             videoSource=factory.createVideoSource(true);
             textureHelper=SurfaceTextureHelper.create("YZITK-ScreenCapture",EglBase.create().getEglBaseContext());
-            capturer=new ScreenCapturerAndroid(data,new MediaProjection.Callback(){ @Override public void onStop(){ stopCapture(); }});
+            capturer=new ScreenCapturerAndroid(data,new MediaProjection.Callback(){ @Override public void onStop(){ stopCapture(); stopSelf(); }});
             capturer.initialize(textureHelper,getApplicationContext(),videoSource.getCapturerObserver());
             capturer.startCapture(1280,720,15);
             videoTrack=factory.createVideoTrack("yzitk-screen",videoSource);
