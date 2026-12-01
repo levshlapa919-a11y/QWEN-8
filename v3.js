@@ -171,7 +171,7 @@
     const fonts = FONTS.map(f => `<button data-f="${E(f[0])}" class="${CUST.font === f[0] ? 'on' : ''}" style="font-family:${f[1]}">${E(f[0])}</button>`).join('');
     const sw = ACCENTS.map(c => `<button data-c="${c}" style="background:${c}" class="${CUST.accent === c ? 'on' : ''}"></button>`).join('');
     const bub = [['round', 'Круглые'], ['soft', 'Мягкие'], ['sharp', 'Острые'], ['flat', 'Плоские']].map(b => `<button data-b="${b[0]}" class="${CUST.bub === b[0] ? 'on' : ''}">${b[1]}</button>`).join('');
-    const walls = WALLS.map(w => `<button data-w="${w[0]}" class="${CUST.wall === w[0] ? 'on' : ''}" style="background:${w[2] || 'var(--p3)'}">${w[0] === 'none' ? 'Без' : ''}</button>`).join('') +
+    const walls = WALLS.map(w => `<button data-w="${w[0]}" class="${CUST.wall === w[0] ? 'on' : ''}" style="background:${w[2] || 'var(--p3)'}">${E(w[1])}</button>`).join('') +
       `<button data-w="img" class="${CUST.wall === 'img' ? 'on' : ''}" style="background:var(--p3)">📷 Своё</button>`;
     const el = document.createElement('div'); el.className = 'settings-section'; el.id = 'czSection';
     el.innerHTML = `<div class="settings-label">✨ Кастомизация</div>
