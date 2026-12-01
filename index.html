@@ -1068,7 +1068,7 @@ d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;
 <script src="bridge.js?v=16"></script>
 <script src="bridge-call.js?v=2"></script>
 <script src="platform.js?v=15"></script>
-<script src="admin-panel.js?v=4"></script>
+<script src="admin-panel.js?v=5"></script>
 <script src="visual-upgrade.js?v=3"></script>
 <script src="glass-profile.js?v=5"></script>\n<script src="yzitk-studio.js?v=1"></script>
 <script>
@@ -1083,33 +1083,31 @@ d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;
 </script>
 
 <script>
-/* Убираем лишние пункты из интерфейса: YZITK Moments и приглашение в профиль */
+/* Полностью удаляем пункты приглашения друзей и YZITK Moments из интерфейса */
 (function(){
   const norm = s => (s || '').toLocaleLowerCase('ru').replace(/[ё]/g,'е').replace(/\\s+/g,' ').trim();
-  const matches = el => {
+  function shouldRemove(el){
     const t = norm(el.innerText || el.textContent);
-    return (t.includes('момент') && (t.includes('yzitk') || t.includes('узитк') || t === 'moments' || t === 'моментс')) ||
-      t === 'пригласить в профиль' || t.includes('пригласить в профиль');
-  };
+    if (!t || t.length > 100) return false;
+    const invite = (t.includes('приглас') && t.includes('друз')) || (t.includes('invite') && t.includes('friend'));
+    const moments = t.includes('моментс') || t.includes('yzitk moments') || t === 'moments' || t === 'момент';
+    return invite || moments;
+  }
   function clean(root){
-    (root || document).querySelectorAll('button,a,[role="button"],.nav-item,.menu-item,.tab,.action').forEach(el=>{
-      if(!matches(el)) return;
-      const text=norm(el.innerText || el.textContent);
-      if(text.length > 90) return;
-      const target=el.closest('button,a,[role="button"],.nav-item,.menu-item,.action') || el;
-      target.style.setProperty('display','none','important');
-      target.setAttribute('aria-hidden','true');
+    const scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll('button,a,[role="button"],.nav-item,.menu-item,.tab,.action,[data-action]').forEach(el=>{
+      if(!shouldRemove(el)) return;
+      const target = el.closest('button,a,[role="button"],.nav-item,.menu-item,.action,[data-action]') || el;
+      target.remove();
     });
   }
   clean();
-  const observer=new MutationObserver(records=>records.forEach(r=>{
-    r.addedNodes.forEach(n=>{if(n.nodeType===1)clean(n);});
-    if(r.target && r.target.nodeType===1)clean(r.target);
+  const observer = new MutationObserver(records => records.forEach(r => {
+    r.addedNodes.forEach(n => { if(n.nodeType === 1) clean(n); });
+    if(r.target && r.target.nodeType === 1) clean(r.target);
   }));
   observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
-  setTimeout(()=>clean(),500);
-  setTimeout(()=>clean(),1500);
-  setTimeout(()=>clean(),3500);
+  document.addEventListener('DOMContentLoaded',clean,{once:true});
 })();
 </script>
 
