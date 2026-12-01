@@ -106,9 +106,9 @@
     document.head.appendChild(s);
   }
   async function showChatStats() {
-    if (!window.sb || !window.ME || !window.CURRENT) return;
-    const chatId = window.CURRENT;
-    const chat = (window.CHATS || []).find(c => c.id === chatId);
+    if (typeof sb === 'undefined' || !ME || !CURRENT) return;
+    const chatId = CURRENT;
+    const chat = CHATS.find(c => c.id === chatId);
     if (!chat) return;
     statsStyles();
     const ov = document.createElement('div'); ov.className = 'overlay open'; ov.id = 'yzStatsOverlay';
@@ -128,15 +128,15 @@
       const last7 = Array.from({length:7},(_,i)=>{const d=new Date(now-(6-i)*day);return {key:d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'}),start:new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),count:0};});
       const people = new Map(), media = {photo:0,video:0,voice:0,file:0}, hour = Array(24).fill(0);
       all.forEach(m=>{
-        const p=(window.PROFILES||{})[m.sender_id]||((chat.members||[]).find(x=>x.id===m.sender_id))||{};
+        const p=(PROFILES||{})[m.sender_id]||((chat.members||[]).find(x=>x.id===m.sender_id))||{};
         const name=m.sender_id===ME.id?'Вы':(p.display_name||p.username||'Участник');
         people.set(name,(people.get(name)||0)+1);
         const t=Date.parse(m.created_at); if(Number.isFinite(t)){const d=new Date(t);hour[d.getHours()]++;const bucket=last7.find(x=>t>=x.start&&t<x.start+day);if(bucket)bucket.count++;}
         const c=String(m.content||'');
-        if(/^\s*(?:\[?media:)?(?:image|img):/i.test(c))media.photo++;
-        else if(/^\s*(?:\[?media:)?video:/i.test(c))media.video++;
-        else if(/^\s*(?:\[?media:)?(?:audio|voice):/i.test(c))media.voice++;
-        else if(/^\s*(?:\[?media:)?file:/i.test(c))media.file++;
+        if(/^\[\[image\|/i.test(c))media.photo++;
+        else if(/^\[\[video\|/i.test(c))media.video++;
+        else if(/^\[\[audio\|/i.test(c))media.voice++;
+        else if(/^\[\[file\|/i.test(c))media.file++;
       });
       const top=[...people.entries()].sort((a,b)=>b[1]-a[1]);
       const max=Math.max(1,...last7.map(x=>x.count));
