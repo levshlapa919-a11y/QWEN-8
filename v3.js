@@ -435,7 +435,7 @@
     const own = m.sender_id === ME.id, c = String(m.content || '');
     const isStk = /^\[\[sticker\|([^\]]+)\]\]/.exec(c), md = parseMedia(c);
     const mineE = (REACT[mid] || []).filter(r => r.user_id === ME.id).map(r => r.emoji);
-    const ov = document.createElement('div'); ov.className = 'ms-ov';
+    const ov = document.createElement('div'); ov.className = 'ms-ov ms-popover';
     const acts = [['reply', '↩', 'Ответить']];
     if (!isStk && !md) acts.push(['copy', '⧉', 'Копировать']);
     acts.push(['fwd', '➦', 'Переслать']);
@@ -447,6 +447,22 @@
     if (own || ME.is_admin) acts.push(['del', '🗑', 'Удалить', 1]);
     ov.innerHTML = `<div class="ms-card"><div class="ms-rx">${CUST.rx.slice(0, 6).map(e => `<button data-e="${E(e)}" class="${mineE.includes(e) ? 'on' : ''}">${E(e)}</button>`).join('')}<button data-more style="font-size:20px;color:var(--mut)">＋</button></div><div class="ms-list">${acts.map(a => `<button class="ms-act ${a[3] ? 'danger' : ''}" data-a="${a[0]}"><i>${a[1]}</i>${a[2]}</button>`).join('')}</div></div>`;
     document.body.appendChild(ov);
+    // Позиционируем компактное меню рядом с зажатым сообщением, как в Telegram.
+    const anchor = Q(`.msg[data-id="${mid}"]`);
+    const card = Q('.ms-card', ov);
+    if (anchor && card) {
+      const r = anchor.getBoundingClientRect();
+      const margin = 10, gap = 8;
+      const w = Math.min(292, window.innerWidth - margin * 2);
+      card.style.width = w + 'px';
+      card.style.maxHeight = Math.max(180, window.innerHeight - margin * 2) + 'px';
+      const h = Math.min(card.scrollHeight || 360, window.innerHeight - margin * 2);
+      let left = Math.max(margin, Math.min(window.innerWidth - w - margin, r.left));
+      let top = r.top - h - gap;
+      if (top < margin) top = Math.min(window.innerHeight - h - margin, r.bottom + gap);
+      card.style.left = left + 'px';
+      card.style.top = Math.max(margin, top) + 'px';
+    }
     ov.onclick = async e => {
       if (e.target === ov) return closeMenu();
       const r = e.target.closest('[data-e]');
