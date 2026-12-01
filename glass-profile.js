@@ -67,7 +67,11 @@ function paintOwn(){
  const u=me(),panel=$('#profileOverlay .modal');if(!u||!panel)return;
  let wrap=$('#yzgpOwnWrap',panel);if(!wrap){wrap=document.createElement('div');wrap.id='yzgpOwnWrap';const head=panel.querySelector('.m-head');if(head)head.insertAdjacentElement('afterend',wrap);else panel.prepend(wrap)}
  wrap.innerHTML=ownMarkup(u,own);setPreviewBg(wrap,own);
- $('#yzgpOpenEditor',wrap).onclick=openEditor;
+ const card=$('.yzgp-own-card',wrap),hero=$('.yzgp-preview-cover',wrap),summary=$('.yzgp-profile-summary',wrap);
+ if(card)card.classList.add('yzitk-profile-card');
+ if(hero)hero.classList.add('yzitk-profile-cover');
+ if(summary)summary.classList.add('yzitk-profile-info');
+ const edit=$('#yzgpOpenEditor',wrap);if(edit){edit.classList.add('yzitk-main-edit');edit.onclick=openEditor;}
 }
 function renderPublic(uid){
  const ov=$('#userOverlay'),panel=ov&&ov.querySelector('.modal');if(!panel)return;
