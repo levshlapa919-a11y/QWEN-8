@@ -121,8 +121,10 @@
         '<button class="ya-action" data-act="mute" data-min="60" data-uid="' + esc(u.id) + '">Мут 1ч</button>' +
         '<button class="ya-action" data-act="mute" data-min="1440" data-uid="' + esc(u.id) + '">Мут 24ч</button>' +
         '<button class="ya-action" data-act="unmute" data-uid="' + esc(u.id) + '">Снять мут</button>' +
-        (u.is_banned ? '<button class="ya-action" data-act="unban" data-uid="' + esc(u.id) + '">Разблокировать</button>' : '<button class="ya-action red" data-act="ban" data-uid="' + esc(u.id) + '">Бан навсегда</button>') +
-        (owner ? '<button class="ya-action gold" data-act="admin" data-value="' + (!u.is_admin) + '" data-uid="' + esc(u.id) + '">' + (u.is_admin ? 'Снять админа' : 'Выдать админа') + '</button>' : ''));
+        (u.is_banned ? '<button class="ya-action" data-act="unban" data-uid="' + esc(u.id) + '">Разбан аккаунта</button>' : '<button class="ya-action red" data-act="ban" data-uid="' + esc(u.id) + '">Бан аккаунта</button>') +
+        '<button class="ya-action red" data-act="device-ban" data-uid="' + esc(u.id) + '">Бан устройства</button>' +
+        '<button class="ya-action" data-act="device-unban" data-uid="' + esc(u.id) + '">Снять бан устройства</button>' +
+        (owner ? '<button class="ya-action gold" data-act="admin" data-value="' + (!u.is_admin) + '" data-uid="' + esc(u.id) + '">' + (u.is_admin ? 'Снять админа' : 'Выдать админа') + '</button><button class="ya-action red" data-act="delete-user" data-uid="' + esc(u.id) + '">Удалить аккаунт</button>' : ''));
       return '<article class="ya-row"><div class="ya-info"><div class="ya-name">' + esc(u.display_name || u.username) + '</div><div class="ya-meta">@' + esc(u.username) + ' · ' + esc(u.email) + '</div><div class="ya-tags">' + tags + '</div></div><div class="ya-actions">' + actions + '</div></article>';
     }).join('') || '<div class="ya-empty">Пользователи не найдены</div>';
   }
@@ -175,6 +177,25 @@
       const result = await db().functions.invoke('owner-manage-accounts', { body: { action: 'delete-user', user_id: uid } });
       if (result.error || !result.data || result.data.ok !== true) { say('Не удалось удалить аккаунт: ' + ((result.data && result.data.error) || (result.error && result.error.message) || 'ошибка сервера'), 'red'); b.disabled = false; return; }
       say('Аккаунт полностью удалён');
+      await loadUsers();
+      return;
+    }
+    if (b.dataset.act === 'device-ban' || b.dataset.act === 'device-unban') {
+      if (!(await checkAdmin())) { say('Нет прав администратора', 'red'); return; }
+      const ban = b.dataset.act === 'device-ban';
+      if (!window.confirm(ban
+        ? 'Заблокировать все устройства, с которых этот пользователь входил в YZITK?'
+        : 'Снять блокировку со всех зарегистрированных устройств этого пользователя?')) return;
+      b.disabled = true;
+      const result = await db().functions.invoke('yzitk-device-ban', {
+        body: { action: ban ? 'ban-user-devices' : 'unban-user-devices', user_id: uid }
+      });
+      if (result.error || !result.data || result.data.ok !== true) {
+        say('Не удалось выполнить действие: ' + ((result.data && result.data.error) || (result.error && result.error.message) || 'ошибка сервера'), 'red');
+        b.disabled = false;
+        return;
+      }
+      say((ban ? 'Устройства заблокированы: ' : 'Блокировка устройств снята: ') + Number(result.data.count || 0));
       await loadUsers();
       return;
     }
