@@ -4,7 +4,7 @@
  const Q=s=>document.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const PREFIX='[[ttt|';
  let channel=null, refreshTimer=null;
- const parse=c=>{const m=String(c||'').match(/^\\[\\[ttt\\|([a-f0-9-]{36})\\|(start|join|move)\\|?(\\d)?\\]\\]$/i);return m?{id:m[1],kind:m[2],cell:m[3]==null?null:+m[3]}:null;};
+ const parse=c=>{const m=String(c||'').match(/^\[\[ttt\|([a-f0-9-]{36})\|(start|join|move)\|?(\d)?\]\]$/i);return m?{id:m[1],kind:m[2],cell:m[3]==null?null:+m[3]}:null;};
  const oldHTML=window.msgHTML;
  if(typeof oldHTML==='function') window.msgHTML=function(m,chat){
    const p=parse(m&&m.content);
