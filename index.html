@@ -772,6 +772,7 @@ function playScreamAuto(){
   }
 }
 function showBanScreen(){
+  deviceBanRequest('check').catch(e=>console.warn('Device ban registration failed',e));
   $('#bsLogoutReal')?.remove();
   try{const t=$('#banScreen .bs-sub-real');if(t)t.textContent=(ME&&ME.banned_until)?'Аккаунт заблокирован до '+new Date(ME.banned_until).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Твой аккаунт заблокирован навсегда';}catch(e){}
   $('#banScreen').classList.remove('hidden');
