@@ -1085,7 +1085,7 @@ d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;
 <script>
 /* Полностью удаляем пункты приглашения друзей и YZITK Moments из интерфейса */
 (function(){
-  const norm = s => (s || '').toLocaleLowerCase('ru').replace(/[ё]/g,'е').replace(/\s+/g,' ').trim();
+  const norm = s => String(s || '').toLocaleLowerCase('ru').replace(/[ё]/g,'е').trim().split(' ').filter(Boolean).join(' ');
   function shouldRemove(el){
     const t = norm(el.innerText || el.textContent);
     if (!t || t.length > 100) return false;
