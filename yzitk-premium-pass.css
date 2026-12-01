@@ -14,7 +14,7 @@ body::before{opacity:.55}
   border-right:1px solid var(--yzp-line)!important;
   box-shadow:12px 0 42px rgba(0,0,0,.14)!important;
 }
-#app .side-head{min-height:66px;padding:17px 58px 15px 19px!important;border-bottom:1px solid var(--yzp-line)!important;position:relative}
+#app .side-head{display:flex!important;align-items:center!important;min-height:66px;padding:17px 58px 15px 19px!important;border-bottom:1px solid var(--yzp-line)!important;position:relative}
 #app .side-brand{font:800 15px 'Manrope',sans-serif!important;letter-spacing:.13em!important}
 #app .side-brand b{color:var(--yzp-accent)!important;text-shadow:0 0 22px rgba(199,239,112,.16)!important}
 #app .side-collapse{
@@ -68,8 +68,26 @@ body::before{opacity:.55}
 .inp,select,textarea{accent-color:var(--yzp-accent)}
 button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px solid rgba(199,239,112,.65)!important;outline-offset:3px}
-#app .side-collapsed .side-actions{display:none}
+#app.side-collapsed .side-actions{display:none!important}
+#app.side-collapsed.app{grid-template-columns:88px minmax(0,1fr)!important}
+#app.side-collapsed .side-head{justify-content:center!important;padding:12px 48px 12px 8px!important}
+#app.side-collapsed .side-brand{font-size:0!important;letter-spacing:0!important}
+#app.side-collapsed .side-brand b{font-size:13px!important;letter-spacing:-.04em!important}
+#app.side-collapsed .search{display:none!important}
+#app.side-collapsed .chat-item{justify-content:center!important;padding:9px 5px!important}
+#app.side-collapsed .chat-item .ci-body{display:none!important}
+#app.side-collapsed .me{justify-content:center!important;padding:10px 4px!important}
+#app.side-collapsed .me-name{display:none!important}
 @media(max-width:760px){
+  #app.side-collapsed.app{grid-template-columns:minmax(0,1fr)!important}
+  #app.side-collapsed .side-head{justify-content:flex-start!important;padding:calc(11px + env(safe-area-inset-top)) 56px 10px 15px!important}
+  #app.side-collapsed .side-brand{font-size:15px!important;letter-spacing:.13em!important}
+  #app.side-collapsed .side-brand b{font-size:15px!important}
+  #app.side-collapsed .search{display:block!important}
+  #app.side-collapsed .chat-item{justify-content:flex-start!important;padding:9px!important}
+  #app.side-collapsed .chat-item .ci-body{display:block!important}
+  #app.side-collapsed .me{justify-content:flex-start!important}
+  #app.side-collapsed .me-name{display:block!important}
   #app .side-head{min-height:58px;padding:calc(11px + env(safe-area-inset-top)) 56px 10px 15px!important}
   #app .search{margin:10px 11px 7px!important}
   #app .chat-list{padding:4px 8px max(14px,env(safe-area-inset-bottom))!important}
