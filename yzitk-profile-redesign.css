@@ -50,3 +50,18 @@
  #profileOverlay .yzitk-profile-info{margin:49px 11px 0!important;padding:15px!important}
  #profileOverlay .yzgp-profile-name{font-size:23px!important}
 }
+
+
+/* Profile customization extensions */
+.yzgp-preview-cover.font-nunito,.yzgp-public-hero.font-nunito{font-family:'Nunito',system-ui,sans-serif!important}
+.yzgp-preview-cover.font-unbounded,.yzgp-public-hero.font-unbounded{font-family:'Unbounded',system-ui,sans-serif!important}
+.yzgp-preview-cover.effect-aurora:before,.yzgp-public-hero.effect-aurora:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 22%,rgba(126,240,220,.25),transparent 42%),radial-gradient(ellipse at 82% 18%,rgba(169,200,255,.3),transparent 45%),linear-gradient(125deg,rgba(169,200,255,.12),transparent 60%);mix-blend-mode:screen;z-index:0}
+.yzgp-preview-cover.effect-clean:before,.yzgp-public-hero.effect-clean:before{content:none!important}
+.yzgp-preview-cover.motion-on,.yzgp-public-hero.motion-on{background-size:120% 120%!important;animation:yzitkCoverDrift 18s ease-in-out infinite alternate}
+@keyframes yzitkCoverDrift{from{background-position:0% 40%}to{background-position:100% 60%}}
+.yzgp-public-music{display:flex;align-items:center;gap:12px;margin:0 14px 14px;padding:12px 14px;border:1px solid rgba(193,211,239,.13);border-radius:16px;background:#111a27;color:#dce7f8}
+.yzgp-public-music>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(169,200,255,.12);color:#a9c8ff;font-size:19px}
+.yzgp-public-music>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:6px}
+.yzgp-public-music b{font-size:11px;letter-spacing:.04em}
+.yzgp-public-music audio{width:100%;height:34px}
+@media(prefers-reduced-motion:reduce){.yzgp-preview-cover.motion-on,.yzgp-public-hero.motion-on{animation:none!important}}
