@@ -120,3 +120,12 @@ test('кастомный профиль помещается на мобильн
   expect(dimensions.client).toBeLessThanOrEqual(dimensions.viewport);
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client + 2);
 });
+
+test('новые инструменты чата подключены без ошибок синтаксиса', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await expect.poll(() => page.evaluate(() => typeof window.YZITKCollabTools)).toBe('object');
+  await expect(page.locator('#cbShare')).toHaveCount(1);
+  expect(pageErrors, 'Ошибки JavaScript при подключении новых инструментов').toEqual([]);
+});
