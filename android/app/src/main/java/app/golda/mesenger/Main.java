@@ -212,7 +212,7 @@ public class Main extends Activity {
     }
 
     private final class ScreenShareBridge {
-        @JavascriptInterface public void start() { runOnUiThread(() -> { try { startActivityForResult((android.media.projection.MediaProjectionManager)getSystemService(MEDIA_PROJECTION_SERVICE).createScreenCaptureIntent(), SCREEN_CAPTURE_PERMISSION); } catch (Exception e) { dispatchScreenEvent("{\\"type\\":\\"error\\",\\"message\\":\\"Не удалось запросить доступ к экрану\\"}"); } }); }
+        @JavascriptInterface public void start() { runOnUiThread(() -> { try { startActivityForResult(((android.media.projection.MediaProjectionManager)getSystemService(MEDIA_PROJECTION_SERVICE)).createScreenCaptureIntent(), SCREEN_CAPTURE_PERMISSION); } catch (Exception e) { dispatchScreenEvent("{\\"type\\":\\"error\\",\\"message\\":\\"Не удалось запросить доступ к экрану\\"}"); } }); }
         @JavascriptInterface public void stop() { ScreenShareService.stop(Main.this); }
         @JavascriptInterface public void answer(String sdp) { ScreenShareService.setRemoteAnswer(sdp); }
         @JavascriptInterface public void ice(String candidate, String mid, int line) { ScreenShareService.addRemoteIce(candidate, mid, line); }
