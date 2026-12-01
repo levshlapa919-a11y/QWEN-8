@@ -25,7 +25,7 @@
    return {creator,opponent,board,turn:valid.length%2===0?creator:opponent,win,draw:!win&&valid.length===9,started:start.created_at};
  }
  async function paint(el){
-   if(!el.isConnected||!window.ME||!window.CURRENT)return;
+   if(!el.isConnected||typeof ME==='undefined'||!ME||typeof CURRENT==='undefined'||!CURRENT)return;
    const id=el.dataset.ttt;let rows,s;try{rows=await events(id);s=derive(rows);}catch(e){el.innerHTML='<div class="ttt-status">Не удалось загрузить игру</div>';return;}if(!s){el.textContent='Игра недоступна';return;}
    const me=ME.id,joined=!!s.opponent,isPlayer=me===s.creator||me===s.opponent,turn=me===s.turn&&!s.win&&!s.draw;
    let status=!joined?'Ожидаем второго игрока':s.win?'Победил '+(s.win===s.creator?'❌':'⭕'):s.draw?'Ничья':s.turn===me?'Твой ход':(s.turn===s.creator?'Ход ❌':'Ход ⭕');
@@ -52,6 +52,6 @@
  document.addEventListener('click',e=>{if(e.target.closest('#sendBtn')&&Q('#msgInput')&&['/ttt','/крестики'].includes(Q('#msgInput').value.trim().toLowerCase())){e.preventDefault();e.stopImmediatePropagation();Q('#msgInput').value='';start();}},true);
  const oldOpen=window.openChat;if(typeof oldOpen==='function')window.openChat=async function(id){const r=await oldOpen.apply(this,arguments);setTimeout(refresh,300);return r;};
  const mo=new MutationObserver(debounce);mo.observe(document.body,{childList:true,subtree:true});
- const boot=setInterval(()=>{if(window.ME&&window.sb&&Q('#app')&&!Q('#app').classList.contains('hidden')){clearInterval(boot);styles();setupRealtime();refresh();}},500);
+ const boot=setInterval(()=>{if(typeof ME!=='undefined'&&ME&&typeof sb!=='undefined'&&sb&&Q('#app')&&!Q('#app').classList.contains('hidden')){clearInterval(boot);styles();setupRealtime();refresh();}},500);
  window.YZITK_TTT={start,refresh};
 })();
