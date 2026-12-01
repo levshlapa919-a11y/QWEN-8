@@ -59,3 +59,60 @@ test('файл нового редизайна подключён', async ({ pag
   const loaded = await stylesheets.evaluateAll(els => els.every(el => el.sheet !== null));
   expect(loaded).toBeTruthy();
 });
+
+test('кастомный профиль реально открывается и редактор запускается', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+
+  // Use an isolated in-page account fixture; no real credentials or Supabase writes.
+  await page.evaluate(() => {
+    ME = {
+      id: 'playwright-profile-fixture',
+      username: 'profile_test',
+      display_name: 'Profile Test',
+      avatar_url: '',
+      about: 'Тестовое описание',
+      email: 'profile-test@example.invalid'
+    };
+    openMyProfile();
+  });
+
+  await expect(page.locator('#profileOverlay')).toHaveClass(/open/);
+  await expect(page.locator('#yzgpOwnWrap .yzitk-profile-card')).toBeVisible();
+  await expect(page.locator('#yzgpOwnWrap .yzitk-profile-cover')).toBeVisible();
+  await expect(page.locator('#yzgpOwnWrap .yzitk-profile-info')).toBeVisible();
+  await expect(page.locator('#pfAvaBtn')).toBeVisible();
+  await expect(page.locator('#yzitkProfileData')).toHaveCount(1);
+  await expect(page.locator('#yzitkProfileData #pfName')).toHaveCount(1);
+  await expect(page.locator('#yzitkProfileData #pfUname')).toHaveCount(1);
+
+  await page.locator('#yzgpOpenEditor').click();
+  await expect(page.locator('#yzgpEditorRoot')).toBeVisible();
+  await expect(page.locator('#yzgpEditorRoot #yzgpLivePreview')).toBeVisible();
+  expect(pageErrors, 'Ошибки JavaScript при открытии профиля').toEqual([]);
+});
+
+test('кастомный профиль помещается на мобильном экране', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.evaluate(() => {
+    ME = {
+      id: 'playwright-mobile-profile-fixture',
+      username: 'mobile_test',
+      display_name: 'Mobile Test',
+      avatar_url: '',
+      about: '',
+      email: 'mobile-test@example.invalid'
+    };
+    openMyProfile();
+  });
+  await expect(page.locator('#yzgpOwnWrap .yzitk-profile-card')).toBeVisible();
+  const dimensions = await page.locator('#profileOverlay .modal').evaluate(el => ({
+    client: el.clientWidth,
+    scroll: el.scrollWidth,
+    viewport: document.documentElement.clientWidth
+  }));
+  expect(dimensions.client).toBeLessThanOrEqual(dimensions.viewport);
+  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client + 2);
+});
