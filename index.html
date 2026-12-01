@@ -979,7 +979,7 @@ setInterval(()=>{if(ME){updateRestrictionUI();renderChatList();if(CURRENT)render
 
 async function toggleBlock(uid){if(BLOCKED.includes(uid)){const {error}=await sb.from('blocks').delete().eq('blocker_id',ME.id).eq('blocked_id',uid);if(error)return toast(ru(error.message),'red');BLOCKED=BLOCKED.filter(x=>x!==uid);toast('Пользователь разблокирован');}else{const {error}=await sb.from('blocks').insert({blocker_id:ME.id,blocked_id:uid});if(error)return toast(ru(error.message),'red');BLOCKED.push(uid);toast('Пользователь заблокирован 🚫');}if(CURRENT){renderChatHeader();renderBlockBanner();}}
 
-function openMyProfile(){$('#pfAva').innerHTML=avatarHTML(ME,'l');$('#pfName').value=ME.display_name||'';$('#pfUname').value=ME.username||'';$('#pfAbout').value=ME.about||'';$('#pfEmail').value=ME.email||'';$('#profileOverlay').classList.add('open');}
+function openMyProfile(){$('#pfAva').innerHTML=avatarHTML(ME,'l');$('#pfName').value=ME.display_name||'';$('#pfUname').value=ME.username||'';$('#pfAbout').value=ME.about||'';$('#pfEmail').value=ME.email||'';$('#profileOverlay').classList.add('open');requestAnimationFrame(()=>{if(window.YZITKGlassProfile){window.YZITKGlassProfile.paintOwn();}setTimeout(()=>{if(window.YZITKGlassProfile)window.YZITKGlassProfile.paintOwn();},120);});}
 $('#meCard').onclick=openMyProfile;
 $('#pfAvaBtn').onclick=()=>$('#pfAvaInput').click();
 $('#pfAvaInput').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;toast('Загружаем аватар…');try{const blob=await downscaleMax(file,256);const path=`${ME.id}/${Date.now()}.png`;let {error}=await sb.storage.from('avatars').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;const {data}=sb.storage.from('avatars').getPublicUrl(path);({error}=await sb.from('profiles').update({avatar_url:data.publicUrl}).eq('id',ME.id));if(error)throw error;ME.avatar_url=data.publicUrl;PROFILES[ME.id]=ME;renderMe();openMyProfile();renderChatList();if(CURRENT)renderChatHeader();toast('Аватар обновлён ✔');}catch(err){toast('Не удалось загрузить: '+ru(err.message||String(err)),'red');}};
@@ -1143,7 +1143,7 @@ d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;
 <script src="platform.js?v=15"></script>
 <script src="admin-panel.js?v=7"></script>
 <script src="visual-upgrade.js?v=3"></script>
-<script src="glass-profile.js?v=7"></script>
+<script src="glass-profile.js?v=8"></script>
 <script src="yzitk-studio.js?v=1"></script>\n<script src="yzitk-profile-redesign.js?v=3"></script>
 <script>
 (function(){
