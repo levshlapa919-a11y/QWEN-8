@@ -20,8 +20,8 @@
       '#yzAdminV2 .ya-brand{font-weight:900;letter-spacing:.08em;color:#f1d27c}',
       '#yzAdminV2 .ya-sub{font-size:11px;color:#9eb5a3;margin-top:3px}',
       '#yzAdminV2 .ya-close{width:38px;height:38px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff0b;color:#fff;font-size:23px}',
-      '#yzAdminV2 .ya-tabs{display:flex;gap:7px;padding:12px 14px;overflow-x:auto;border-bottom:1px solid #ffffff12}',
-      '#yzAdminV2 .ya-tab{flex:1;min-width:100px;border:1px solid #ffffff1b;border-radius:12px;padding:10px 12px;background:#ffffff08;color:#b9cbbd;font-weight:800}',
+      '#yzAdminV2 .ya-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:12px 14px;overflow:visible;border-bottom:1px solid #ffffff12}',
+      '#yzAdminV2 .ya-tab{min-width:0;width:100%;border:1px solid #ffffff1b;border-radius:12px;padding:10px 8px;background:#ffffff08;color:#b9cbbd;font-weight:800;white-space:normal}',
       '#yzAdminV2 .ya-tab.on{background:#e7c56d18;border-color:#e7c56d80;color:#ffe7a2}',
       '#yzAdminV2 .ya-body{padding:15px;overflow:auto;min-height:180px}',
       '#yzAdminV2 .ya-search{width:100%;padding:12px 14px;border:1px solid #ffffff20;border-radius:12px;background:#07110a;color:#fff;outline:none;margin-bottom:12px}',
@@ -44,7 +44,7 @@
       '#yzAdminV2 .ya-stat b{display:block;font-size:25px;color:#ffe49a}',
       '#yzAdminV2 .ya-stat span{font-size:12px;color:#9eb5a3}',
       '#yzAdminV2 .ya-note{font-size:11px;line-height:1.5;color:#8da394;margin:10px 2px}',
-      '@media(max-width:520px){#yzAdminV2{padding:7px}#yzAdminV2 .ya-card{max-height:96dvh;border-radius:17px}#yzAdminV2 .ya-body{padding:10px}#yzAdminV2 .ya-tabs{padding:9px}#yzAdminV2 .ya-tab{min-width:86px;padding:9px 7px;font-size:11px}}'
+      '@media(max-width:520px){#yzAdminV2{padding:7px}#yzAdminV2 .ya-card{max-height:96dvh;border-radius:17px}#yzAdminV2 .ya-body{padding:10px}#yzAdminV2 .ya-tabs{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px}#yzAdminV2 .ya-tab{min-width:0;padding:10px 7px;font-size:11px}#yzAdminV2 .ya-tab:last-child{grid-column:1/-1}}'
     ].join('');
     document.head.appendChild(s);
   }
