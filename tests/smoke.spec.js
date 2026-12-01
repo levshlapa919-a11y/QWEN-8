@@ -90,6 +90,7 @@ test('кастомный профиль реально открывается и
   await page.locator('#yzgpOpenEditor').click();
   await expect(page.locator('#yzgpEditorRoot')).toBeVisible();
   await expect(page.locator('#yzgpEditorRoot #yzgpLivePreview')).toBeVisible();
+  await page.screenshot({ path: `test-results/${test.info().project.name}-profile-editor.png`, fullPage: true });
   expect(pageErrors, 'Ошибки JavaScript при открытии профиля').toEqual([]);
 });
 
@@ -108,6 +109,7 @@ test('кастомный профиль помещается на мобильн
     openMyProfile();
   });
   await expect(page.locator('#yzgpOwnWrap .yzitk-profile-card')).toBeVisible();
+  await page.screenshot({ path: `test-results/${test.info().project.name}-profile-mobile.png`, fullPage: true });
   const dimensions = await page.locator('#profileOverlay .modal').evaluate(el => ({
     client: el.clientWidth,
     scroll: el.scrollWidth,
