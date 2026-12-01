@@ -77,6 +77,7 @@
       <button class="cbtn" id="cbMute" aria-label="Микрофон"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/><path id="cbMuteSlash" class="hide" d="M3 3l18 18"/></svg></button>
       <button class="cbtn hide" id="cbCam" aria-label="Камера"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/><path id="cbCamSlash" class="hide" d="M2 2l20 20"/></svg></button>
       <button class="cbtn hide" id="cbFlip" aria-label="Перевернуть камеру"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-15.5-6.2L3 8M3 3v5h5M3 12a9 9 0 0 0 15.5 6.2L21 16M21 21v-5h-5"/></svg></button>
+      <button class="cbtn hide" id="cbShare" aria-label="Поделиться экраном" title="Поделиться экраном"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M8 10l4-3 4 3M12 7v7"/></svg></button>
       <button class="cbtn end" id="cbHang" aria-label="Завершить"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.99.99 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button>
     </div>
     <div class="call-reactions hide" id="callReactions" aria-label="Реакции"><button type="button" data-reaction="❤️">❤️</button><button type="button" data-reaction="😂">😂</button><button type="button" data-reaction="💩">💩</button><button type="button" data-reaction="🔥">🔥</button><button type="button" data-reaction="👏">👏</button><button type="button" data-reaction="🤡">🤡</button></div>
@@ -360,6 +361,7 @@
       q.then(() => {}, () => {});
     }
     try { c.pc && c.pc.close(); } catch (_) {}
+    try { c.screenTrack && c.screenTrack.stop(); } catch (_) {}
     try { c.localStream && c.localStream.getTracks().forEach(t => t.stop()); } catch (_) {}
     try { c.wl && c.wl.release(); } catch (_) {}
     setTimeout(() => { try { c.chan && sbc().removeChannel(c.chan); } catch (_) {} }, 500);
@@ -375,10 +377,44 @@
   function setActiveButtons(kind) {
     $q('#cbCam').classList.toggle('hide', kind !== 'video');
     $q('#cbFlip').classList.toggle('hide', kind !== 'video');
+    $q('#cbShare').classList.toggle('hide', kind !== 'video');
     $q('#cbMute').classList.remove('off'); $q('#cbCam').classList.remove('off'); $q('#cbSpeaker').classList.remove('off'); remoteEl.muted=false; $q('#cbSpeakerSlash').classList.add('hide');
     $q('#callReactions').classList.remove('hide');
     $q('#cbMuteSlash').classList.add('hide'); $q('#cbCamSlash').classList.add('hide');
   }
+  function stopScreenShare() {
+    if (!call || !call.screenTrack) return;
+    const c = call, track = c.screenTrack, camera = c.cameraTrack;
+    c.screenTrack = null; c.cameraTrack = null;
+    try {
+      const sender = c.pc && c.pc.getSenders().find(x => x.track && x.track.kind === 'video');
+      if (sender && camera) sender.replaceTrack(camera).catch(() => {});
+      track.stop();
+      localEl.srcObject = c.localStream;
+    } catch (_) {}
+    const b = $q('#cbShare'); if (b) b.classList.remove('off');
+  }
+  async function toggleScreenShare() {
+    if (!call || call.kind !== 'video') return say('Демонстрация экрана доступна во время видеозвонка');
+    if (call.screenTrack) return stopScreenShare();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) return say('Браузер не поддерживает демонстрацию экрана', 'red');
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 12, max: 20 } }, audio: false });
+      const track = stream.getVideoTracks()[0];
+      if (!track || !call || !call.pc) { if (track) track.stop(); return; }
+      const sender = call.pc.getSenders().find(x => x.track && x.track.kind === 'video');
+      if (!sender) { track.stop(); return say('Видеоканал ещё не готов', 'red'); }
+      call.cameraTrack = sender.track;
+      await sender.replaceTrack(track);
+      call.screenTrack = track;
+      localEl.srcObject = new MediaStream([track]);
+      track.onended = () => { if (call && call.screenTrack === track) stopScreenShare(); };
+      $q('#cbShare').classList.add('off');
+    } catch (e) {
+      if (e && e.name !== 'NotAllowedError') say('Не удалось начать демонстрацию экрана', 'red');
+    }
+  }
+  $q('#cbShare').onclick = toggleScreenShare;
   $q('#cbSpeaker').onclick = () => { remoteEl.muted = !remoteEl.muted; $q('#cbSpeaker').classList.toggle('off',remoteEl.muted); $q('#cbSpeakerSlash').classList.toggle('hide',!remoteEl.muted); };
   $q('#callReactions').addEventListener('click',e=>{const b=e.target.closest('[data-reaction]');if(b)sendReaction(b.dataset.reaction)});
   $q('#cbAccept').onclick = acceptIncoming;
