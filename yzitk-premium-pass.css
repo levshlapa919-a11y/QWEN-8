@@ -14,11 +14,11 @@ body::before{opacity:.55}
   border-right:1px solid var(--yzp-line)!important;
   box-shadow:12px 0 42px rgba(0,0,0,.14)!important;
 }
-#app .side-head{display:flex!important;align-items:center!important;min-height:66px;padding:17px 58px 15px 19px!important;border-bottom:1px solid var(--yzp-line)!important;position:relative}
+#app .side-head{min-height:66px;padding:17px 58px 15px 19px!important;border-bottom:1px solid var(--yzp-line)!important;position:relative}
 #app .side-brand{font:800 15px 'Manrope',sans-serif!important;letter-spacing:.13em!important}
 #app .side-brand b{color:var(--yzp-accent)!important;text-shadow:0 0 22px rgba(199,239,112,.16)!important}
 #app .side-collapse{
-  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  position:static;transform:none;flex:none;
   display:grid!important;place-items:center;width:34px;height:34px;
   padding:0;border:1px solid var(--yzp-line)!important;border-radius:11px;
   background:rgba(255,255,255,.035)!important;color:#cbd2c4!important;
@@ -26,6 +26,7 @@ body::before{opacity:.55}
 }
 #app .side-collapse:hover{background:rgba(199,239,112,.09)!important;border-color:var(--yzp-line-hi)!important;color:var(--yzp-accent)!important}
 #app .side-collapse svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+#app #s2Top .side-collapse{width:34px;height:34px;margin:0 2px}
 #app.side-collapsed .side-collapse svg{transform:rotate(180deg)}
 #app .search{margin:13px 13px 9px!important;position:relative}
 #app .search .inp{min-height:43px!important;padding-left:40px!important;background:rgba(255,255,255,.035)!important;border:1px solid var(--yzp-line)!important;border-radius:13px!important}
