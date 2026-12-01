@@ -14,6 +14,7 @@
   const RING_MS = 45000;
   let call = null;           // активный звонок
   let rtChan = null, rtFor = null;
+  let screenStarting = false;
 
   const $q = s => document.querySelector(s);
   const T = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
@@ -237,6 +238,19 @@
       } else if (p.t === 'ice') {
         if (call.pc.remoteDescription) await call.pc.addIceCandidate(p.c).catch(() => {});
         else call.pendingIce.push(p.c);
+      } else if (p.t === 'screen-offer') {
+        if (!call.screenPc) {
+          const pc = new RTCPeerConnection(ICE); call.screenPc = pc;
+          pc.ontrack = e => { remoteEl.srcObject = e.streams[0] || new MediaStream([e.track]); ui.classList.add('has-video'); };
+          pc.onicecandidate = e => { if (e.candidate) send({ t: 'screen-ice', c: e.candidate }); };
+          await pc.setRemoteDescription(p.sdp);
+          const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
+          send({ t: 'screen-answer', sdp: pc.localDescription });
+        }
+      } else if (p.t === 'screen-answer') {
+        if (window.YZITKNative) window.YZITKNative.answer(p.sdp && p.sdp.sdp ? p.sdp.sdp : p.sdp);
+      } else if (p.t === 'screen-ice') {
+        if (window.YZITKNative) window.YZITKNative.ice(p.candidate || p.c, (p.candidate || p.c).sdpMid || '0', (p.candidate || p.c).sdpMLineIndex || 0);
       } else if (p.t === 'reaction' && typeof p.emoji === 'string' && ['❤️','😂','💩','🔥','👏','🤡'].includes(p.emoji)) {
         showReaction(p.emoji);
       } else if (p.t === 'hangup') {
@@ -361,6 +375,9 @@
       q.then(() => {}, () => {});
     }
     try { c.pc && c.pc.close(); } catch (_) {}
+    try { c.screenPc && c.screenPc.close(); } catch (_) {}
+    try { if (window.YZITKNative) window.YZITKNative.stop(); } catch (_) {}
+    screenStarting = false;
     try { c.screenTrack && c.screenTrack.stop(); } catch (_) {}
     try { c.localStream && c.localStream.getTracks().forEach(t => t.stop()); } catch (_) {}
     try { c.wl && c.wl.release(); } catch (_) {}
@@ -394,8 +411,25 @@
     } catch (_) {}
     const b = $q('#cbShare'); if (b) b.classList.remove('off');
   }
+  window.YZITKScreenEvent = function (event) {
+    if (!event || !call) return;
+    if (event.type === 'offer') {
+      send({ t: 'screen-offer', sdp: { type: 'offer', sdp: event.sdp } });
+      setStatus('Демонстрация экрана включена');
+    } else if (event.type === 'ice') {
+      send({ t: 'screen-ice', c: { candidate: event.candidate, sdpMid: event.mid, sdpMLineIndex: event.line } });
+    } else if (event.type === 'error') {
+      screenStarting = false; say(event.message || 'Ошибка демонстрации экрана', 'red');
+    }
+  };
   async function toggleScreenShare() {
     if (!call || call.kind !== 'video') return say('Демонстрация экрана доступна во время видеозвонка');
+    if (window.YZITKNative) {
+      if (screenStarting) { window.YZITKNative.stop(); screenStarting = false; return; }
+      screenStarting = true; say('Выбери «Начать» в системном окне Android');
+      window.YZITKNative.start();
+      return;
+    }
     if (call.screenTrack) return stopScreenShare();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) return say('Браузер не поддерживает демонстрацию экрана', 'red');
     try {
