@@ -114,25 +114,65 @@
       const tags = (u.is_admin ? '<span class="ya-tag gold">Администратор</span>' : '') +
         (u.is_banned ? '<span class="ya-tag red">Заблокирован</span>' : '') +
         (u.muted_until && Date.parse(u.muted_until) > Date.now() ? '<span class="ya-tag">Мут до ' + esc(new Date(u.muted_until).toLocaleString('ru-RU')) + '</span>' : '');
-      const actions = protectedUser ? '<span class="ya-note">Защищённый аккаунт</span>' :
+      const actions = '<button class="ya-action gold" data-act="details" data-uid="' + esc(u.id) + '">Данные</button>' + (protectedUser ? '<span class="ya-note">Защищённый аккаунт</span>' :
         '<button class="ya-action" data-act="mute" data-min="10" data-uid="' + esc(u.id) + '">Мут 10м</button>' +
         '<button class="ya-action" data-act="mute" data-min="60" data-uid="' + esc(u.id) + '">Мут 1ч</button>' +
         '<button class="ya-action" data-act="mute" data-min="1440" data-uid="' + esc(u.id) + '">Мут 24ч</button>' +
         '<button class="ya-action" data-act="unmute" data-uid="' + esc(u.id) + '">Снять мут</button>' +
         (u.is_banned ? '<button class="ya-action" data-act="unban" data-uid="' + esc(u.id) + '">Разблокировать</button>' : '<button class="ya-action red" data-act="ban" data-uid="' + esc(u.id) + '">Бан навсегда</button>') +
-        (owner ? '<button class="ya-action gold" data-act="admin" data-value="' + (!u.is_admin) + '" data-uid="' + esc(u.id) + '">' + (u.is_admin ? 'Снять админа' : 'Выдать админа') + '</button>' : '');
+        (owner ? '<button class="ya-action gold" data-act="admin" data-value="' + (!u.is_admin) + '" data-uid="' + esc(u.id) + '">' + (u.is_admin ? 'Снять админа' : 'Выдать админа') + '</button>' : ''));
       return '<article class="ya-row"><div class="ya-info"><div class="ya-name">' + esc(u.display_name || u.username) + '</div><div class="ya-meta">@' + esc(u.username) + ' · ' + esc(u.email) + '</div><div class="ya-tags">' + tags + '</div></div><div class="ya-actions">' + actions + '</div></article>';
     }).join('') || '<div class="ya-empty">Пользователи не найдены</div>';
   }
 
+  async function showUserDetails(uid) {
+    const u = users.find(x => x.id === uid);
+    if (!u) return;
+    const protectedUser = uid === (me() || {}).id || String(u.email || '').toLowerCase() === 'levshlapa919@gmail.com';
+    body('<button class="ya-action" data-back="users">← К списку</button>' +
+      '<div class="ya-row" style="display:block"><div class="ya-name" style="font-size:17px">Данные аккаунта</div>' +
+      '<div class="ya-meta">ID: ' + esc(u.id) + '</div>' +
+      '<label class="ya-meta" for="yaEditUsername">Юзернейм</label><input id="yaEditUsername" maxlength="20" value="' + esc(u.username || '') + '" class="ya-search" style="margin:5px 0 12px">' +
+      '<label class="ya-meta" for="yaEditDisplay">Отображаемое имя</label><input id="yaEditDisplay" maxlength="50" value="' + esc(u.display_name || '') + '" class="ya-search" style="margin:5px 0 12px">' +
+      '<div class="ya-meta">Email: ' + esc(u.email || 'не указан') + ' · изменение email из панели не поддерживается</div>' +
+      '<div class="ya-meta">Регистрация: ' + (u.created_at ? esc(new Date(u.created_at).toLocaleString('ru-RU')) : 'нет данных') + '</div>' +
+      '<div class="ya-actions" style="margin-top:14px">' +
+      (protectedUser ? '<span class="ya-note">Изменение защищённого аккаунта недоступно</span>' : '<button class="ya-action gold" data-act="save-profile" data-uid="' + esc(uid) + '">Сохранить данные</button>') +
+      (u.email ? '<button class="ya-action" data-act="reset-password" data-uid="' + esc(uid) + '">Отправить сброс пароля</button>' : '') +
+      '</div><div class="ya-note">Пароль не отображается и не хранится в панели. Сброс отправляет владельцу аккаунта письмо на зарегистрированный email.</div></div>');
+  }
+
   async function handleAction(e) {
     const back = e.target.closest('[data-back]'); if (back) { loadTab(back.dataset.back); return; }
+    const detail = e.target.closest('[data-act="details"]'); if (detail) { showUserDetails(detail.dataset.uid); return; }
     const chat = e.target.closest('[data-chat]'); if (chat) { openChat(chat.dataset.chat); return; }
     const b = e.target.closest('[data-act],[data-premium]'); if (!b || busy) return;
     const uid = b.dataset.uid; if (!uid) return;
+    if (b.dataset.act === 'reset-password') {
+      const u = users.find(x => x.id === uid);
+      if (!u || !u.email) { say('У пользователя нет email', 'red'); return; }
+      if (!(await checkAdmin())) { say('Нет прав администратора', 'red'); return; }
+      if (!window.confirm('Отправить письмо для сброса пароля на ' + u.email + '?')) return;
+      const rr = await db().auth.resetPasswordForEmail(u.email, { redirectTo: location.origin + location.pathname });
+      if (rr.error) { say('Ошибка отправки: ' + rr.error.message, 'red'); return; }
+      say('Письмо для сброса отправлено на ' + u.email);
+      return;
+    }
     busy = true; b.disabled = true;
     try {
       let r;
+      if (b.dataset.act === 'save-profile') {
+        if (!(await checkAdmin())) throw new Error('Нет прав администратора');
+        const username = ($('#yaEditUsername', root).value || '').trim().replace(/^@/, '');
+        const display_name = ($('#yaEditDisplay', root).value || '').trim();
+        if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) throw new Error('Юзернейм: 3–20 символов, латиница, цифры и _');
+        if (!display_name || display_name.length > 50) throw new Error('Имя должно быть от 1 до 50 символов');
+        const upd = await db().from('profiles').update({username, display_name}).eq('id', uid);
+        if (upd.error) throw upd.error;
+        say('Данные профиля обновлены');
+        await loadUsers();
+        return;
+      }
       if (b.dataset.act === 'ban') r = await db().rpc('admin_ban', {p_user:uid,p_minutes:null});
       else if (b.dataset.act === 'unban') r = await db().rpc('admin_unban', {p_user:uid});
       else if (b.dataset.act === 'mute') r = await db().rpc('admin_mute', {p_user:uid,p_minutes:Number(b.dataset.min)});
