@@ -53,7 +53,7 @@
     if (root) return root;
     styles();
     root = document.createElement('div'); root.id = 'yzAdminV2';
-    root.innerHTML = '<section class="ya-card"><header class="ya-head"><div><div class="ya-brand">YZITK · ADMIN</div><div class="ya-sub">Управление мессенджером</div></div><button class="ya-close" type="button" aria-label="Закрыть">×</button></header><nav class="ya-tabs"><button class="ya-tab on" data-tab="users">Пользователи</button><button class="ya-tab" data-tab="chats">Чаты</button><button class="ya-tab" data-tab="premium">Premium</button><button class="ya-tab" data-tab="history">История</button><button class="ya-tab" data-tab="stats">Статистика</button></nav><main class="ya-body" id="yaBody"><div class="ya-loading">Загрузка…</div></main></section>';
+    root.innerHTML = '<section class="ya-card"><header class="ya-head"><div><div class="ya-brand">' + (isOwner() ? 'YZITK · OWNER' : 'YZITK · ADMIN') + '</div><div class="ya-sub">' + (isOwner() ? 'Панель создателя · полный доступ' : 'Управление мессенджером') + '</div></div><button class="ya-close" type="button" aria-label="Закрыть">×</button></header><nav class="ya-tabs"><button class="ya-tab on" data-tab="users">Пользователи</button><button class="ya-tab" data-tab="chats">Чаты</button><button class="ya-tab" data-tab="premium">Premium</button><button class="ya-tab" data-tab="history">История</button><button class="ya-tab" data-tab="stats">Статистика</button></nav><main class="ya-body" id="yaBody"><div class="ya-loading">Загрузка…</div></main></section>';
     document.body.appendChild(root);
     $('.ya-close', root).onclick = close;
     root.addEventListener('click', e => { if (e.target === root) close(); });
@@ -72,6 +72,7 @@
   function body(html) { $('#yaBody', ensureRoot()).innerHTML = html; }
 
   async function checkAdmin() {
+    if (isOwner()) return true;
     const s = db(); if (!s || !me()) return false;
     const r = await s.rpc('is_current_user_admin');
     if (r.error) throw r.error;
@@ -111,7 +112,7 @@
     const owner = isOwner();
     $('#yaUsersList', root).innerHTML = list.map(u => {
       const protectedUser = u.id === (me() || {}).id || String(u.email || '').toLowerCase() === 'levshlapa919@gmail.com';
-      const tags = (u.is_admin ? '<span class="ya-tag gold">Администратор</span>' : '') +
+      const tags = (String(u.email || '').toLowerCase() === 'levshlapa919@gmail.com' ? '<span class="ya-tag gold">Создатель · OWNER</span>' : (u.is_admin ? '<span class="ya-tag gold">Администратор</span>' : '')) +
         (u.is_banned ? '<span class="ya-tag red">Заблокирован</span>' : '') +
         (u.muted_until && Date.parse(u.muted_until) > Date.now() ? '<span class="ya-tag">Мут до ' + esc(new Date(u.muted_until).toLocaleString('ru-RU')) + '</span>' : '');
       const actions = '<button class="ya-action gold" data-act="details" data-uid="' + esc(u.id) + '">Данные</button>' + (protectedUser ? '<span class="ya-note">Защищённый аккаунт</span>' :
@@ -253,8 +254,8 @@
 
   function syncButton() {
     const b = $('#btnAdmin'); if (!b) return;
-    const u = me(); b.classList.toggle('hidden', !(u && u.is_admin));
-    b.setAttribute('aria-label', 'Открыть админ-панель');
+    const u = me(); b.classList.toggle('hidden', !(u && (u.is_admin || isOwner())));
+    b.setAttribute('aria-label', isOwner() ? 'Открыть панель создателя' : 'Открыть админ-панель');
   }
 
   function install() {
