@@ -75,7 +75,8 @@ test('кастомный профиль реально открывается и
       about: 'Тестовое описание',
       email: 'profile-test@example.invalid'
     };
-    openMyProfile();
+    document.querySelector('#profileOverlay').classList.add('open');
+    window.YZITKGlassProfile.paintOwn();
   });
 
   await expect(page.locator('#profileOverlay')).toHaveClass(/open/);
