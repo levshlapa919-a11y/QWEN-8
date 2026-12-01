@@ -103,3 +103,31 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
   #app .modal{width:min(100%,520px);max-height:calc(100dvh - 24px - env(safe-area-inset-top));overflow:auto;padding:19px}
 }
 @media(prefers-reduced-motion:reduce){#app *,#app *:before,#app *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Composer alignment correction: keep controls on one baseline. */
+#app .ib-inner{
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  gap:8px!important;
+  align-items:flex-end!important;
+}
+#app #msgInput{
+  flex:1 1 0%!important;
+  width:0!important;
+  min-width:0!important;
+  margin:0!important;
+}
+#app #micBtn,#app #sendBtn{
+  flex:0 0 46px!important;
+  width:46px!important;
+  height:46px!important;
+  align-self:flex-end!important;
+  margin:0!important;
+}
+@media(max-width:760px){
+  #app .ib-inner{gap:6px!important}
+  #app #micBtn,#app #sendBtn{flex-basis:40px!important;width:40px!important;height:40px!important}
+}
