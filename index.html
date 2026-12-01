@@ -1054,7 +1054,7 @@ if(!ok){document.documentElement.classList.remove('has-session');var er=(window.
 d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;font-weight:700">Сайт не загрузился</div><div style="opacity:.8">'+(window.supabase?'Загрузка затянулась.':'Не грузится библиотека с сервера (сеть/провайдер/VPN).')+'</div><button onclick="location.reload()" style="padding:12px 22px;border:0;border-radius:14px;background:#7b9bff;font-weight:700;font-size:16px">Перезагрузить</button><button onclick="__reset()" style="padding:12px 22px;border:1px solid #7b9bff;border-radius:14px;background:none;color:#fff;font-size:16px">Сбросить кэш</button>'+(er?'<small style="opacity:.6;word-break:break-all;max-width:90%">'+er.replace(/</g,'&lt;')+'</small>':'');document.body.appendChild(d);var dg=document.createElement('small');dg.style.cssText='opacity:.75;max-width:92%;word-break:break-all';dg.textContent='v27 · проверяю связь…';d.appendChild(dg);var t0=Date.now(),R=[];function T(n,u){return new Promise(function(res){var c=new AbortController();var tm=setTimeout(function(){c.abort()},6000);fetch(u,{mode:'no-cors',cache:'no-store',signal:c.signal}).then(function(){R.push(n+': OK '+(Date.now()-t0)+'ms')},function(e){R.push(n+': ОШИБКА')}).then(function(){clearTimeout(tm);res()})})}Promise.all([T('base','https://zuxvcqdttptahwinlnpz.supabase.co/auth/v1/health'),T('cdn','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/package.json'),T('site',location.origin+location.pathname)]).then(function(){dg.textContent='v27 · '+R.join(' · ')+(navigator.onLine?'':' · offline')})}}catch(e){}},9000)</script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
 <script src="push.js?v=5"></script>
-<script src="call.js?v=3"></script>
+<script src="call.js?v=4"></script>
 <script src="features.js?v=4"></script>
 <script src="v3.js?v=8"></script>
 <script src="bigfile.js?v=1"></script>
@@ -1106,7 +1106,7 @@ d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;
 <script src="telegram-rebuild.js?v=1"></script>
 <script src="catcrypt-final.js?v=1"></script>
 <script src="place3d.js?v=2"></script>\n<script src="android-app.js?v=5"></script>
-<script src="bridge.js?v=16"></script>
+<script src="bridge.js?v=17"></script>
 <script src="bridge-call.js?v=2"></script>
 <script src="platform.js?v=15"></script>
 <script src="admin-panel.js?v=7"></script>
