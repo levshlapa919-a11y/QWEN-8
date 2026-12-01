@@ -25,7 +25,7 @@
       '<div style="font-size:20px;font-weight:800">Вход по коду</div>' +
       '<div id="otD" style="opacity:.72;margin-top:6px;font-size:14px;line-height:1.45">Укажи почту аккаунта. Мы отправим шестизначный код.</div>' +
       '<input id="otE" type="email" autocomplete="email" placeholder="Почта" style="' + field + '">' +
-      '<input id="otC" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Код из письма" style="' + field + ';display:none;letter-spacing:7px;text-align:center;font-size:22px">' +
+      '<input id="otC" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Код из письма" style="' + field + ';display:none;letter-spacing:7px;text-align:center;font-size:22px">' +
       '<div id="otM" aria-live="polite" style="min-height:20px;font-size:13px;margin-top:8px;color:#ff8585"></div>' +
       '<button id="otGo" type="button" style="' + bt + '">Получить код</button>' +
       '<div style="display:flex;justify-content:space-between"><button id="otBack" type="button" style="' + ghost + ';display:none">Другая почта</button><button id="otX" type="button" style="' + ghost + ';margin-left:auto;opacity:.75">Закрыть</button></div>' +
@@ -61,7 +61,7 @@
     };
     const check = async () => {
       const code = C.value.replace(/\D/g, '');
-      if (code.length !== 6) return say('Введи все 6 цифр из письма.');
+      if (code.length !== 8) return say('Введи все 8 цифр из письма.');
       B.disabled = true; B.textContent = 'Проверяем…'; say('');
       try {
         const { error } = await sb.auth.verifyOtp({ email: currentEmail, token: code, type: 'email' });
@@ -71,7 +71,7 @@
       } catch (e) { say(ru(e.message)); B.disabled = false; B.textContent = 'Войти'; }
     };
     B.onclick = () => step === 1 ? send() : check();
-    C.oninput = () => { C.value = C.value.replace(/\D/g, '').slice(0, 6); };
+    C.oninput = () => { C.value = C.value.replace(/\D/g, '').slice(0, 8); };
     E.onkeydown = ev => { if (ev.key === 'Enter') send(); };
     C.onkeydown = ev => { if (ev.key === 'Enter') check(); };
     $('#otBack').onclick = () => {
