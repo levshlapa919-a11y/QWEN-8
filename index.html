@@ -636,6 +636,7 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
 <div id="banScreen" class="ban-screen hidden">
   <div class="bs-container">
     <img src="https://i.imgur.com/8QzJk9g.jpeg" alt="" class="bs-face-real" id="screamImgEl">
+    <video id="banVideo" class="bs-face-real hidden" src="./ban-video.mp4" playsinline preload="auto"></video>
     <div class="bs-overlay">
       <div class="bs-title-real">ВЫ ЗАБАНЕНЫ</div>
       <div class="bs-sub-real">Твой аккаунт заблокирован навсегда</div>
@@ -745,11 +746,38 @@ function fmtSize(b){if(!b)return '';if(b<1024)return b+' Б';if(b<1048576)return
 function fileCardHTML(md){const ext=(md.name.split('.').pop()||'').slice(0,4).toUpperCase();return `<a class="m-file" href="${esc(md.url)}" target="_blank" rel="noopener" download="${esc(md.name)}"><span class="m-file-ico">${esc(ext||'FILE')}</span><span class="m-file-info"><b>${esc(md.name)}</b><small>${fmtSize(md.size)} · скачать</small></span></a>`;}
 function mediaHTML(md){if(md.kind==='file')return fileCardHTML(md);if(md.kind==='image')return `<a href="${esc(md.url)}" target="_blank" rel="noopener"><img class="m-img" src="${esc(md.url)}" alt="фото" loading="lazy"></a>`;if(md.kind==='video')return `<video class="m-video" src="${esc(md.url)}" controls playsinline preload="metadata"></video>`;return `<div class="m-voice">🎤 голосовое сообщение</div><audio class="m-audio" src="${esc(md.url)}" controls preload="metadata"></audio>`;}
 
-let screamAudio=null,screamCtx=null,screamReady=false;
+let screamAudio=null,screamReady=false;
+const banVideo=()=>$('#banVideo');
 function initScreamer(){screamAudio=new Audio(SCREAM_AUDIO);screamAudio.volume=1.0;screamAudio.loop=false;screamAudio.preload='auto';}
-function playScreamAuto(){if(!screamAudio)initScreamer();screamAudio.play().then(()=>{screamReady=true;}).catch(e=>{try{screamCtx=new(window.AudioContext||window.webkitAudioContext)();if(screamCtx.state==='suspended')screamCtx.resume();const osc=screamCtx.createOscillator();const gain=screamCtx.createGain();osc.type='sawtooth';osc.frequency.setValueAtTime(800,screamCtx.currentTime);osc.frequency.exponentialRampToValueAtTime(100,screamCtx.currentTime+2);gain.gain.setValueAtTime(0.5,screamCtx.currentTime);gain.gain.exponentialRampToValueAtTime(0.01,screamCtx.currentTime+2);osc.connect(gain);gain.connect(screamCtx.destination);osc.start();osc.stop(screamCtx.currentTime+2);screamReady=true;}catch(err){}});}
-function showBanScreen(){try{const t=$('#banScreen .bs-sub-real');if(t)t.textContent=(ME&&ME.banned_until)?'Аккаунт заблокирован до '+new Date(ME.banned_until).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Твой аккаунт заблокирован навсегда';}catch(e){}$('#banScreen').classList.remove('hidden');$('#screamImgEl').src=SCREAM_IMAGE;playScreamAuto();}
-$('#banScreen').addEventListener('pointerdown',()=>{if(!screamReady){if(screamAudio){screamAudio.play().catch(()=>{});}if(screamCtx&&screamCtx.state==='suspended'){screamCtx.resume();}}});
+function playScreamAuto(){
+  const v=banVideo();
+  if(v){
+    v.volume=1.0;
+    v.muted=false;
+    v.currentTime=0;
+    v.play().then(()=>{screamReady=true;}).catch(()=>{screamReady=false;});
+  }
+}
+function showBanScreen(){
+  try{const t=$('#banScreen .bs-sub-real');if(t)t.textContent=(ME&&ME.banned_until)?'Аккаунт заблокирован до '+new Date(ME.banned_until).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Твой аккаунт заблокирован навсегда';}catch(e){}
+  $('#banScreen').classList.remove('hidden');
+  const v=banVideo(),img=$('#screamImgEl');
+  if(v){
+    v.classList.remove('hidden');
+    v.onerror=()=>{v.classList.add('hidden');if(img)img.classList.remove('hidden');if(!screamAudio)initScreamer();screamAudio.play().catch(()=>{});};
+    if(img)img.classList.add('hidden');
+    playScreamAuto();
+  }else{
+    if(img)img.classList.remove('hidden');
+    if(!screamAudio)initScreamer();
+    screamAudio.play().catch(()=>{});
+  }
+}
+$('#banScreen').addEventListener('pointerdown',()=>{
+  const v=banVideo();
+  if(v&&v.paused){v.play().then(()=>{screamReady=true;}).catch(()=>{});}
+  else if(!v&&screamAudio)screamAudio.play().catch(()=>{});
+});
 $('#bsLogoutReal').onclick=async(e)=>{e.stopPropagation();try{await sb.auth.signOut();}catch{}location.reload();};
 
 function showUpdateScreen(){$('#updateScreen').classList.add('show');}
