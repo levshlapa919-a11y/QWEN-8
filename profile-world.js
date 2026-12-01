@@ -24,7 +24,7 @@
       frame: frames[d.frame] ? d.frame : 'ice',
       effect: effects[d.effect] ? d.effect : 'aurora',
       card: { title: String(card.title || defaults.card.title).slice(0, 40), subtitle: String(card.subtitle || defaults.card.subtitle).slice(0, 100), link: String(card.link || '').slice(0, 300) },
-      pet: { kind: pets[pet.kind] ? pet.kind : 'fox', name: String(pet.name || 'Пиксель').slice(0, 20), mood: Math.max(0, Math.min(100, Number(pet.mood) || 0)), points: Math.max(0, Number(pet.points) || 0) }
+      pet: { kind: pets[pet.kind] ? pet.kind : 'fox', name: String(pet.name || 'Пиксель').slice(0, 20), mood: Math.max(0, Math.min(100, Number(pet.mood) || 0)), points: Math.max(0, Number(pet.points) || 0), level: Math.max(1, Number(pet.level) || 1) }
     };
   };
   async function load(uid) {
@@ -136,7 +136,7 @@
       frame: $('#yzpwFrame')?.value || old.frame,
       effect: $('#yzpwEffect')?.value || old.effect,
       card: { title: $('#yzpwCardTitle')?.value || old.card.title, subtitle: $('#yzpwCardSub')?.value || old.card.subtitle, link: $('#yzpwCardLink')?.value || old.card.link },
-      pet: { kind: $('#yzpwPetKind')?.value || old.pet.kind, name: $('#yzpwPetName')?.value || old.pet.name, mood: old.pet.mood, points: old.pet.points }
+      pet: { kind: $('#yzpwPetKind')?.value || old.pet.kind, name: $('#yzpwPetName')?.value || old.pet.name, mood: old.pet.mood, points: old.pet.points, level: old.pet.level }
     });
   }
   async function renderOwn() {
@@ -162,7 +162,7 @@
     const petBtn = $('#yzpwPet', panel);
     if (petBtn) petBtn.onclick = async () => {
       const v = norm(cache[u.id]); v.pet.mood = Math.min(100, v.pet.mood + 12); v.pet.points += 12;
-      if (v.pet.points >= 100) { v.pet.points -= 100; v.pet.mood = 100; say('Питомец получил новый уровень!'); }
+      if (v.pet.points >= 100) { v.pet.points -= 100; v.pet.level += 1; v.pet.mood = 100; say('Питомец получил новый уровень!'); }
       try { await save(v); await renderOwn(); } catch (e) { say('Не удалось обновить питомца', 'red'); }
     };
   }
