@@ -14,6 +14,7 @@
   const pets = { fox: '🦊', cat: '🐈', dog: '🐶', dragon: '🐉', slime: '🟢', penguin: '🐧' };
   const frames = { none: 'Без рамки', ice: 'Лёд', gold: 'Золото', neon: 'Неон', ruby: 'Рубин', cosmic: 'Космос' };
   const effects = { none: 'Без эффекта', aurora: 'Северное сияние', pulse: 'Пульсация', stars: 'Звёзды', glass: 'Стекло' };
+  const frameLevel = { none: 1, ice: 1, gold: 3, neon: 5, ruby: 8, cosmic: 12 };
   const cache = Object.create(null);
   let ownStats = null, ownHistory = [], lastOwn = '', lastPublic = '';
   const norm = d => {
@@ -112,7 +113,7 @@
     return '<section class="yzpw-panel" id="yzpwOwn">' +
       '<div class="yzpw-head"><span>01 / PROGRESSION</span><b>Мой уровень</b></div>' + progressHtml(s) +
       '<div class="yzpw-sep"></div><div class="yzpw-head"><span>02 / IDENTITY</span><b>Оформление аватара</b></div>' +
-      '<div class="yzpw-edit-grid"><label>Рамка<select id="yzpwFrame">' + Object.keys(frames).map(k => '<option value="' + k + '"' + (d.frame === k ? ' selected' : '') + '>' + frames[k] + '</option>').join('') + '</select></label>' +
+      '<div class="yzpw-edit-grid"><label>Рамка<select id="yzpwFrame">' + Object.keys(frames).map(k => '<option value="' + k + '"' + (d.frame === k ? ' selected' : '') + (s.level < (frameLevel[k] || 1) ? ' disabled' : '') + '>' + frames[k] + ((frameLevel[k] || 1) > 1 ? ' · ур. ' + frameLevel[k] : '') + '</option>').join('') + '</select></label>' +
       '<label>Эффект профиля<select id="yzpwEffect">' + Object.keys(effects).map(k => '<option value="' + k + '"' + (d.effect === k ? ' selected' : '') + '>' + effects[k] + '</option>').join('') + '</select></label></div>' +
       '<div class="yzpw-sep"></div><div class="yzpw-head"><span>03 / BUSINESS CARD</span><b>Моя визитка</b></div>' +
       '<div class="yzpw-edit-grid"><label>Заголовок<input id="yzpwCardTitle" maxlength="40" value="' + esc(d.card.title) + '"></label><label>Подпись<input id="yzpwCardSub" maxlength="100" value="' + esc(d.card.subtitle) + '"></label><label class="wide">Ссылка (необязательно)<input id="yzpwCardLink" maxlength="300" placeholder="https://..." value="' + esc(d.card.link) + '"></label></div>' +
