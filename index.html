@@ -687,11 +687,11 @@ const DEVICE_TOKEN_KEY='yzitk_device_token_v1';
 function getDeviceToken(){let t=localStorage.getItem(DEVICE_TOKEN_KEY);if(!t){t=crypto.randomUUID();localStorage.setItem(DEVICE_TOKEN_KEY,t);}return t;}
 async function deviceBanRequest(action,extra={}){const {data:{session}}=await sb.auth.getSession();const r=await fetch(SUPABASE_URL+'/functions/v1/yzitk-device-ban',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,...(session?{Authorization:'Bearer '+session.access_token}:{})},body:JSON.stringify({action,device_token:getDeviceToken(),...extra})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Ошибка проверки блокировки');return j;}
 async function checkDeviceBan(){try{return (await deviceBanRequest('check')).blocked;}catch(e){console.warn('Device ban check failed',e);return false;}}
+const $=s=>document.querySelector(s);
+let ME=null,CHATS=[],BLOCKED=[],PROFILES={},USERS=[],UNREAD={};
 $('#banUnlockBtn').onclick=async()=>{const b=$('#banUnlockBtn'),m=$('#banUnlockMsg');b.disabled=true;m.textContent='Проверка…';try{await deviceBanRequest('unlock',{code:$('#banUnlockCode').value.trim()});if(ME){await sb.from('profiles').update({is_banned:false,banned_until:null}).eq('id',ME.id);}location.reload();}catch(e){m.textContent=e.message||'Не удалось разблокировать';b.disabled=false;}};
 
 
-const $=s=>document.querySelector(s);
-let ME=null,CHATS=[],BLOCKED=[],PROFILES={},USERS=[],UNREAD={};
 let CURRENT=null,MSG_IDS=new Set(),rtChannel=null,hbTimer=null;
 let SETUP_UID=null,SETUP_EMAIL='',MOD_CHAT_ID=null,IMPERSONATE_USER=null,MOD_CHAT_MEMBERS=[];
 const ONLINE_MS=70000;
