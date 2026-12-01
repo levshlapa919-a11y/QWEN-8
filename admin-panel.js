@@ -140,7 +140,9 @@
       '<div class="ya-actions" style="margin-top:14px">' +
       (protectedUser ? '<span class="ya-note">Изменение защищённого аккаунта недоступно</span>' : '<button class="ya-action gold" data-act="save-profile" data-uid="' + esc(uid) + '">Сохранить данные</button>') +
       (u.email ? '<button class="ya-action" data-act="reset-password" data-uid="' + esc(uid) + '">Отправить сброс пароля</button>' : '') +
-      '</div><div class="ya-note">Пароль не отображается и не хранится в панели. Сброс отправляет владельцу аккаунта письмо на зарегистрированный email.</div></div>');
+      '</div>' +
+      (isOwner() && !protectedUser ? '<label class="ya-meta" for="yaNewPassword" style="display:block;margin-top:16px">Новый пароль пользователя</label><input id="yaNewPassword" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="Минимум 10 символов" class="ya-search" style="margin:5px 0 10px"><button class="ya-action gold" data-act="set-password" data-uid="' + esc(uid) + '">Задать новый пароль</button>' : '') +
+      '<div class="ya-note">Пароль не показывается и не сохраняется в панели. Создатель может задать новый пароль через защищённую серверную функцию; также доступен сброс письмом.</div></div>');
   }
 
   async function handleAction(e) {
@@ -157,6 +159,24 @@
       const rr = await db().auth.resetPasswordForEmail(u.email, { redirectTo: location.origin + location.pathname });
       if (rr.error) { say('Ошибка отправки: ' + rr.error.message, 'red'); return; }
       say('Письмо для сброса отправлено на ' + u.email);
+      return;
+    }
+    if (b.dataset.act === 'set-password') {
+      if (!isOwner()) { say('Только создатель может задавать пароль', 'red'); return; }
+      const passwordInput = $('#yaNewPassword', root);
+      const password = passwordInput ? passwordInput.value : '';
+      if (password.length < 10 || password.length > 72) { say('Пароль должен содержать от 10 до 72 символов', 'red'); return; }
+      if (!window.confirm('Задать новый пароль этому аккаунту? Старый пароль восстановить нельзя.')) return;
+      b.disabled = true;
+      const result = await db().functions.invoke('owner-set-user-password', { body: { user_id: uid, password } });
+      if (result.error || !result.data || result.data.ok !== true) {
+        say('Не удалось сменить пароль: ' + ((result.data && result.data.error) || (result.error && result.error.message) || 'ошибка сервера'), 'red');
+        b.disabled = false;
+        return;
+      }
+      if (passwordInput) passwordInput.value = '';
+      say('Новый пароль установлен');
+      b.disabled = false;
       return;
     }
     busy = true; b.disabled = true;
