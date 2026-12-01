@@ -183,7 +183,7 @@
     const own = $('#profileOverlay'), pub = $('#userOverlay');
     if (own && own.classList.contains('open')) {
       const uid = me()?.id;
-      if (uid && uid !== lastOwn) { lastOwn = uid; renderOwn().catch(e => console.warn('[YZITK Profile World]', e)); }
+      if (uid && (uid !== lastOwn || !$('#yzpwOwn'))) { lastOwn = uid; renderOwn().catch(e => console.warn('[YZITK Profile World]', e)); }
     } else lastOwn = '';
     if (pub && pub.classList.contains('open')) {
       const uid = $('#uName')?.dataset.uid;
