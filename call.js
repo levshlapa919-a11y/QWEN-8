@@ -242,13 +242,15 @@
         if (!call.screenPc) {
           const pc = new RTCPeerConnection(ICE); call.screenPc = pc;
           pc.ontrack = e => { remoteEl.srcObject = e.streams[0] || new MediaStream([e.track]); ui.classList.add('has-video'); };
-          pc.onicecandidate = e => { if (e.candidate) send({ t: 'screen-ice', c: e.candidate }); };
+          pc.onicecandidate = e => { if (e.candidate) send({ t: 'screen-native-ice', c: e.candidate }); };
           await pc.setRemoteDescription(p.sdp);
           const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
           send({ t: 'screen-answer', sdp: pc.localDescription });
         }
       } else if (p.t === 'screen-answer') {
         if (window.YZITKNative) window.YZITKNative.answer(p.sdp && p.sdp.sdp ? p.sdp.sdp : p.sdp);
+      } else if (p.t === 'screen-native-ice') {
+        if (call.screenPc) await call.screenPc.addIceCandidate(p.c).catch(() => {});
       } else if (p.t === 'screen-ice') {
         if (window.YZITKNative) { const ice = p.candidate || p.c; window.YZITKNative.ice(ice.candidate, ice.sdpMid || '0', ice.sdpMLineIndex || 0); }
       } else if (p.t === 'reaction' && typeof p.emoji === 'string' && ['❤️','😂','💩','🔥','👏','🤡'].includes(p.emoji)) {
