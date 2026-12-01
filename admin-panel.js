@@ -158,7 +158,7 @@
     if (b.dataset.act === 'save-email') {
       if (!isOwner()) { say('Только создатель может менять почту', 'red'); return; }
       const email = ($('#yaEditEmail', root).value || '').trim().toLowerCase();
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { say('Введите корректный email', 'red'); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Введите корректный email', 'red'); return; }
       if (!window.confirm('Изменить email этого аккаунта на ' + email + '?')) return;
       b.disabled = true;
       const result = await db().functions.invoke('owner-manage-accounts', { body: { action: 'set-email', user_id: uid, email } });
