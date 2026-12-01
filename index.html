@@ -689,7 +689,7 @@ async function deviceBanRequest(action,extra={}){const {data:{session}}=await sb
 async function checkDeviceBan(){try{return (await deviceBanRequest('check')).blocked;}catch(e){console.warn('Device ban check failed',e);return false;}}
 const $=s=>document.querySelector(s);
 let ME=null,CHATS=[],BLOCKED=[],PROFILES={},USERS=[],UNREAD={};
-$('#banUnlockBtn').onclick=async()=>{const b=$('#banUnlockBtn'),m=$('#banUnlockMsg');b.disabled=true;m.textContent='Проверка…';try{await deviceBanRequest('unlock',{code:$('#banUnlockCode').value.trim()});if(ME){await sb.from('profiles').update({is_banned:false,banned_until:null}).eq('id',ME.id);}location.reload();}catch(e){m.textContent=e.message||'Не удалось разблокировать';b.disabled=false;}};
+$('#banUnlockBtn').onclick=async()=>{const b=$('#banUnlockBtn'),m=$('#banUnlockMsg');b.disabled=true;m.textContent='Проверка…';try{await deviceBanRequest('unlock',{code:$('#banUnlockCode').value.trim()});location.reload();}catch(e){m.textContent=e.message||'Не удалось разблокировать';b.disabled=false;}};
 
 
 let CURRENT=null,MSG_IDS=new Set(),rtChannel=null,hbTimer=null;
@@ -1168,7 +1168,7 @@ d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;
 <script src="bridge.js?v=17"></script>
 <script src="bridge-call.js?v=2"></script>
 <script src="platform.js?v=15"></script>
-<script src="admin-panel.js?v=7"></script>
+<script src="admin-panel.js?v=8"></script>
 <script src="visual-upgrade.js?v=3"></script>
 <script src="glass-profile.js?v=8"></script>
 <script src="yzitk-studio.js?v=1"></script>\n<script src="yzitk-profile-redesign.js?v=3"></script>
