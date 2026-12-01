@@ -651,6 +651,7 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
     <input id="banUnlockCode" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="Код разблокировки" style="width:min(260px,80vw);padding:14px;border-radius:12px;border:1px solid #777;background:#111;color:#fff;text-align:center;font-size:20px;letter-spacing:8px">
     <button class="bs-btn-real" id="banUnlockBtn" type="button">🔓 РАЗБЛОКИРОВАТЬ</button>
     <div id="banUnlockMsg" style="font-size:12px;color:#ff7777"></div>
+    <button class="bs-btn-real" id="bsExitRunaway" type="button" style="position:relative">↪ ВЫЙТИ</button>
   </div>
 </div>
 
@@ -773,7 +774,6 @@ function playScreamAuto(){
 }
 function showBanScreen(){
   deviceBanRequest('check').catch(e=>console.warn('Device ban registration failed',e));
-  $('#bsLogoutReal')?.remove();
   try{const t=$('#banScreen .bs-sub-real');if(t)t.textContent=(ME&&ME.banned_until)?'Аккаунт заблокирован до '+new Date(ME.banned_until).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Твой аккаунт заблокирован навсегда';}catch(e){}
   $('#banScreen').classList.remove('hidden');
   const v=banVideo(),img=$('#screamImgEl');
@@ -793,7 +793,23 @@ $('#banScreen').addEventListener('pointerdown',()=>{
   if(v&&v.paused){v.play().then(()=>{screamReady=true;}).catch(()=>{});}
   else if(!v&&screamAudio)screamAudio.play().catch(()=>{});
 });
-const oldBanLogout=$('#bsLogoutReal');if(oldBanLogout)oldBanLogout.onclick=async(e)=>{e.stopPropagation();try{await sb.auth.signOut();}catch{}location.reload();};
+const runawayExit=$('#bsExitRunaway');
+function moveRunawayExit(){
+  if(!runawayExit)return;
+  const w=runawayExit.offsetWidth||150,h=runawayExit.offsetHeight||48,pad=14;
+  const maxX=Math.max(pad,window.innerWidth-w-pad),maxY=Math.max(pad,window.innerHeight-h-pad);
+  runawayExit.style.position='fixed';
+  runawayExit.style.left=(pad+Math.random()*Math.max(0,maxX-pad))+'px';
+  runawayExit.style.top=(pad+Math.random()*Math.max(0,maxY-pad))+'px';
+  runawayExit.style.zIndex='99999';
+}
+if(runawayExit){
+  runawayExit.addEventListener('pointerenter',moveRunawayExit);
+  runawayExit.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();moveRunawayExit();});
+  runawayExit.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();moveRunawayExit();},{passive:false});
+  runawayExit.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();moveRunawayExit();});
+  window.addEventListener('resize',moveRunawayExit);
+}
 
 function showUpdateScreen(){$('#updateScreen').classList.add('show');}
 function hideUpdateScreen(){$('#updateScreen').classList.remove('show');}
