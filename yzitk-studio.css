@@ -68,3 +68,46 @@ body::before{background:radial-gradient(760px 520px at 5% -12%,rgba(93,135,205,.
 .yzgp-save{background:linear-gradient(135deg,#d9e8ff,#91b6ee)!important;color:#101827!important}
 @media(max-width:760px){.side-head{padding:15px 13px 11px!important}.chat-head{padding:11px 12px!important}#msgScroll{padding:15px 11px!important}.input-bar{padding:9px 10px max(12px,env(safe-area-inset-bottom))!important}.yzgp-studio{max-height:95dvh!important;border-radius:23px!important}}
 @media(prefers-reduced-motion:reduce){.chat-item,.icon-btn,.btn{transition:none!important}}
+
+/* Profile cover + overlapping avatar: quiet editorial layout */
+#profileOverlay .yzgp-preview-cover,
+#userOverlay .yzgp-public-hero{
+ position:relative!important;min-height:258px!important;overflow:visible!important;
+ border-radius:0 0 24px 24px!important;padding:18px 20px!important;
+ background-size:cover!important;background-position:center!important;
+ display:flex!important;flex-direction:column!important;justify-content:space-between!important;
+ isolation:isolate;
+}
+#userOverlay .yzgp-public-hero{margin:0!important;border-radius:0 0 26px 26px!important;min-height:270px!important}
+#profileOverlay .yzgp-preview-cover:after,
+#userOverlay .yzgp-public-hero:after{
+ content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;
+ background:linear-gradient(180deg,rgba(5,9,16,.12),rgba(5,9,16,.68) 65%,rgba(5,9,16,.9));
+}
+.yzgp-brand{font-size:10px!important;letter-spacing:.22em!important;font-weight:800!important;color:var(--profile-accent,#a9c8ff)!important}
+.yzgp-cover-copy{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding-bottom:12px}
+.yzgp-preview-title,.yzgp-public-title{font-size:26px!important;line-height:1.08!important;font-weight:850!important;letter-spacing:-.045em!important;color:#fff!important}
+.yzgp-preview-handle,.yzgp-public-handle{font-size:13px!important;color:rgba(255,255,255,.78)!important}
+.yzgp-preview-status,.yzgp-public-status{display:inline-flex!important;width:max-content!important;max-width:100%;margin-top:5px!important;padding:6px 10px!important;border-radius:999px!important;background:rgba(8,12,19,.48)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;font-size:12px!important;backdrop-filter:blur(12px)}
+.yzgp-cover-avatar{position:absolute;right:20px;bottom:-38px;width:86px;height:86px;border-radius:25px;border:4px solid #111722;background:#202b3b;box-shadow:0 12px 30px rgba(0,0,0,.38);overflow:hidden;display:grid;place-items:center;color:#fff;font-size:34px;font-weight:800}
+.yzgp-cover-avatar img{width:100%;height:100%;object-fit:cover}
+#userOverlay .yzgp-public-avatar-slot{position:absolute;right:20px;bottom:-40px;width:94px;height:94px;border:4px solid #0b111c;border-radius:26px;background:#1a2638;box-shadow:0 12px 30px rgba(0,0,0,.42);overflow:hidden;z-index:3}
+#userOverlay .yzgp-public-avatar-slot #uAva,
+#userOverlay .yzgp-public-avatar-slot #uAva .ava{width:100%!important;height:100%!important;margin:0!important;border-radius:20px!important}
+#userOverlay .yzgp-public-avatar-slot #uAva .ava{font-size:34px!important}
+#userOverlay .prof-row{padding-top:48px!important;margin-top:0!important;align-items:flex-start!important;text-align:left!important}
+#userOverlay .prof-row>div:last-child{align-items:flex-start!important;width:100%}
+#userOverlay #uName{font-size:23px!important;letter-spacing:-.04em!important}
+#userOverlay .yzgp-public-hero+.prof-row #uAva{display:none!important}
+#profileOverlay #yzgpOwnWrap{padding:0 0 16px!important}
+#profileOverlay .yzgp-own-card{overflow:visible!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+#profileOverlay .yzgp-own-hero{overflow:visible!important}
+#profileOverlay .yzgp-profile-summary{margin:48px 14px 0!important;padding:15px 16px!important;border:1px solid var(--studio-line)!important;border-radius:20px!important;background:#111a27!important}
+#profileOverlay .yzgp-profile-name{font-size:22px!important;letter-spacing:-.04em!important}
+@media(max-width:760px){
+ #profileOverlay .yzgp-preview-cover{min-height:224px!important;padding:16px!important}
+ #userOverlay .yzgp-public-hero{min-height:232px!important;padding:16px!important}
+ .yzgp-cover-avatar{right:16px;bottom:-34px;width:76px;height:76px}
+ #userOverlay .yzgp-public-avatar-slot{right:16px;bottom:-36px;width:84px;height:84px}
+ #userOverlay .prof-row{padding-top:43px!important}
+}
