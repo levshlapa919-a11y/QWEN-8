@@ -25,7 +25,7 @@
   const css = document.createElement('style');
   css.textContent = `
   #callUi{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;align-items:center;justify-content:space-between;
-    background:radial-gradient(900px 600px at 50% -10%,rgba(61,255,133,.22),transparent 60%),linear-gradient(180deg,#07130b,#030805);color:#eafff1;
+    background:radial-gradient(900px 600px at 50% -10%,rgba(184,255,54,.22),transparent 60%),linear-gradient(180deg,#07130b,#030805);color:#eafff1;
     padding:calc(env(safe-area-inset-top,0px) + 40px) 20px calc(env(safe-area-inset-bottom,0px) + 34px);overflow:hidden}
   #callUi.show{display:flex;animation:callIn .3s ease}
   @keyframes callIn{from{opacity:0;transform:scale(1.03)}}
@@ -33,23 +33,23 @@
   #callUi.has-video #callRemote{display:block}
   #callUi.has-video::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 28%,transparent 60%,rgba(0,0,0,.65));pointer-events:none}
   #callLocal{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 16px);width:104px;height:148px;object-fit:cover;border-radius:16px;
-    border:2px solid rgba(61,255,133,.5);background:#000;display:none;z-index:3;transform:scaleX(-1);box-shadow:0 8px 26px rgba(0,0,0,.5)}
+    border:2px solid rgba(184,255,54,.5);background:#000;display:none;z-index:3;transform:scaleX(-1);box-shadow:0 8px 26px rgba(0,0,0,.5)}
   #callUi.has-local #callLocal{display:block}
   .call-top{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6vh}
   #callUi.has-video .call-top{margin-top:0;align-self:flex-start;align-items:flex-start;text-align:left}
   #callUi.has-video #callAva{display:none}
-  #callAva .ava{width:132px;height:132px;font-size:48px;box-shadow:0 0 0 6px rgba(61,255,133,.12),0 0 50px rgba(61,255,133,.35)}
+  #callAva .ava{width:132px;height:132px;font-size:48px;box-shadow:0 0 0 6px rgba(184,255,54,.12),0 0 50px rgba(184,255,54,.35)}
   #callUi.ringing #callAva .ava{animation:callPulse 1.6s ease-in-out infinite}
-  @keyframes callPulse{50%{box-shadow:0 0 0 18px rgba(61,255,133,.08),0 0 70px rgba(61,255,133,.55)}}
+  @keyframes callPulse{50%{box-shadow:0 0 0 18px rgba(184,255,54,.08),0 0 70px rgba(184,255,54,.55)}}
   #callName{font:800 26px var(--disp,sans-serif);text-shadow:0 2px 14px rgba(0,0,0,.6)}
-  #callStatus{font:500 15px var(--mono,monospace);color:#9fe6b9;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+  #callStatus{font:500 15px var(--mono,monospace);color:#d0ff83;text-shadow:0 2px 10px rgba(0,0,0,.6)}
   .call-btns{position:relative;z-index:2;display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}
   .cbtn{width:64px;height:64px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:rgba(255,255,255,.14);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .12s,background .2s;font-size:0}
   .cbtn:active{transform:scale(.9)}
   .cbtn.off{background:#fff;color:#111}
   .cbtn.end{background:#ff3b4f;box-shadow:0 0 28px rgba(255,59,79,.6);width:72px;height:72px}
-  .cbtn.accept{background:#2ee66b;box-shadow:0 0 28px rgba(46,230,107,.7);width:72px;height:72px;animation:callShake 1.2s ease-in-out infinite}
+  .cbtn.accept{background:#b8ff36;box-shadow:0 0 28px rgba(184,255,54,.7);width:72px;height:72px;animation:callShake 1.2s ease-in-out infinite}
   @keyframes callShake{0%,100%{transform:rotate(0)}10%,30%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}50%{transform:rotate(0)}}
   .cbtn svg{width:28px;height:28px}
   .call-reactions{position:relative;z-index:3;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:360px}
