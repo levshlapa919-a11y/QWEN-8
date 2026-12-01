@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.DownloadListener;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -31,6 +32,8 @@ public class Main extends Activity {
     public static volatile boolean fg = false;
     private static final int FILE_PICKER = 4102;
     private static final int MEDIA_PERMISSION = 4103;
+    private static final int SCREEN_CAPTURE_PERMISSION = 4104;
+    private static Main instance;
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingWebPermission;
@@ -38,6 +41,7 @@ public class Main extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        instance = this;
         Window w = getWindow();
         w.setStatusBarColor(android.graphics.Color.rgb(5, 11, 7));
         w.setNavigationBarColor(android.graphics.Color.rgb(5, 11, 7));
@@ -66,6 +70,7 @@ public class Main extends Activity {
     private WebView createWebView() {
         if (web != null) return web;
         web = new WebView(this);
+        web.addJavascriptInterface(new ScreenShareBridge(), "YZITKNative");
         WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
             .build();
@@ -176,6 +181,16 @@ public class Main extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == SCREEN_CAPTURE_PERMISSION) {
+            if (resultCode == RESULT_OK && data != null) {
+                Intent service = new Intent(this, ScreenShareService.class);
+                service.setAction(ScreenShareService.ACTION_START);
+                service.putExtra(ScreenShareService.EXTRA_RESULT_CODE, resultCode);
+                service.putExtra(ScreenShareService.EXTRA_DATA, data);
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(service); else startService(service);
+            } else dispatchScreenEvent("{\\"type\\":\\"error\\",\\"message\\":\\"Разрешение на показ экрана не выдано\\"}");
+            return;
+        }
         if (requestCode == FILE_PICKER && fileCallback != null) {
             Uri[] result = null;
             if (resultCode == RESULT_OK && data != null) {
@@ -188,6 +203,19 @@ public class Main extends Activity {
             fileCallback.onReceiveValue(result);
             fileCallback = null;
         }
+    }
+
+    public static void dispatchScreenEvent(String json) {
+        Main a = instance;
+        if (a == null || a.web == null) return;
+        a.runOnUiThread(() -> { if (a.web != null) a.web.evaluateJavascript("window.YZITKScreenEvent && window.YZITKScreenEvent(" + json + ")", null); });
+    }
+
+    private final class ScreenShareBridge {
+        @JavascriptInterface public void start() { runOnUiThread(() -> { try { startActivityForResult(((android.media.projection.MediaProjectionManager)getSystemService(MEDIA_PROJECTION_SERVICE)).createScreenCaptureIntent(), SCREEN_CAPTURE_PERMISSION); } catch (Exception e) { dispatchScreenEvent("{\\"type\\":\\"error\\",\\"message\\":\\"Не удалось запросить доступ к экрану\\"}"); } }); }
+        @JavascriptInterface public void stop() { ScreenShareService.stop(Main.this); }
+        @JavascriptInterface public void answer(String sdp) { ScreenShareService.setRemoteAnswer(sdp); }
+        @JavascriptInterface public void ice(String candidate, String mid, int line) { ScreenShareService.addRemoteIce(candidate, mid, line); }
     }
 
     @Override public void onBackPressed() {
@@ -203,6 +231,7 @@ public class Main extends Activity {
             web.destroy();
             web = null;
         }
+        if (instance == this) instance = null;
         super.onDestroy();
     }
 }
