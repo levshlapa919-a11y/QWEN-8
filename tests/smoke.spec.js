@@ -6,7 +6,7 @@ test('главная страница открывается и показыва
 
   const response = await page.goto('/');
   expect(response && response.ok()).toBeTruthy();
-  await expect(page).toHaveTitle(/YZITK Chats/i);
+  await expect(page).toHaveTitle(/YZITK MESENG/i);
   await expect(page.locator('#authScreen')).toBeVisible();
   await expect(page.locator('#authEmail')).toBeVisible();
   await expect(page.locator('#authPass')).toBeVisible();
@@ -54,8 +54,8 @@ test('мобильная ширина не создаёт горизонталь
 
 test('файл нового редизайна подключён', async ({ page }) => {
   await page.goto('/');
-  const stylesheet = page.locator('link[rel="stylesheet"][href*="yzitk-final.css"]');
-  await expect(stylesheet).toHaveCount(1);
-  const loaded = await stylesheet.evaluate(el => el.sheet !== null);
+  const stylesheets = page.locator('link[rel="stylesheet"][href*="yzitk-final.css"], link[rel="stylesheet"][href*="yzitk-premium-pass.css"]');
+  await expect(stylesheets).toHaveCount(2);
+  const loaded = await stylesheets.evaluateAll(els => els.every(el => el.sheet !== null));
   expect(loaded).toBeTruthy();
 });
