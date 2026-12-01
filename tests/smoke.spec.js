@@ -107,7 +107,8 @@ test('кастомный профиль помещается на мобильн
       about: '',
       email: 'mobile-test@example.invalid'
     };
-    openMyProfile();
+    document.querySelector('#profileOverlay').classList.add('open');
+    window.YZITKGlassProfile.paintOwn();
   });
   await expect(page.locator('#yzgpOwnWrap .yzitk-profile-card')).toBeVisible();
   await page.screenshot({ path: `test-results/${test.info().project.name}-profile-mobile.png`, fullPage: true });
