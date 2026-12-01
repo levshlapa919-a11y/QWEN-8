@@ -646,8 +646,11 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
       <div class="bs-sub-real">Твой аккаунт заблокирован навсегда</div>
     </div>
   </div>
-  <div class="bs-actions-real">
-    <button class="bs-btn-real" id="bsLogoutReal">🚪 ВЫЙТИ</button>
+  <div class="bs-actions-real" style="display:flex;flex-direction:column;gap:12px;align-items:center">
+    <div style="font-size:13px;color:#ddd">Для снятия блокировки введи код</div>
+    <input id="banUnlockCode" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="Код разблокировки" style="width:min(260px,80vw);padding:14px;border-radius:12px;border:1px solid #777;background:#111;color:#fff;text-align:center;font-size:20px;letter-spacing:8px">
+    <button class="bs-btn-real" id="banUnlockBtn" type="button">🔓 РАЗБЛОКИРОВАТЬ</button>
+    <div id="banUnlockMsg" style="font-size:12px;color:#ff7777"></div>
   </div>
 </div>
 
@@ -679,6 +682,12 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{lock:async 
 const OWNER_EMAIL='levshlapa919@gmail.com';
 const SCREAM_IMAGE='https://i.imgur.com/8QzJk9g.jpeg';
 const SCREAM_AUDIO='https://www.myinstants.com/media/sounds/jeff-the-killer-scream.mp3';
+const DEVICE_TOKEN_KEY='yzitk_device_token_v1';
+function getDeviceToken(){let t=localStorage.getItem(DEVICE_TOKEN_KEY);if(!t){t=crypto.randomUUID();localStorage.setItem(DEVICE_TOKEN_KEY,t);}return t;}
+async function deviceBanRequest(action,extra={}){const {data:{session}}=await sb.auth.getSession();const r=await fetch(SUPABASE_URL+'/functions/v1/yzitk-device-ban',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,...(session?{Authorization:'Bearer '+session.access_token}:{})},body:JSON.stringify({action,device_token:getDeviceToken(),...extra})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Ошибка проверки блокировки');return j;}
+async function checkDeviceBan(){try{return (await deviceBanRequest('check')).blocked;}catch(e){console.warn('Device ban check failed',e);return false;}}
+$('#banUnlockBtn').onclick=async()=>{const b=$('#banUnlockBtn'),m=$('#banUnlockMsg');b.disabled=true;m.textContent='Проверка…';try{await deviceBanRequest('unlock',{code:$('#banUnlockCode').value.trim()});if(ME){await sb.from('profiles').update({is_banned:false,banned_until:null}).eq('id',ME.id);}location.reload();}catch(e){m.textContent=e.message||'Не удалось разблокировать';b.disabled=false;}};
+
 
 const $=s=>document.querySelector(s);
 let ME=null,CHATS=[],BLOCKED=[],PROFILES={},USERS=[],UNREAD={};
@@ -763,6 +772,7 @@ function playScreamAuto(){
   }
 }
 function showBanScreen(){
+  $('#bsLogoutReal')?.remove();
   try{const t=$('#banScreen .bs-sub-real');if(t)t.textContent=(ME&&ME.banned_until)?'Аккаунт заблокирован до '+new Date(ME.banned_until).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Твой аккаунт заблокирован навсегда';}catch(e){}
   $('#banScreen').classList.remove('hidden');
   const v=banVideo(),img=$('#screamImgEl');
@@ -799,11 +809,11 @@ function authMsg(t,ok){const el=$('#authMsg');el.textContent=t;el.classList.togg
 
 async function createProfile(uid,email,uname,dname){const {error}=await sb.from('profiles').insert({id:uid,email,username:uname,display_name:dname||uname});if(error){if(error.code==='23505')throw new Error('Этот юзернейм уже занят');if(error.message.includes('duplicate'))throw new Error('Эта почта уже зарегистрирована');throw error;}await sb.from('registrations').insert({user_id:uid,username:uname,email});}
 
-$('#authForm').onsubmit=async e=>{e.preventDefault();const email=$('#authEmail').value.trim(),pass=$('#authPass').value;const btn=$('#authSubmit');btn.disabled=true;const _bt=btn.textContent;btn.textContent='Подожди…';authMsg('');const TO=(p)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('Нет связи с сервером. Проверь интернет или включи/выключи VPN и попробуй ещё раз.')),20000))]);try{if(mode==='login'){const {error}=await TO(sb.auth.signInWithPassword({email,password:pass}));if(error)throw error;await enterApp();}else{const uname=normUname($('#authUsername').value);if(!validUname(uname))throw new Error('Юзернейм: 3–20 символов, только латиница, цифры и _');const {data,error}=await TO(sb.auth.signUp({email,password:pass}));if(error)throw error;if(!data.session){authMsg('Письмо отправлено — подтверди почту и войди ✔',true);setMode('login');btn.disabled=false;btn.textContent=_bt;return;}await createProfile(data.user.id,email,uname,uname);await enterApp();}}catch(err){const _m=String(err&&err.message||'');if(/load failed|failed to fetch|networkerror|нет связи/i.test(_m)&&window.GOLDA_SWITCH&&(+sessionStorage.getItem('golda_api_sw')||0)<3){authMsg('Нет связи, пробую другой путь…');window.GOLDA_SWITCH();return;}authMsg(ru(err.message));}btn.disabled=false;btn.textContent=_bt;};
+$('#authForm').onsubmit=async e=>{e.preventDefault();const email=$('#authEmail').value.trim(),pass=$('#authPass').value;const btn=$('#authSubmit');btn.disabled=true;const _bt=btn.textContent;btn.textContent='Подожди…';authMsg('');const TO=(p)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('Нет связи с сервером. Проверь интернет или включи/выключи VPN и попробуй ещё раз.')),20000))]);try{if(mode==='login'){const {error}=await TO(sb.auth.signInWithPassword({email,password:pass}));if(error)throw error;await enterApp();}else{const uname=normUname($('#authUsername').value);if(!validUname(uname))throw new Error('Юзернейм: 3–20 символов, только латиница, цифры и _');if(await checkDeviceBan())throw new Error('Это устройство заблокировано. Введи код разблокировки на экране блокировки.');const {data,error}=await TO(sb.auth.signUp({email,password:pass}));if(error)throw error;if(!data.session){authMsg('Письмо отправлено — подтверди почту и войди ✔',true);setMode('login');btn.disabled=false;btn.textContent=_bt;return;}await createProfile(data.user.id,email,uname,uname);await enterApp();}}catch(err){const _m=String(err&&err.message||'');if(/load failed|failed to fetch|networkerror|нет связи/i.test(_m)&&window.GOLDA_SWITCH&&(+sessionStorage.getItem('golda_api_sw')||0)<3){authMsg('Нет связи, пробую другой путь…');window.GOLDA_SWITCH();return;}authMsg(ru(err.message));}btn.disabled=false;btn.textContent=_bt;};
 
 $('#setupForm').onsubmit=async e=>{e.preventDefault();const uname=normUname($('#setupUname').value);if(!validUname(uname)){$('#setupMsg').textContent='Юзернейм: 3–20 символов, латиница/цифры/_';return;}try{await createProfile(SETUP_UID,SETUP_EMAIL,uname,$('#setupName').value.trim()||uname);await enterApp();}catch(err){$('#setupMsg').textContent=ru(err.message);}};
 
-async function enterApp(){const {data:{session}}=await sb.auth.getSession();if(!session){showOnly('auth');return;}const {data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();if(!p){SETUP_UID=session.user.id;SETUP_EMAIL=session.user.email||session.user.phone||'';showOnly('setup');return;}p.is_admin=Boolean(p.is_admin)||String(p.email||'').toLowerCase()===OWNER_EMAIL.toLowerCase();ME=p;PROFILES[p.id]=p;UNREAD={};CURRENT=null;showOnly('app');await Promise.all([fetchAllUsers(),loadChats(),loadBlocks()]);renderMe();renderChatList();updateRestrictionUI();if(ME.is_banned)showBanScreen();await checkOwnerUpdateFlag();subscribeRT();startHeartbeat();showInfoModal();requestNotifPermission();}
+async function enterApp(){const {data:{session}}=await sb.auth.getSession();if(!session){if(await checkDeviceBan()){showOnly('auth');$('#banScreen').classList.remove('hidden');$('#banUnlockMsg').textContent='Устройство заблокировано';}else showOnly('auth');return;}const {data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();if(!p){if(await checkDeviceBan()){await sb.auth.signOut();$('#banScreen').classList.remove('hidden');$('#banUnlockMsg').textContent='Устройство заблокировано';return;}SETUP_UID=session.user.id;SETUP_EMAIL=session.user.email||session.user.phone||'';showOnly('setup');return;}if(await checkDeviceBan()){showOnly('app');ME=p;showBanScreen();return;}p.is_admin=Boolean(p.is_admin)||String(p.email||'').toLowerCase()===OWNER_EMAIL.toLowerCase();ME=p;PROFILES[p.id]=p;UNREAD={};CURRENT=null;showOnly('app');await Promise.all([fetchAllUsers(),loadChats(),loadBlocks()]);renderMe();renderChatList();updateRestrictionUI();if(ME.is_banned)showBanScreen();await checkOwnerUpdateFlag();subscribeRT();startHeartbeat();showInfoModal();requestNotifPermission();}
 
 async function fetchAllUsers(){const {data}=await sb.from('profiles').select('*').order('username').limit(1000);USERS=data||[];USERS.forEach(u=>PROFILES[u.id]=u);}
 async function loadBlocks(){const {data}=await sb.from('blocks').select('blocked_id').eq('blocker_id',ME.id);BLOCKED=(data||[]).map(r=>r.blocked_id);}
