@@ -42,7 +42,8 @@
       }else{text('yuProfileMessages','—');}
     }catch(err){text('yuProfileMessages','—');console.warn('YZITUP profile stats:',err);}
   }
-  window.YZITUPRenderProfile=renderProfile;\n  const edit=root.querySelector('#yuEditProfile');
+  window.YZITUPRenderProfile=renderProfile;
+  const edit=root.querySelector('#yuEditProfile');
   if(edit)edit.addEventListener('click',()=>{
     close();
     if(typeof openMyProfile==='function')openMyProfile();
