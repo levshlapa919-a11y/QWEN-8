@@ -103,8 +103,8 @@ async function renderPublicIfOpen(uid){
 }
 function observe(){
  const ownOv=$('#profileOverlay'),pubOv=$('#userOverlay');
- if(ownOv)new MutationObserver(()=>{if(ownOv.classList.contains('open')){ownOv.classList.add('tg-prof');const u=me();if(u)load(u.id).then(v=>{own=v;paintOwn()})}}).observe(ownOv,{attributes:true,attributeFilter:['class']});
- if(pubOv)new MutationObserver(()=>{if(pubOv.classList.contains('open')){pubOv.classList.add('tg-prof');const uid=$('#uName')?.dataset.uid;if(uid&&uid!==lastUid){lastUid=uid;load(uid).then(v=>{cache[uid]=v;renderPublic(uid)})}}else lastUid=''}).observe(pubOv,{attributes:true,attributeFilter:['class']});
+ if(ownOv)new MutationObserver(()=>{if(ownOv.classList.contains('open')){if(!ownOv.classList.contains('tg-prof'))ownOv.classList.add('tg-prof');const u=me();if(u)load(u.id).then(v=>{own=v;paintOwn()})}}).observe(ownOv,{attributes:true,attributeFilter:['class']});
+ if(pubOv)new MutationObserver(()=>{if(pubOv.classList.contains('open')){if(!pubOv.classList.contains('tg-prof'))pubOv.classList.add('tg-prof');const uid=$('#uName')?.dataset.uid;if(uid&&uid!==lastUid){lastUid=uid;load(uid).then(v=>{cache[uid]=v;renderPublic(uid)})}}else lastUid=''}).observe(pubOv,{attributes:true,attributeFilter:['class']});
  const mc=$('#meCard');if(mc)mc.addEventListener('click',()=>setTimeout(()=>{const u=me();if(u)load(u.id).then(v=>{own=v;paintOwn()})},80));
 }
 function init(){observe();const u=me();paintOwn();if(u){load(u.id).then(v=>{own=v;cache[u.id]=v;paintOwn();if($('#userOverlay')?.classList.contains('open'))renderPublic(u.id)}).catch(e=>console.warn('[YZITK Glass] init',e))}}
