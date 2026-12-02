@@ -336,7 +336,7 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
 <link rel="stylesheet" href="glass-redesign.css?v=4">
 <link rel="stylesheet" href="yzitk-final.css?v=4">
 <link rel="stylesheet" href="black-edition.css?v=3">
-<link rel="stylesheet" href="yzitk-premium-pass.css?v=5">\n<link rel="stylesheet" href="yzitup.css?v=1">
+<link rel="stylesheet" href="yzitk-premium-pass.css?v=5">\n<link rel="stylesheet" href="yzitup.css?v=2">
 </head>
 <body data-theme="dark">
 <noscript><main style="font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 20px"><h1>YZITK MESENG</h1><p>Бесплатный мессенджер: личные чаты и группы, каналы, голосовые и видеозвонки, стикеры, игры, подарки и NFT.</p><p>Для работы нужен включённый JavaScript. Приложение для Android можно скачать на странице <a href="https://github.com/levshlapa919-a11y/QWEN-8/releases/tag/apk-latest">релизов</a>.</p></main></noscript>
@@ -460,8 +460,8 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
       <div class="yu-welcome"><div><div class="yu-eyebrow">WELCOME TO YZITUP</div><h1 id="yuPageTitle">Обзор</h1><p class="yu-muted" id="yuPageDesc">Твоя игровая площадка YZITUP.</p></div><div class="yu-avatar">YU</div></div>
       <nav class="yu-bottomnav" aria-label="Разделы YZITUP"><button class="yu-nav active" data-yu-page="home" aria-pressed="true">Обзор</button><button class="yu-nav" data-yu-page="upgrade" aria-pressed="false">Апгрейд</button><button class="yu-nav" data-yu-page="inventory" aria-pressed="false">Инвентарь</button><button class="yu-nav" data-yu-page="market" aria-pressed="false">Каталог</button><button class="yu-nav" data-yu-page="profile" aria-pressed="false">Профиль</button></nav>
       <div id="yuHomeContent">
-        <section class="yu-stats"><div class="yu-card"><div class="yu-stat-label">Игровые очки</div><div class="yu-stat-value">1 000 <span style="font-size:11px">YU</span></div><div class="yu-stat-foot">Демо-баланс · не имеет денежной стоимости</div></div><div class="yu-card"><div class="yu-stat-label">Уровень</div><div class="yu-stat-value">1</div><div class="yu-stat-foot">Путь только начинается</div></div><div class="yu-card"><div class="yu-stat-label">Предметы</div><div class="yu-stat-value">0</div><div class="yu-stat-foot">Инвентарь пока пуст</div></div></section>
-        <div class="yu-main-grid"><section class="yu-card"><div class="yu-section-head"><h2>Быстрый доступ</h2><span class="yu-tag">BETA</span></div><div class="yu-actions"><button class="yu-action" data-yu-action="upgrade"><span class="yu-action-icon">↗</span><span><b>Апгрейд</b><small>Игровой режим</small></span></button><button class="yu-action" data-yu-action="inventory"><span class="yu-action-icon">▣</span><span><b>Инвентарь</b><small>Твои предметы</small></span></button><button class="yu-action" data-yu-action="market"><span class="yu-action-icon">⌕</span><span><b>Каталог</b><small>Скины и коллекции</small></span></button><button class="yu-action" data-yu-action="profile"><span class="yu-action-icon">◉</span><span><b>Профиль</b><small>Статистика игрока</small></span></button></div><div class="yu-coming">Сейчас готова основа и визуальная оболочка. Все разделы будут подключаться поэтапно. Баланс демонстрационный: пополнения, платежей и вывода средств нет.</div></section><aside class="yu-card"><div class="yu-section-head"><h2>Последние события</h2><span class="yu-tag">LIVE</span></div><div class="yu-side-list"><div class="yu-mini-row"><span class="yu-mini-icon">✦</span><span><b>Добро пожаловать в YZITUP</b><small>Аккаунт создан · только интерфейс</small></span></div><div class="yu-mini-row"><span class="yu-mini-icon">◇</span><span><b>Новые возможности скоро</b><small>Разработка по этапам</small></span></div><div class="yu-mini-row"><span class="yu-mini-icon">◎</span><span><b>Демо-режим</b><small>Без реальных денег</small></span></div></div></aside></div>
+        <section class="yu-stats"><div class="yu-card"><div class="yu-stat-label">Игровые очки</div><div class="yu-stat-value">1 000 <span style="font-size:11px">YU</span></div><div class="yu-stat-foot">Демо-баланс · не имеет денежной стоимости</div></div><div class="yu-card"><div class="yu-stat-label">Уровень</div><div class="yu-stat-value">1</div><div class="yu-stat-foot">Путь только начинается</div></div><div class="yu-card"><div class="yu-stat-label">Предметы</div><div class="yu-stat-value" id="yuDashboardItemCount">0</div><div class="yu-stat-foot">Предметы в коллекции</div></div></section>
+        <div class="yu-main-grid"><section class="yu-card"><div class="yu-section-head"><h2>Быстрый доступ</h2><span class="yu-tag">BETA</span></div><div class="yu-actions"><button class="yu-action" data-yu-action="upgrade"><span class="yu-action-icon">↗</span><span><b>Апгрейд</b><small>Игровой режим</small></span></button><button class="yu-action" data-yu-action="inventory"><span class="yu-action-icon">▣</span><span><b>Инвентарь</b><small>Твои предметы</small></span></button><button class="yu-action" data-yu-action="market"><span class="yu-action-icon">⌕</span><span><b>Каталог</b><small>Коллекционные предметы</small></span></button><button class="yu-action" data-yu-action="profile"><span class="yu-action-icon">◉</span><span><b>Профиль</b><small>Статистика игрока</small></span></button></div><div class="yu-coming">Сейчас готова основа и визуальная оболочка. Все разделы будут подключаться поэтапно. Баланс демонстрационный: пополнения, платежей и вывода средств нет.</div></section><aside class="yu-card"><div class="yu-section-head"><h2>Последние события</h2><span class="yu-tag">LIVE</span></div><div class="yu-side-list"><div class="yu-mini-row"><span class="yu-mini-icon">✦</span><span><b>Добро пожаловать в YZITUP</b><small>Аккаунт создан · только интерфейс</small></span></div><div class="yu-mini-row"><span class="yu-mini-icon">◇</span><span><b>Новые возможности скоро</b><small>Разработка по этапам</small></span></div><div class="yu-mini-row"><span class="yu-mini-icon">◎</span><span><b>Демо-режим</b><small>Без реальных денег</small></span></div></div></aside></div>
       </div>
       <section id="yuProfileContent" class="yu-profile" hidden>
         <div>
@@ -488,6 +488,31 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
           </div>
           <div class="yu-profile-note">Статистика загружается из твоего аккаунта. Игровые достижения и предметы появятся на следующих этапах.</div>
         </aside>
+      </section>
+      <section id="yuInventoryContent" class="yu-collection-page" hidden>
+        <div class="yu-collection-toolbar">
+          <div><div class="yu-stat-label">МОЯ КОЛЛЕКЦИЯ</div><div class="yu-collection-count"><strong id="yuInventoryCount">0</strong><span>предметов собрано</span></div></div>
+          <div class="yu-collection-note">Предметы сохраняются на этом устройстве. Это виртуальная коллекция без покупок и обмена.</div>
+        </div>
+        <div id="yuInventoryGrid" class="yu-item-grid"></div>
+        <div id="yuInventoryEmpty" class="yu-empty-state"><span>▣</span><b>Коллекция пока пуста</b><small>Открой каталог и добавь первые предметы.</small><button type="button" class="yu-gold-btn" data-yu-action="market">Открыть каталог</button></div>
+      </section>
+      <section id="yuMarketContent" class="yu-collection-page" hidden>
+        <div class="yu-market-tools">
+          <label class="yu-searchbox"><span>⌕</span><input id="yuCatalogSearch" type="search" placeholder="Поиск предметов..." autocomplete="off"></label>
+          <select id="yuCatalogSort" class="yu-sort"><option value="featured">Сначала популярные</option><option value="name">По названию</option><option value="rarity">По редкости</option></select>
+        </div>
+        <div class="yu-filter-row" id="yuCatalogFilters">
+          <button type="button" class="yu-filter active" data-filter="all">Все</button>
+          <button type="button" class="yu-filter" data-filter="frames">Рамки</button>
+          <button type="button" class="yu-filter" data-filter="stickers">Стикеры</button>
+          <button type="button" class="yu-filter" data-filter="backgrounds">Фоны</button>
+          <button type="button" class="yu-filter" data-filter="titles">Титулы</button>
+          <button type="button" class="yu-filter" data-filter="emblems">Эмблемы</button>
+        </div>
+        <div class="yu-catalog-meta"><span id="yuCatalogResults">8 предметов</span><span>Виртуальные коллекционные предметы</span></div>
+        <div id="yuCatalogGrid" class="yu-item-grid"></div>
+        <div id="yuCatalogEmpty" class="yu-empty-state" hidden><span>⌕</span><b>Ничего не найдено</b><small>Попробуй изменить запрос или категорию.</small></div>
       </section>
     </main>
   </div>
@@ -1295,5 +1320,6 @@ d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;
 <script src="collab-tools.js?v=1"></script>
 <script src="tic-tac-toe.js?v=3"></script>
 <script src="profile-world.js?v=1"></script>\n<script src="yzitup.js?v=1"></script>
+<script src="yzitup-stage3.js?v=1"></script>
 </body>
 </html>
