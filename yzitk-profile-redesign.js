@@ -42,11 +42,20 @@
   const mo=new MutationObserver(()=>{
    if(queued)return;
    queued=true;
-   requestAnimationFrame(()=>{queued=false;upgrade();});
+   requestAnimationFrame(()=>{
+    queued=false;
+    // Disconnect while moving/reparenting profile controls: otherwise the observer
+    // sees its own DOM edits and can keep the page's main thread busy indefinitely.
+    mo.disconnect();
+    try{upgrade();}finally{mo.observe(ov,{childList:true,subtree:true});}
+   });
   });
-  mo.observe(ov,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
-  upgrade();
-  document.addEventListener('click',e=>{if(e.target.closest('#meCard'))setTimeout(upgrade,120);});
+  mo.observe(ov,{childList:true,subtree:true});
+  mo.disconnect();
+  try{upgrade();}finally{mo.observe(ov,{childList:true,subtree:true});}
+  document.addEventListener('click',e=>{if(e.target.closest('#meCard'))setTimeout(()=>{
+   mo.disconnect();try{upgrade();}finally{mo.observe(ov,{childList:true,subtree:true});}
+  },120);});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
