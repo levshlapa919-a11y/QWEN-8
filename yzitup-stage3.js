@@ -42,6 +42,42 @@ inventory?.addEventListener('click',e=>{const b=e.target.closest('[data-yu-item]
 search?.addEventListener('input',renderCatalog);sort?.addEventListener('change',renderCatalog);
 filterBox?.addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;filterBox.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));renderCatalog()});
 root.querySelectorAll('[data-mult]').forEach(b=>b.addEventListener('click',()=>setMultiplier(Number(b.dataset.mult))));
-go?.addEventListener('click',()=>{const from=items.find(x=>x.id===source.value),to=items.find(x=>x.id===target.value);if(!from||!to||!owned.includes(from.id)||owned.includes(to.id)){if(resultBox)resultBox.textContent='Выбери предмет из коллекции и новую цель.';return}go.disabled=true;if(resultBox)resultBox.textContent='Проверяем результат…';const won=Math.random()<1/mult;window.setTimeout(()=>{if(won){owned.push(to.id);save();if(resultBox)resultBox.innerHTML='<strong class="yu-result-win">УСПЕХ!</strong> Получен предмет: '+esc(to.name)+'. Исходный предмет остался в коллекции.'}else{if(resultBox)resultBox.innerHTML='<strong class="yu-result-neutral">НЕ ПОЛУЧИЛОСЬ</strong> В этот раз цель не открылась. Твой предмет сохранён.'}renderInventory();renderCatalog();renderUpgradeOptions();},650)});
+/* Animated virtual-item roulette. */
+const rouletteStyle=document.createElement('style');
+rouletteStyle.textContent=`
+#yuRoulette{margin:14px 0;padding:14px;border:1px solid #3c382d;border-radius:14px;background:#141518;overflow:hidden}
+#yuRoulette .yr-label{display:flex;justify-content:space-between;gap:8px;color:#aaa;font-size:10px;margin-bottom:10px}
+#yuRoulette .yr-window{height:54px;position:relative;overflow:hidden;border-radius:10px;border:1px solid #39352c;background:#0b0d0e}
+#yuRoulette .yr-track{height:100%;display:flex;width:max-content;will-change:transform}
+#yuRoulette .yr-zone{height:100%;width:76px;flex:none;display:grid;place-items:center;font:900 10px Manrope,sans-serif;color:white}
+#yuRoulette .yr-zone.green{background:linear-gradient(135deg,#147a45,#21b66b)}
+#yuRoulette .yr-zone.red{background:linear-gradient(135deg,#8c252c,#d84750)}
+#yuRoulette .yr-pointer{position:absolute;z-index:2;left:50%;top:0;bottom:0;width:3px;background:#ffe6a0;box-shadow:0 0 12px #ffe6a0;transform:translateX(-50%)}
+#yuRoulette .yr-track{transition:transform 4.2s cubic-bezier(.08,.72,.08,1)}
+`;
+document.head.appendChild(rouletteStyle);
+let roulette=root.querySelector('#yuRoulette');
+if(!roulette&&resultBox){roulette=document.createElement('section');roulette.id='yuRoulette';roulette.innerHTML='<div class="yr-label"><b>РУЛЕТКА</b><span>Зелёная — выигрыш · Красная — проигрыш</span></div><div class="yr-window"><div class="yr-pointer"></div><div class="yr-track"></div></div>';resultBox.parentNode.insertBefore(roulette,resultBox)}
+function buildRoulette(won){
+ const track=roulette?.querySelector('.yr-track'),win=roulette?.querySelector('.yr-window');if(!track||!win)return;
+ track.style.transition='none';track.style.transform='translateX(0)';
+ const zones=[];for(let i=0;i<38;i++)zones.push(i===34?won:(i%5===0));
+ track.innerHTML=zones.map(g=>'<div class="yr-zone '+(g?'green':'red')+'">'+(g?'ВЫИГРЫШ':'МИМО')+'</div>').join('');
+ const center=win.clientWidth/2;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{track.style.transition='transform 4.2s cubic-bezier(.08,.72,.08,1)';track.style.transform='translateX('+(center-(34*76+38))+'px)'}));
+}
+go?.addEventListener('click',()=>{
+ const from=items.find(x=>x.id===source.value),to=items.find(x=>x.id===target.value);
+ if(!from||!to||!owned.includes(from.id)||owned.includes(to.id)){if(resultBox)resultBox.textContent='Выбери предмет из коллекции и новую цель.';return}
+ go.disabled=true;const won=Math.random()<1/mult;
+ if(resultBox)resultBox.textContent='Рулетка запущена…';buildRoulette(won);
+ window.setTimeout(()=>{
+   owned=owned.filter(id=>id!==from.id);
+   if(won){owned.push(to.id);if(resultBox)resultBox.innerHTML='<strong class="yu-result-win">ПОБЕДА — ЗЕЛЁНАЯ ЗОНА!</strong> Получен предмет: '+esc(to.name)+'.'}
+   else if(resultBox)resultBox.innerHTML='<strong class="yu-result-neutral">ПРОИГРЫШ — КРАСНАЯ ЗОНА</strong> Предмет '+esc(from.name)+' потерян. Целевой предмет не получен.';
+   save();renderInventory();renderCatalog();renderUpgradeOptions();
+ },4300);
+});
+
 setMultiplier(2);renderInventory();renderCatalog();show('home');
 })();
