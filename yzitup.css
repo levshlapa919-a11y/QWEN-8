@@ -45,3 +45,26 @@
 #yzitupRoot .yu-coming{margin-top:14px;padding:13px 15px;border:1px dashed #49402c;border-radius:12px;color:#a69b7d;font-size:11px;line-height:1.55}
 @media(max-width:700px){#yzitupRoot .yu-top{height:58px}#yzitupRoot .yu-topnote{display:none}#yzitupRoot .yu-wrap{padding-top:22px}#yzitupRoot .yu-welcome{align-items:center}#yzitupRoot .yu-stats{grid-template-columns:1fr 1fr}#yzitupRoot .yu-stats .yu-card:last-child{grid-column:span 2}#yzitupRoot .yu-main-grid{grid-template-columns:1fr}#yzitupRoot .yu-action{min-height:70px;padding:10px}#yzitupRoot .yu-stat-value{font-size:19px}}
 @media(prefers-reduced-motion:reduce){#yzitupRoot *,#yzitupLaunch{transition:none!important}}
+
+/* YZITUP player profile — stage 2 */
+#yzitupRoot .yu-profile{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:14px}
+#yzitupRoot .yu-profile-hero{display:flex;align-items:center;gap:16px;padding:22px}
+#yzitupRoot .yu-profile-avatar{width:82px;height:82px;flex:none;border-radius:22px;overflow:hidden;border:1px solid #80683d;background:#282116;display:grid;place-items:center}
+#yzitupRoot .yu-profile-avatar .ava{width:100%;height:100%;border-radius:0;object-fit:cover}
+#yzitupRoot .yu-profile-avatar .ini{font-size:25px}
+#yzitupRoot .yu-profile-name{font:800 clamp(17px,3vw,23px) Unbounded,system-ui,sans-serif;overflow-wrap:anywhere}
+#yzitupRoot .yu-profile-username{font-size:12px;color:#c5a867;margin-top:7px}
+#yzitupRoot .yu-profile-about{font-size:12px;color:#aaa69b;line-height:1.55;margin-top:9px;overflow-wrap:anywhere}
+#yzitupRoot .yu-profile-fields{display:grid;gap:0}
+#yzitupRoot .yu-profile-field{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid #292821}
+#yzitupRoot .yu-profile-field:last-child{border-bottom:0}
+#yzitupRoot .yu-profile-field span{font-size:10px;color:#858176}
+#yzitupRoot .yu-profile-field b{font-size:11px;color:#e8e2d4;text-align:right;overflow-wrap:anywhere;max-width:65%}
+#yzitupRoot .yu-profile-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#yzitupRoot .yu-profile-stat{padding:15px;border:1px solid #302d25;border-radius:12px;background:#121316}
+#yzitupRoot .yu-profile-stat strong{display:block;color:#f4d58c;font:800 21px Unbounded,system-ui,sans-serif}
+#yzitupRoot .yu-profile-stat small{display:block;margin-top:7px;color:#8e8a80;font-size:10px}
+#yzitupRoot .yu-profile-edit{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;border:1px solid #8a6c37;border-radius:10px;background:linear-gradient(120deg,#5b431e,#2a2113);color:#f4d58c;padding:11px 15px;font-size:11px;font-weight:800;cursor:pointer}
+#yzitupRoot .yu-profile-note{margin-top:12px;color:#817d72;font-size:10px;line-height:1.55}
+#yzitupRoot .yu-profile-loading{color:#8e8a80;font-size:11px}
+@media(max-width:700px){#yzitupRoot .yu-profile{grid-template-columns:1fr}#yzitupRoot .yu-profile-hero{padding:16px}#yzitupRoot .yu-profile-avatar{width:68px;height:68px;border-radius:18px}}
