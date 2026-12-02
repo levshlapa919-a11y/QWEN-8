@@ -489,6 +489,24 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
           <div class="yu-profile-note">Статистика загружается из твоего аккаунта. Игровые достижения и предметы появятся на следующих этапах.</div>
         </aside>
       </section>
+      <section id="yuUpgradeContent" class="yu-collection-page" hidden>
+        <div class="yu-upgrade-panel">
+          <div class="yu-upgrade-intro"><span class="yu-stat-label">VIRTUAL UPGRADE</span><h2>Апгрейд предмета</h2><p>Выбери предмет из коллекции и цель. При неудаче исходный предмет остаётся у тебя.</p></div>
+          <div class="yu-upgrade-selects">
+            <label>Твой предмет<select id="yuUpgradeSource" class="yu-upgrade-select"><option value="">Сначала добавь предметы в каталог</option></select></label>
+            <div class="yu-upgrade-arrow">➜</div>
+            <label>Цель апгрейда<select id="yuUpgradeTarget" class="yu-upgrade-select"></select></label>
+          </div>
+          <div class="yu-multipliers" id="yuUpgradeMultipliers">
+            <button type="button" class="yu-multiplier active" data-mult="2"><b>×2</b><small>50% шанс</small></button>
+            <button type="button" class="yu-multiplier" data-mult="3"><b>×3</b><small>33% шанс</small></button>
+            <button type="button" class="yu-multiplier" data-mult="5"><b>×5</b><small>20% шанс</small></button>
+          </div>
+          <div class="yu-upgrade-chance"><div><span>Шанс успеха</span><strong id="yuUpgradeChance">50%</strong></div><div class="yu-chance-track"><i id="yuUpgradeChanceBar" style="width:50%"></i></div></div>
+          <button type="button" id="yuUpgradeGo" class="yu-upgrade-go">ПРОВЕСТИ АПГРЕЙД</button>
+          <div id="yuUpgradeResult" class="yu-upgrade-result" aria-live="polite">При успехе откроется новый предмет. При неудаче твой предмет останется в коллекции.</div>
+        </div>
+      </section>
       <section id="yuInventoryContent" class="yu-collection-page" hidden>
         <div class="yu-collection-toolbar">
           <div><div class="yu-stat-label">МОЯ КОЛЛЕКЦИЯ</div><div class="yu-collection-count"><strong id="yuInventoryCount">0</strong><span>предметов собрано</span></div></div>
