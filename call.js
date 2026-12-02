@@ -251,7 +251,7 @@
       let settled = false;
       call.chan
         .on('broadcast', { event: 'sig' }, ({ payload }) => onSignal(payload))
-        .subscribe(status => {
+        .subscribe((status, err) => {
           if (status === 'SUBSCRIBED') {
             if (settled) return;
             settled = true;
@@ -262,7 +262,11 @@
           } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
             if (settled) return;
             settled = true;
-            reject(new Error('Не удалось подключить канал звонка: ' + status));
+            const detail = err && (err.message || err.reason || err.code)
+              ? [err.code, err.message || err.reason].filter(Boolean).join(': ')
+              : (err ? JSON.stringify(err) : 'сервер не передал подробности');
+            console.error('[YZITK call] Realtime channel failed', { status, detail, topic: 'call-' + id, socket: sbc() && sbc().realtime && sbc().realtime.connectionState });
+            reject(new Error('Канал звонка: ' + status + (detail ? ' — ' + detail : '')));
           }
         });
     });
