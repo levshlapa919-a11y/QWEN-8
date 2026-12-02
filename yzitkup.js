@@ -27,6 +27,24 @@ $('#yuPack').onclick=()=>act('yzitkup_open_pack',{},'Набор открыт: С
 async function act(fn,args,msg){if(busy)return;busy=true;try{await call(fn,args);await refresh();render();notice(msg);}catch(e){notice(err(e));}finally{busy=false;}}
 async function open(){if(!ME||!sb)return;if(modal)modal.close();try{await refresh();}catch(e){if(typeof toast==='function')toast('YzitkUp: '+err(e),'red');return;}
 tab='shop';modal=window.F2.modal('YzitkUp','<div id="yuBody"></div>',ov=>ov.classList.add('yu-overlay'));render();}
-function add(){const a=$('.side-actions');if(!a)return setTimeout(add,700);if($('#btnYzitkUp'))return;const b=document.createElement('button');b.className='icon-btn';b.id='btnYzitkUp';b.title='YzitkUp';b.textContent='💎';b.style.fontSize='16px';b.onclick=open;a.insertBefore(b,a.firstChild);}
-window.YZITKUP_OPEN=open;add();
+const BOT_ID='00000000-0000-4000-8000-00000000b006';
+function isBotChat(){try{const c=CHATS.find(x=>x.id===CURRENT);return !!(c&&c.type==='direct'&&c.members.some(m=>m.id===BOT_ID));}catch(e){return false;}}
+function injectBotCard(){
+ if(!isBotChat())return;
+ const host=$('#messages');if(!host||host.querySelector('.yu-bot-welcome'))return;
+ const card=document.createElement('div');card.className='yu-bot-welcome';
+ card.innerHTML='<div class="yu-bot-mark">💎</div><div class="yu-bot-copy"><b>YzitkUp</b><span>Твой виртуальный магазин предметов</span><small>YzCoins · коллекция · инвентарь · апгрейды</small></div><button type="button" class="yu-bot-launch" data-yu-launch>Открыть</button>';
+ host.appendChild(card);host.scrollTop=host.scrollHeight;
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-yu-launch]')){e.preventDefault();open();}});
+const _openChat=window.openChat;
+if(typeof _openChat==='function')window.openChat=async function(id){const out=await _openChat.apply(this,arguments);setTimeout(injectBotCard,80);return out;};
+async function ensureBot(){
+ if(typeof ME==='undefined'||!ME||!sb||window.__yuBotReady)return;
+ window.__yuBotReady=true;
+ try{await sb.rpc('ensure_yzitkup_chat');await loadChats();renderChatList();if(isBotChat())injectBotCard();}
+ catch(e){window.__yuBotReady=false;console.warn('YzitkUp bot init',e);}
+}
+window.YZITKUP_OPEN=open;
+const boot=setInterval(()=>{if(typeof ME!=='undefined'&&ME&&typeof sb!=='undefined'&&typeof loadChats==='function'){clearInterval(boot);ensureBot();}},500);
 })();
