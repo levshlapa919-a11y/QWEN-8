@@ -21,7 +21,6 @@
     const p=pages[key]||pages.home;
     title.textContent=p[0];desc.textContent=p[1];
     tabs.forEach(t=>{const on=t.dataset.yuPage===key;t.classList.toggle('active',on);t.setAttribute('aria-pressed',String(on));});
-    root.querySelectorAll('[data-yu-action]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.yuAction),{once:true}));
   }
   tabs.forEach(t=>t.addEventListener('click',()=>showPage(t.dataset.yuPage)));
   root.querySelectorAll('[data-yu-action]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.yuAction)));
