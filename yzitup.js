@@ -9,15 +9,7 @@
   root.addEventListener('click',e=>{if(e.target===root)close();});
   const title=root.querySelector('#yuPageTitle');
   const desc=root.querySelector('#yuPageDesc');
-  const tabs=[...root.querySelectorAll('[data-yu-page]')];
-  const home=root.querySelector('#yuHomeContent');
-  const profile=root.querySelector('#yuProfileContent');
   const pages={
-    home:['Обзор','Твоя игровая площадка YZITUP. Здесь будут собраны профиль, предметы и игровые режимы.'],
-    upgrade:['Апгрейд','Раздел будет подключён на следующем этапе.'],
-    inventory:['Инвентарь','Твой каталог предметов появится на этапе инвентаря.'],
-    market:['Каталог','Каталог скинов и карточки предметов появятся на следующих этапах.'],
-    profile:['Профиль игрока','Твой игровой профиль и статистика аккаунта YZITK.']
   };
   let statsLoadedFor=null;
   function text(id,value){const el=root.querySelector('#'+id);if(el)el.textContent=value==null?'—':String(value);}
@@ -50,20 +42,9 @@
       }else{text('yuProfileMessages','—');}
     }catch(err){text('yuProfileMessages','—');console.warn('YZITUP profile stats:',err);}
   }
-  function showPage(key){
-    const p=pages[key]||pages.home;
-    title.textContent=p[0];desc.textContent=p[1];
-    tabs.forEach(t=>{const on=t.dataset.yuPage===key;t.classList.toggle('active',on);t.setAttribute('aria-pressed',String(on));});
-    if(home)home.hidden=key!=='home';
-    if(profile)profile.hidden=key!=='profile';
-    if(key==='profile')renderProfile();
-  }
-  tabs.forEach(t=>t.addEventListener('click',()=>showPage(t.dataset.yuPage)));
-  root.querySelectorAll('[data-yu-action]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.yuAction)));
-  const edit=root.querySelector('#yuEditProfile');
+  window.YZITUPRenderProfile=renderProfile;\n  const edit=root.querySelector('#yuEditProfile');
   if(edit)edit.addEventListener('click',()=>{
     close();
     if(typeof openMyProfile==='function')openMyProfile();
   });
-  showPage('home');
 })();
