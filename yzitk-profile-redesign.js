@@ -38,7 +38,13 @@
  }
  function start(){
   const ov=$('#profileOverlay');if(!ov)return;
-  const mo=new MutationObserver(upgrade);mo.observe(ov,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  let queued=false;
+  const mo=new MutationObserver(()=>{
+   if(queued)return;
+   queued=true;
+   requestAnimationFrame(()=>{queued=false;upgrade();});
+  });
+  mo.observe(ov,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
   upgrade();
   document.addEventListener('click',e=>{if(e.target.closest('#meCard'))setTimeout(upgrade,120);});
  }
