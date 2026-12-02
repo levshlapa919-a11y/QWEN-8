@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<script>try{if(navigator.standalone)document.documentElement.classList.add('ios-sa');if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.classList.add('ios')}catch(e){}window.__SBKEY="sb_publishable_crUm-uK9Hs0o_xgD5eVdyg_TaOgO3lH"</script>
+<script>try{if(navigator.standalone)document.documentElement.classList.add('ios-sa');if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.classList.add('ios')}catch(e){}window.__SBKEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp1eHZjcWR0dHB0YWh3aW5sbnB6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxODEyMTUsImV4cCI6MjEwODc1NzIxNX0.E-9IFCzw90jykmIQ1yiyOVNm3cCsIAUjHtAutGoo5qY"</script>
 <script src="api.js?v=7"></script>
 <script>try{var __b=localStorage.getItem('golda_sess_bak'),__f=0;for(var j=0;j<localStorage.length;j++){if(/^sb-.*-auth-token$/.test(localStorage.key(j))&&localStorage.getItem(localStorage.key(j))){__f=1;break}}if(!__f&&__b){var __o=JSON.parse(__b);if(__o&&__o.k&&__o.v)localStorage.setItem(__o.k,__o.v)}}catch(e){}</script>
 <script>try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k)){document.documentElement.classList.add('has-session');break}}}catch(e){}</script>
@@ -778,7 +778,7 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
 <script>
 'use strict';
 const SUPABASE_URL=(window.GOLDA_API&&String(window.GOLDA_API).replace(/\/+$/,''))||'https://zuxvcqdttptahwinlnpz.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_crUm-uK9Hs0o_xgD5eVdyg_TaOgO3lH';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp1eHZjcWR0dHB0YWh3aW5sbnB6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxODEyMTUsImV4cCI6MjEwODc1NzIxNX0.E-9IFCzw90jykmIQ1yiyOVNm3cCsIAUjHtAutGoo5qY';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{lock:async function(n,t,fn){return await fn();}}});
 const OWNER_EMAIL='levshlapa919@gmail.com';
 const SCREAM_IMAGE='https://i.imgur.com/8QzJk9g.jpeg';
@@ -1235,7 +1235,7 @@ if(!ok){document.documentElement.classList.remove('has-session');var er=(window.
 d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;font-weight:700">Сайт не загрузился</div><div style="opacity:.8">'+(window.supabase?'Загрузка затянулась.':'Не грузится библиотека с сервера (сеть/провайдер/VPN).')+'</div><button onclick="location.reload()" style="padding:12px 22px;border:0;border-radius:14px;background:#7b9bff;font-weight:700;font-size:16px">Перезагрузить</button><button onclick="__reset()" style="padding:12px 22px;border:1px solid #7b9bff;border-radius:14px;background:none;color:#fff;font-size:16px">Сбросить кэш</button>'+(er?'<small style="opacity:.6;word-break:break-all;max-width:90%">'+er.replace(/</g,'&lt;')+'</small>':'');document.body.appendChild(d);var dg=document.createElement('small');dg.style.cssText='opacity:.75;max-width:92%;word-break:break-all';dg.textContent='v27 · проверяю связь…';d.appendChild(dg);var t0=Date.now(),R=[];function T(n,u){return new Promise(function(res){var c=new AbortController();var tm=setTimeout(function(){c.abort()},6000);fetch(u,{mode:'no-cors',cache:'no-store',signal:c.signal}).then(function(){R.push(n+': OK '+(Date.now()-t0)+'ms')},function(e){R.push(n+': ОШИБКА')}).then(function(){clearTimeout(tm);res()})})}Promise.all([T('base','https://zuxvcqdttptahwinlnpz.supabase.co/auth/v1/health'),T('cdn','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/package.json'),T('site',location.origin+location.pathname)]).then(function(){dg.textContent='v27 · '+R.join(' · ')+(navigator.onLine?'':' · offline')})}}catch(e){}},9000)</script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
 <script src="push.js?v=5"></script>
-<script src="call.js?v=5"></script>
+<script src="call.js?v=6"></script>
 <script src="features.js?v=4"></script>
 <script src="v3.js?v=10"></script>
 <script src="bigfile.js?v=1"></script>
