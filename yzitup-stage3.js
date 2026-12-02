@@ -1,91 +1,47 @@
 (function(){
-  'use strict';
-  const root=document.getElementById('yzitupRoot');
-  if(!root)return;
-  const pages={
-    inventory:root.querySelector('#yuInventoryContent'),
-    market:root.querySelector('#yuMarketContent'),
-    home:root.querySelector('#yuHomeContent'),
-    profile:root.querySelector('#yuProfileContent')
-  };
-  const title=root.querySelector('#yuPageTitle');
-  const desc=root.querySelector('#yuPageDesc');
-  const nav=[...root.querySelectorAll('[data-yu-page]')];
-  const catalog=root.querySelector('#yuCatalogGrid');
-  const inventory=root.querySelector('#yuInventoryGrid');
-  const search=root.querySelector('#yuCatalogSearch');
-  const sort=root.querySelector('#yuCatalogSort');
-  const filterBox=root.querySelector('#yuCatalogFilters');
-  const rarityOrder={Обычный:1,Необычный:2,Редкий:3,Эпический:4,Легендарный:5};
-  const items=[
-    {id:'frame-aurora',name:'Рамка «Аврора»',category:'frames',label:'Рамка профиля',icon:'🌌',rarity:'Редкий',glow:'rgba(75,150,210,.32)'},
-    {id:'frame-crown',name:'Золотая корона',category:'frames',label:'Рамка профиля',icon:'👑',rarity:'Эпический',glow:'rgba(220,175,65,.35)'},
-    {id:'sticker-comet',name:'Комета',category:'stickers',label:'Стикер',icon:'☄️',rarity:'Необычный',glow:'rgba(80,170,220,.3)'},
-    {id:'sticker-ghost',name:'Призрачный кот',category:'stickers',label:'Стикер',icon:'👻',rarity:'Обычный',glow:'rgba(170,170,190,.25)'},
-    {id:'background-night',name:'Ночной город',category:'backgrounds',label:'Фон профиля',icon:'🌃',rarity:'Эпический',glow:'rgba(100,90,200,.3)'},
-    {id:'background-sunset',name:'Золотой закат',category:'backgrounds',label:'Фон профиля',icon:'🌅',rarity:'Редкий',glow:'rgba(220,130,55,.3)'},
-    {id:'title-veteran',name:'Ветеран YZITUP',category:'titles',label:'Титул',icon:'🏅',rarity:'Легендарный',glow:'rgba(220,175,65,.32)'},
-    {id:'emblem-star',name:'Звёздная эмблема',category:'emblems',label:'Эмблема',icon:'✦',rarity:'Необычный',glow:'rgba(195,155,75,.3)'}
-  ];
-  const key='yzitup_virtual_collection_v1';
-  function load(){
-    try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a.filter(id=>items.some(x=>x.id===id)):[];}
-    catch(e){return [];}
-  }
-  let owned=load(),activeFilter='all';
-  function save(){try{localStorage.setItem(key,JSON.stringify(owned));}catch(e){}}
-  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function card(item,inCollection){
-    const color={'Обычный':'#a7a7a7','Необычный':'#69b58a','Редкий':'#66a8df','Эпический':'#b28ae6','Легендарный':'#e5bd68'}[item.rarity];
-    return '<article class="yu-item-card"><div class="yu-item-art" style="--item-glow:'+item.glow+';--rarity-color:'+color+'"><span class="yu-item-rarity">'+item.rarity+'</span><span class="yu-item-symbol">'+item.icon+'</span></div><div class="yu-item-body"><div class="yu-item-name">'+esc(item.name)+'</div><div class="yu-item-category">'+item.label+'</div><button class="yu-item-btn" type="button" data-yu-item="'+item.id+'" '+(inCollection?'disabled':'')+'>'+(inCollection?'✓ В коллекции':'Добавить в коллекцию')+'</button></div></article>';
-  }
-  function updateCount(){
-    const n=owned.length;
-    const c=root.querySelector('#yuInventoryCount');if(c)c.textContent=n;
-    const d=root.querySelector('#yuDashboardItemCount');if(d)d.textContent=n;
-    const stat=root.querySelector('#yuHomeContent .yu-stats .yu-card:nth-child(3) .yu-stat-foot');if(stat)stat.textContent='Предметы в коллекции';
-  }
-  function renderCatalog(){
-    if(!catalog)return;
-    const q=(search?.value||'').trim().toLocaleLowerCase('ru');
-    let list=items.filter(x=>(activeFilter==='all'||x.category===activeFilter)&&(x.name+' '+x.label+' '+x.rarity).toLocaleLowerCase('ru').includes(q));
-    if(sort?.value==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
-    else if(sort?.value==='rarity')list.sort((a,b)=>(rarityOrder[b.rarity]||0)-(rarityOrder[a.rarity]||0));
-    catalog.innerHTML=list.map(x=>card(x,owned.includes(x.id))).join('');
-    const meta=root.querySelector('#yuCatalogResults');if(meta)meta.textContent=list.length+' предметов';
-    const empty=root.querySelector('#yuCatalogEmpty');if(empty)empty.hidden=list.length!==0;
-  }
-  function renderInventory(){
-    if(!inventory)return;
-    const list=items.filter(x=>owned.includes(x.id));
-    inventory.innerHTML=list.map(x=>card(x,true)).join('');
-    const empty=root.querySelector('#yuInventoryEmpty');if(empty)empty.hidden=list.length!==0;
-    updateCount();
-  }
-  function show(key){
-    Object.entries(pages).forEach(([name,el])=>{if(el)el.hidden=name!==key;});
-    nav.forEach(n=>{const on=n.dataset.yuPage===key;n.classList.toggle('active',on);n.setAttribute('aria-pressed',String(on));});
-    if(key==='inventory'){title.textContent='Инвентарь';desc.textContent='Твоя виртуальная коллекция предметов.';renderInventory();}
-    if(key==='market'){title.textContent='Каталог';desc.textContent='Выбирай декоративные предметы для своей коллекции.';renderCatalog();}
-  }
-  nav.forEach(n=>n.addEventListener('click',()=>{if(n.dataset.yuPage==='inventory'||n.dataset.yuPage==='market')show(n.dataset.yuPage);else if(pages[n.dataset.yuPage])show(n.dataset.yuPage);}));
-  root.querySelectorAll('[data-yu-action]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.yuAction;if(k==='inventory'||k==='market')show(k);}));
-  catalog?.addEventListener('click',e=>{
-    const b=e.target.closest('[data-yu-item]');if(!b)return;
-    const id=b.dataset.yuItem;if(!items.some(x=>x.id===id)||owned.includes(id))return;
-    owned.push(id);save();renderCatalog();renderInventory();
-  });
-  inventory?.addEventListener('click',e=>{
-    const b=e.target.closest('[data-yu-item]');if(!b)return;
-    const id=b.dataset.yuItem;owned=owned.filter(x=>x!==id);save();renderInventory();renderCatalog();
-  });
-  search?.addEventListener('input',renderCatalog);
-  sort?.addEventListener('change',renderCatalog);
-  filterBox?.addEventListener('click',e=>{
-    const b=e.target.closest('[data-filter]');if(!b)return;
-    activeFilter=b.dataset.filter;
-    filterBox.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));
-    renderCatalog();
-  });
-  renderInventory();renderCatalog();
+'use strict';
+const root=document.getElementById('yzitupRoot');if(!root)return;
+const pages={home:root.querySelector('#yuHomeContent'),profile:root.querySelector('#yuProfileContent'),upgrade:root.querySelector('#yuUpgradeContent'),inventory:root.querySelector('#yuInventoryContent'),market:root.querySelector('#yuMarketContent')};
+const title=root.querySelector('#yuPageTitle'),desc=root.querySelector('#yuPageDesc');
+const nav=[...root.querySelectorAll('[data-yu-page]')];
+const catalog=root.querySelector('#yuCatalogGrid'),inventory=root.querySelector('#yuInventoryGrid');
+const search=root.querySelector('#yuCatalogSearch'),sort=root.querySelector('#yuCatalogSort'),filterBox=root.querySelector('#yuCatalogFilters');
+const source=root.querySelector('#yuUpgradeSource'),target=root.querySelector('#yuUpgradeTarget');
+const chanceText=root.querySelector('#yuUpgradeChance'),chanceBar=root.querySelector('#yuUpgradeChanceBar'),resultBox=root.querySelector('#yuUpgradeResult'),go=root.querySelector('#yuUpgradeGo');
+const rarityOrder={Обычный:1,Необычный:2,Редкий:3,Эпический:4,Легендарный:5};
+const items=[
+{id:'frame-aurora',name:'Рамка «Аврора»',category:'frames',label:'Рамка профиля',icon:'🌌',rarity:'Редкий',glow:'rgba(75,150,210,.32)'},
+{id:'frame-crown',name:'Золотая корона',category:'frames',label:'Рамка профиля',icon:'👑',rarity:'Эпический',glow:'rgba(220,175,65,.35)'},
+{id:'sticker-comet',name:'Комета',category:'stickers',label:'Стикер',icon:'☄️',rarity:'Необычный',glow:'rgba(80,170,220,.3)'},
+{id:'sticker-ghost',name:'Призрачный кот',category:'stickers',label:'Стикер',icon:'👻',rarity:'Обычный',glow:'rgba(170,170,190,.25)'},
+{id:'background-night',name:'Ночной город',category:'backgrounds',label:'Фон профиля',icon:'🌃',rarity:'Эпический',glow:'rgba(100,90,200,.3)'},
+{id:'background-sunset',name:'Золотой закат',category:'backgrounds',label:'Фон профиля',icon:'🌅',rarity:'Редкий',glow:'rgba(220,130,55,.3)'},
+{id:'title-veteran',name:'Ветеран YZITUP',category:'titles',label:'Титул',icon:'🏅',rarity:'Легендарный',glow:'rgba(220,175,65,.32)'},
+{id:'emblem-star',name:'Звёздная эмблема',category:'emblems',label:'Эмблема',icon:'✦',rarity:'Необычный',glow:'rgba(195,155,75,.3)'},
+{id:'frame-nebula',name:'Туманность',category:'frames',label:'Рамка профиля',icon:'🌠',rarity:'Легендарный',glow:'rgba(150,90,230,.38)'},
+{id:'sticker-crystal',name:'Кристалл',category:'stickers',label:'Стикер',icon:'💎',rarity:'Редкий',glow:'rgba(80,190,220,.34)'},
+{id:'background-zenith',name:'Зенит',category:'backgrounds',label:'Фон профиля',icon:'🌌',rarity:'Легендарный',glow:'rgba(100,90,220,.4)'},
+{id:'emblem-flame',name:'Пылающая эмблема',category:'emblems',label:'Эмблема',icon:'🔥',rarity:'Эпический',glow:'rgba(230,90,45,.35)'}
+];
+const storageKey='yzitup_virtual_collection_v1';
+function load(){try{const a=JSON.parse(localStorage.getItem(storageKey)||'[]');return Array.isArray(a)?[...new Set(a)].filter(id=>items.some(x=>x.id===id)):[]}catch(e){return[]}}
+let owned=load(),activeFilter='all',mult=2;
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(owned))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function card(item,inCollection){const color={'Обычный':'#a7a7a7','Необычный':'#69b58a','Редкий':'#66a8df','Эпический':'#b28ae6','Легендарный':'#e5bd68'}[item.rarity];return '<article class="yu-item-card"><div class="yu-item-art" style="--item-glow:'+item.glow+';--rarity-color:'+color+'"><span class="yu-item-rarity">'+item.rarity+'</span><span class="yu-item-symbol">'+item.icon+'</span></div><div class="yu-item-body"><div class="yu-item-name">'+esc(item.name)+'</div><div class="yu-item-category">'+item.label+'</div><button class="yu-item-btn" type="button" data-yu-item="'+item.id+'" '+(inCollection?'disabled':'')+'>'+(inCollection?'✓ В коллекции':'Добавить в коллекцию')+'</button></div></article>'}
+function updateCount(){const n=owned.length;const c=root.querySelector('#yuInventoryCount'),d=root.querySelector('#yuDashboardItemCount');if(c)c.textContent=n;if(d)d.textContent=n}
+function renderCatalog(){if(!catalog)return;const q=(search?.value||'').trim().toLocaleLowerCase('ru');let list=items.filter(x=>(activeFilter==='all'||x.category===activeFilter)&&(x.name+' '+x.label+' '+x.rarity).toLocaleLowerCase('ru').includes(q));if(sort?.value==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'ru'));else if(sort?.value==='rarity')list.sort((a,b)=>rarityOrder[b.rarity]-rarityOrder[a.rarity]);catalog.innerHTML=list.map(x=>card(x,owned.includes(x.id))).join('');const meta=root.querySelector('#yuCatalogResults');if(meta)meta.textContent=list.length+' предметов';const empty=root.querySelector('#yuCatalogEmpty');if(empty)empty.hidden=!!list.length}
+function renderInventory(){if(!inventory)return;const list=items.filter(x=>owned.includes(x.id));inventory.innerHTML=list.map(x=>card(x,true)).join('');const empty=root.querySelector('#yuInventoryEmpty');if(empty)empty.hidden=!!list.length;updateCount();renderUpgradeOptions()}
+function renderUpgradeOptions(){if(!source||!target)return;const prev=source.value;const list=items.filter(x=>owned.includes(x.id));source.innerHTML=list.length?list.map(x=>'<option value="'+x.id+'">'+esc(x.name)+' · '+x.rarity+'</option>').join(''):'<option value="">Нет предметов в коллекции</option>';if(list.some(x=>x.id===prev))source.value=prev;const targets=items.filter(x=>!owned.includes(x.id));target.innerHTML=targets.map(x=>'<option value="'+x.id+'">'+esc(x.name)+' · '+x.rarity+'</option>').join('');if(!targets.length)target.innerHTML='<option value="">Все предметы уже собраны</option>';if(go)go.disabled=!list.length||!targets.length}
+function setMultiplier(n){mult=n;const p=({2:50,3:33,5:20})[n];root.querySelectorAll('[data-mult]').forEach(b=>b.classList.toggle('active',Number(b.dataset.mult)===n));if(chanceText)chanceText.textContent=p+'%';if(chanceBar)chanceBar.style.width=p+'%'}
+function show(key){const names={home:['Обзор','Твоя игровая площадка YZITUP.'],profile:['Профиль игрока','Твой игровой профиль и статистика аккаунта YZITK.'],upgrade:['Апгрейд','Пробуй улучшить коллекцию в бесплатном демо-режиме.'],inventory:['Инвентарь','Твоя виртуальная коллекция предметов.'],market:['Каталог','Выбирай декоративные предметы для своей коллекции.']};Object.entries(pages).forEach(([k,el])=>{if(el)el.hidden=k!==key});const p=names[key]||names.home;if(title)title.textContent=p[0];if(desc)desc.textContent=p[1];nav.forEach(n=>{const on=n.dataset.yuPage===key;n.classList.toggle('active',on);n.setAttribute('aria-pressed',String(on))});if(key==='inventory')renderInventory();if(key==='market')renderCatalog();if(key==='upgrade'){renderUpgradeOptions();setMultiplier(mult)}if(key==='profile'&&window.YZITUPRenderProfile)window.YZITUPRenderProfile()}
+nav.forEach(n=>n.addEventListener('click',()=>show(n.dataset.yuPage)));
+root.querySelectorAll('[data-yu-action]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.yuAction)));
+catalog?.addEventListener('click',e=>{const b=e.target.closest('[data-yu-item]');if(!b)return;const id=b.dataset.yuItem;if(items.some(x=>x.id===id)&&!owned.includes(id)){owned.push(id);save();renderCatalog();renderInventory()}});
+inventory?.addEventListener('click',e=>{const b=e.target.closest('[data-yu-item]');if(!b)return;const id=b.dataset.yuItem;owned=owned.filter(x=>x!==id);save();renderInventory();renderCatalog()});
+search?.addEventListener('input',renderCatalog);sort?.addEventListener('change',renderCatalog);
+filterBox?.addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;filterBox.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));renderCatalog()});
+root.querySelectorAll('[data-mult]').forEach(b=>b.addEventListener('click',()=>setMultiplier(Number(b.dataset.mult))));
+go?.addEventListener('click',()=>{const from=items.find(x=>x.id===source.value),to=items.find(x=>x.id===target.value);if(!from||!to||!owned.includes(from.id)||owned.includes(to.id)){if(resultBox)resultBox.textContent='Выбери предмет из коллекции и новую цель.';return}go.disabled=true;if(resultBox)resultBox.textContent='Проверяем результат…';const won=Math.random()<1/mult;window.setTimeout(()=>{if(won){owned.push(to.id);save();if(resultBox)resultBox.innerHTML='<strong class="yu-result-win">УСПЕХ!</strong> Получен предмет: '+esc(to.name)+'. Исходный предмет остался в коллекции.'}else{if(resultBox)resultBox.innerHTML='<strong class="yu-result-neutral">НЕ ПОЛУЧИЛОСЬ</strong> В этот раз цель не открылась. Твой предмет сохранён.'}renderInventory();renderCatalog();renderUpgradeOptions();},650)});
+setMultiplier(2);renderInventory();renderCatalog();show('home');
 })();
