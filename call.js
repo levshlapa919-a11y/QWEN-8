@@ -246,9 +246,25 @@
   }
 
   function joinChannel(id, onSubscribed) {
-    call.chan = sbc().channel('call-' + id, { config: { broadcast: { self: false } } });
-    call.chan.on('broadcast', { event: 'sig' }, ({ payload }) => onSignal(payload)).subscribe(status => {
-      if (status === 'SUBSCRIBED' && onSubscribed) onSubscribed();
+    return new Promise((resolve, reject) => {
+      call.chan = sbc().channel('call-' + id, { config: { broadcast: { self: false } } });
+      let settled = false;
+      call.chan
+        .on('broadcast', { event: 'sig' }, ({ payload }) => onSignal(payload))
+        .subscribe(status => {
+          if (status === 'SUBSCRIBED') {
+            if (settled) return;
+            settled = true;
+            try {
+              if (onSubscribed) onSubscribed();
+              resolve();
+            } catch (e) { reject(e); }
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+            if (settled) return;
+            settled = true;
+            reject(new Error('Не удалось подключить канал звонка: ' + status));
+          }
+        });
     });
   }
 
@@ -274,7 +290,14 @@
     showUi({ name: peer.display_name || peer.username || 'Собеседник', avaHtml: avatarHTML(peer, 'l'), status: 'Звоним…', ringing: true, incoming: false });
     setActiveButtons(kind);
     makePC();
-    joinChannel(id);
+    try {
+      // Сначала полностью подключаем канал сигнализации, и только потом создаём
+      // запись звонка: иначе собеседник может ответить раньше подписки и ready потеряется.
+      await joinChannel(id);
+    } catch (e) {
+      endCall({ reason: 'Не удалось подготовить соединение звонка', db: null, silent: true });
+      return say(e.message || 'Не удалось подключить канал звонка', 'red');
+    }
     startRing('out');
     wakeLock();
 
@@ -335,7 +358,13 @@
     ui.classList.remove('ringing');
     setStatus('Соединяем…'); setActiveButtons(row.kind);
     makePC();
-    joinChannel(row.id, () => send({ t: 'ready' }));
+    try {
+      // Отправляем ready только после подтверждённой подписки на канал.
+      await joinChannel(row.id, () => send({ t: 'ready' }));
+    } catch (e) {
+      endCall({ reason: 'Не удалось подключиться к каналу звонка', db: 'ended' });
+      return say(e.message || 'Не удалось подключить канал звонка', 'red');
+    }
     wakeLock();
   }
   async function declineIncoming() {
