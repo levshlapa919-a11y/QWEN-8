@@ -38,24 +38,32 @@
  }
  function start(){
   const ov=$('#profileOverlay');if(!ov)return;
-  let queued=false;
+  // Wait only until the native profile markup exists, then disconnect permanently.
+  // A permanent subtree observer was repeatedly reacting to profile/editor DOM updates.
+  let applied=false;
+  const apply=()=>{
+   if(applied)return;
+   const panel=ov.querySelector('.modal');
+   if(!panel||!panel.querySelector('#yzgpOwnWrap .yzgp-own-card'))return false;
+   upgrade();
+   applied=true;
+   return true;
+  };
   const mo=new MutationObserver(()=>{
-   if(queued)return;
-   queued=true;
-   requestAnimationFrame(()=>{
-    queued=false;
-    // Disconnect while moving/reparenting profile controls: otherwise the observer
-    // sees its own DOM edits and can keep the page's main thread busy indefinitely.
-    mo.disconnect();
-    try{upgrade();}finally{mo.observe(ov,{childList:true,subtree:true});}
-   });
+   if(apply())mo.disconnect();
   });
-  mo.observe(ov,{childList:true,subtree:true});
-  mo.disconnect();
-  try{upgrade();}finally{mo.observe(ov,{childList:true,subtree:true});}
-  document.addEventListener('click',e=>{if(e.target.closest('#meCard'))setTimeout(()=>{
-   mo.disconnect();try{upgrade();}finally{mo.observe(ov,{childList:true,subtree:true});}
-  },120);});
+  if(!apply())mo.observe(ov,{childList:true,subtree:true});
+  document.addEventListener('click',e=>{
+   if(!e.target.closest('#meCard'))return;
+   applied=false;
+   setTimeout(()=>{
+    if(!apply()&&!mo) return;
+    if(!applied) {
+     mo.disconnect();
+     mo.observe(ov,{childList:true,subtree:true});
+    }
+   },120);
+  });
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
