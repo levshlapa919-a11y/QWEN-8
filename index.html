@@ -336,7 +336,7 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
 <link rel="stylesheet" href="glass-redesign.css?v=4">
 <link rel="stylesheet" href="yzitk-final.css?v=4">
 <link rel="stylesheet" href="black-edition.css?v=3">
-<link rel="stylesheet" href="yzitk-premium-pass.css?v=5">
+<link rel="stylesheet" href="yzitk-premium-pass.css?v=5">\n<link rel="stylesheet" href="yzitup.css?v=1">
 </head>
 <body data-theme="dark">
 <noscript><main style="font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 20px"><h1>YZITK MESENG</h1><p>Бесплатный мессенджер: личные чаты и группы, каналы, голосовые и видеозвонки, стикеры, игры, подарки и NFT.</p><p>Для работы нужен включённый JavaScript. Приложение для Android можно скачать на странице <a href="https://github.com/levshlapa919-a11y/QWEN-8/releases/tag/apk-latest">релизов</a>.</p></main></noscript>
@@ -399,7 +399,7 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>
       </button>
     </div>
-    <div class="search">
+    \n  <button type="button" id="yzitupLaunch" aria-label="Открыть YZITUP"><span class="yu-mark">YU</span><span class="yu-copy">YZITUP<small>игровая платформа</small></span><span aria-hidden="true">›</span></button>\n    <div class="search">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input class="inp" id="searchInput" placeholder="Поиск чатов и людей" autocomplete="off">
       <div class="search-results hidden" id="searchResults"></div>
@@ -452,7 +452,7 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
   </main>
 </div>
 
-<div class="overlay" id="profileOverlay">
+\n<div id="yzitupRoot" aria-hidden="true">\n  <div class="yu-shell">\n    <header class="yu-top"><div class="yu-brand">YZIT<span>UP</span></div><div class="yu-topnote">Игровая платформа · внутри YZITK</div><button class="yu-close" type="button" data-yu-close>Закрыть ✕</button></header>\n    <main class="yu-wrap">\n      <div class="yu-welcome"><div><div class="yu-eyebrow">WELCOME TO YZITUP</div><h1 id="yuPageTitle">Обзор</h1><p class="yu-muted" id="yuPageDesc">Твоя игровая площадка YZITUP.</p></div><div class="yu-avatar">YU</div></div>\n      <nav class="yu-bottomnav" aria-label="Разделы YZITUP"><button class="yu-nav active" data-yu-page="home" aria-pressed="true">Обзор</button><button class="yu-nav" data-yu-page="upgrade" aria-pressed="false">Апгрейд</button><button class="yu-nav" data-yu-page="inventory" aria-pressed="false">Инвентарь</button><button class="yu-nav" data-yu-page="market" aria-pressed="false">Каталог</button><button class="yu-nav" data-yu-page="profile" aria-pressed="false">Профиль</button></nav>\n      <section class="yu-stats"><div class="yu-card"><div class="yu-stat-label">Игровые очки</div><div class="yu-stat-value">1 000 <span style="font-size:11px">YU</span></div><div class="yu-stat-foot">Демо-баланс · не имеет денежной стоимости</div></div><div class="yu-card"><div class="yu-stat-label">Уровень</div><div class="yu-stat-value">1</div><div class="yu-stat-foot">Путь только начинается</div></div><div class="yu-card"><div class="yu-stat-label">Предметы</div><div class="yu-stat-value">0</div><div class="yu-stat-foot">Инвентарь пока пуст</div></div></section>\n      <div class="yu-main-grid"><section class="yu-card"><div class="yu-section-head"><h2>Быстрый доступ</h2><span class="yu-tag">BETA</span></div><div class="yu-actions"><button class="yu-action" data-yu-action="upgrade"><span class="yu-action-icon">↗</span><span><b>Апгрейд</b><small>Игровой режим</small></span></button><button class="yu-action" data-yu-action="inventory"><span class="yu-action-icon">▣</span><span><b>Инвентарь</b><small>Твои предметы</small></span></button><button class="yu-action" data-yu-action="market"><span class="yu-action-icon">⌕</span><span><b>Каталог</b><small>Скины и коллекции</small></span></button><button class="yu-action" data-yu-action="profile"><span class="yu-action-icon">◉</span><span><b>Профиль</b><small>Статистика игрока</small></span></button></div><div class="yu-coming">Сейчас готова основа и визуальная оболочка. Все разделы будут подключаться поэтапно. Баланс демонстрационный: пополнения, платежей и вывода средств нет.</div></section><aside class="yu-card"><div class="yu-section-head"><h2>Последние события</h2><span class="yu-tag">LIVE</span></div><div class="yu-side-list"><div class="yu-mini-row"><span class="yu-mini-icon">✦</span><span><b>Добро пожаловать в YZITUP</b><small>Аккаунт создан · только интерфейс</small></span></div><div class="yu-mini-row"><span class="yu-mini-icon">◇</span><span><b>Новые возможности скоро</b><small>Разработка по этапам</small></span></div><div class="yu-mini-row"><span class="yu-mini-icon">◎</span><span><b>Демо-режим</b><small>Без реальных денег</small></span></div></div></aside></div>\n    </main>\n  </div>\n</div>\n\n<div class="overlay" id="profileOverlay">
   <div class="modal">
     <div class="m-head"><div class="m-title">Мой профиль</div><button class="icon-btn x" data-close>✕</button></div>
     <div class="pf-ava">
@@ -1254,6 +1254,6 @@ d.innerHTML='<div style="font-size:42px">⚠️</div><div style="font-size:18px;
 
 <script src="collab-tools.js?v=1"></script>
 <script src="tic-tac-toe.js?v=3"></script>
-<script src="profile-world.js?v=1"></script>
+<script src="profile-world.js?v=1"></script>\n<script src="yzitup.js?v=1"></script>
 </body>
 </html>
