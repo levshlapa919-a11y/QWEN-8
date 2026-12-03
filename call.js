@@ -245,31 +245,65 @@
     } catch (e) { console.error('signal error', e); }
   }
 
-  function joinChannel(id, onSubscribed) {
-    return new Promise((resolve, reject) => {
-      call.chan = sbc().channel('call-' + id, { config: { broadcast: { self: false } } });
-      let settled = false;
-      call.chan
-        .on('broadcast', { event: 'sig' }, ({ payload }) => onSignal(payload))
-        .subscribe((status, err) => {
-          if (status === 'SUBSCRIBED') {
+  async function joinChannel(id, onSubscribed) {
+    const client = sbc();
+    if (!client) throw new Error('Supabase не инициализирован');
+    const topic = 'call-' + id;
+    let lastError = null;
+
+    // A transient WebSocket transport failure should not immediately kill the call.
+    // Retry with a fresh channel; remove each failed channel before creating another.
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      if (!call) throw new Error('Звонок отменён');
+      let channel = null;
+      let timer = null;
+      try {
+        channel = client.channel(topic, { config: { broadcast: { self: false } } });
+        call.chan = channel;
+        await new Promise((resolve, reject) => {
+          let settled = false;
+          const finish = (fn, value) => {
             if (settled) return;
             settled = true;
-            try {
-              if (onSubscribed) onSubscribed();
-              resolve();
-            } catch (e) { reject(e); }
-          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-            if (settled) return;
-            settled = true;
-            const detail = err && (err.message || err.reason || err.code)
-              ? [err.code, err.message || err.reason].filter(Boolean).join(': ')
-              : (err ? JSON.stringify(err) : 'сервер не передал подробности');
-            console.error('[YZITK call] Realtime channel failed', { status, detail, topic: 'call-' + id, socket: sbc() && sbc().realtime && sbc().realtime.connectionState });
-            reject(new Error('Канал звонка: ' + status + (detail ? ' — ' + detail : '')));
-          }
+            clearTimeout(timer);
+            fn(value);
+          };
+          timer = setTimeout(() => finish(reject, new Error('Тайм-аут подключения канала звонка')), 12000);
+          channel
+            .on('broadcast', { event: 'sig' }, ({ payload }) => {
+              if (call && call.chan === channel) onSignal(payload);
+            })
+            .subscribe((status, err) => {
+              if (status === 'SUBSCRIBED') {
+                try {
+                  if (onSubscribed) onSubscribed();
+                  finish(resolve);
+                } catch (e) { finish(reject, e); }
+              } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                const detail = err && (err.message || err.reason || err.code)
+                  ? [err.code, err.message || err.reason].filter(Boolean).join(': ')
+                  : (err ? JSON.stringify(err) : 'сервер не передал подробности');
+                finish(reject, new Error('Канал звонка: ' + status + (detail ? ' — ' + detail : '')));
+              }
+            });
         });
-    });
+        return;
+      } catch (e) {
+        lastError = e;
+        console.error('[YZITK call] Realtime subscribe attempt failed', {
+          attempt, topic, error: e && e.message,
+          socket: client.realtime && client.realtime.connectionState
+        });
+        if (channel) {
+          try { await client.removeChannel(channel); } catch (_) {}
+        }
+        if (call && call.chan === channel) call.chan = null;
+        if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    throw lastError || new Error('Не удалось подключить канал звонка');
   }
 
   function peerOf(chat) { return (chat.members || []).find(m => m.id !== me().id) || {}; }
