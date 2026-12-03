@@ -13,7 +13,7 @@
   };
   const RING_MS = 45000;
   let call = null;           // активный звонок
-  let rtChan = null, rtFor = null;
+  let rtChan = null, rtFor = null, rtReady = false, rtWaiters = [];
 
   const $q = s => document.querySelector(s);
   const T = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
@@ -181,7 +181,43 @@
   async function wakeLock() { try { if (navigator.wakeLock) call.wl = await navigator.wakeLock.request('screen'); } catch (_) {} }
 
   // ===== Соединение =====
-  function send(msg) { try { call.chan.send({ type: 'broadcast', event: 'sig', payload: msg }); } catch (_) {} }
+  function sendFor(callId, msg) {
+    if (!rtChan || !rtReady) return;
+    try {
+      const result = rtChan.send({
+        type: 'broadcast',
+        event: 'sig',
+        payload: { call_id: callId, signal: msg }
+      });
+      Promise.resolve(result).then(status => {
+        if (status && status !== 'ok' && status.status && status.status !== 'ok')
+          console.warn('[YZITK call] Signal delivery status:', status);
+      }).catch(error => console.warn('[YZITK call] Signal delivery failed:', error));
+    } catch (error) {
+      console.warn('[YZITK call] Signal send failed:', error);
+    }
+  }
+  function send(msg) { if (call) sendFor(call.id, msg); }
+
+  function waitForCallRealtime(timeout = 12000) {
+    ensureRealtime();
+    if (rtReady) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const waiter = { resolve, reject, timer: setTimeout(() => {
+        rtWaiters = rtWaiters.filter(x => x !== waiter);
+        reject(new Error('Не удалось подключить общий канал звонков. Проверьте соединение и повторите.'));
+      }, timeout) };
+      rtWaiters.push(waiter);
+    });
+  }
+  function settleRealtimeWaiters(error) {
+    const waiters = rtWaiters.splice(0);
+    waiters.forEach(w => {
+      clearTimeout(w.timer);
+      if (error) w.reject(error);
+      else w.resolve();
+    });
+  }
 
   function makePC() {
     const pc = new RTCPeerConnection(ICE);
@@ -331,7 +367,7 @@
     try {
       // Сначала полностью подключаем канал сигнализации, и только потом создаём
       // запись звонка: иначе собеседник может ответить раньше подписки и ready потеряется.
-      await joinChannel(id);
+      await waitForCallRealtime();
     } catch (e) {
       endCall({ reason: 'Не удалось подготовить соединение звонка', db: null, silent: true });
       return say(e.message || 'Не удалось подключить канал звонка', 'red');
@@ -398,7 +434,8 @@
     makePC();
     try {
       // Отправляем ready только после подтверждённой подписки на канал.
-      await joinChannel(row.id, () => send({ t: 'ready' }));
+      await waitForCallRealtime();
+      send({ t: 'ready' });
     } catch (e) {
       endCall({ reason: 'Не удалось подключиться к каналу звонка', db: 'ended' });
       return say(e.message || 'Не удалось подключить канал звонка', 'red');
@@ -420,7 +457,7 @@
     clearTimeout(c.timeoutT); clearTimeout(c.discT);
     stopRing();
     if (timerId) { clearInterval(timerId); timerId = null; }
-    if (o.notify !== false && c.chan) { try { c.chan.send({ type: 'broadcast', event: 'sig', payload: { t: 'hangup' } }); } catch (_) {} }
+    if (o.notify !== false) sendFor(c.id, { t: 'hangup' });
     if (o.db !== null && o.db !== undefined && sbc()) {
       const upd = { status: o.db, ended_at: new Date().toISOString() };
       let q = sbc().from('calls').update(upd).eq('id', c.id);
@@ -431,7 +468,7 @@
     try { c.screenTrack && c.screenTrack.stop(); } catch (_) {}
     try { c.localStream && c.localStream.getTracks().forEach(t => t.stop()); } catch (_) {}
     try { c.wl && c.wl.release(); } catch (_) {}
-    setTimeout(() => { try { c.chan && sbc().removeChannel(c.chan); } catch (_) {} }, 500);
+    // Shared golda-calls channel stays subscribed for the next call.
     if (!o.silent) { setStatus(o.reason || 'Звонок завершён'); ui.classList.remove('ringing'); setTimeout(() => { if (!call && !incoming) hideUi(); }, 1100); }
     else hideUi();
   }
@@ -541,10 +578,24 @@
     if (rtFor === m.id) return;
     if (rtChan) { try { sbc().removeChannel(rtChan); } catch (_) {} }
     rtFor = m.id;
-    rtChan = sbc().channel('golda-calls')
+    rtReady = false;
+    rtChan = sbc().channel('golda-calls', { config: { broadcast: { self: false, ack: true } } })
+      .on('broadcast', { event: 'sig' }, ({ payload }) => {
+        if (call && payload && payload.call_id === call.id && payload.signal)
+          onSignal(payload.signal);
+      })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'calls' }, e => onIncoming(e.new, 0))
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'calls' }, e => onCallRow(e.new))
-      .subscribe(s => { if (s === 'SUBSCRIBED') checkPending(); });
+      .subscribe(s => {
+        if (s === 'SUBSCRIBED') {
+          rtReady = true;
+          settleRealtimeWaiters();
+          checkPending();
+        } else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') {
+          rtReady = false;
+          settleRealtimeWaiters(new Error('Общий канал звонков: ' + s));
+        }
+      });
   }
   setInterval(ensureRealtime, 1000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkPending(); });
