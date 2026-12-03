@@ -75,9 +75,9 @@ test('кастомный профиль реально открывается и
       about: 'Тестовое описание',
       email: 'profile-test@example.invalid'
     };
-    document.querySelector('#profileOverlay').classList.add('open');
-    window.YZITKGlassProfile.paintOwn();
   });
+  await page.evaluate(() => window.YZITKGlassProfile.paintOwn());
+  await page.locator('#profileOverlay').evaluate(el => el.classList.add('open'));
 
   await expect(page.locator('#profileOverlay')).toHaveClass(/open/);
   await expect(page.locator('#yzgpOwnWrap .yzitk-profile-card')).toBeVisible();
@@ -107,9 +107,9 @@ test('кастомный профиль помещается на мобильн
       about: '',
       email: 'mobile-test@example.invalid'
     };
-    document.querySelector('#profileOverlay').classList.add('open');
-    window.YZITKGlassProfile.paintOwn();
   });
+  await page.evaluate(() => window.YZITKGlassProfile.paintOwn());
+  await page.locator('#profileOverlay').evaluate(el => el.classList.add('open'));
   await expect(page.locator('#yzgpOwnWrap .yzitk-profile-card')).toBeVisible();
   await page.screenshot({ path: `test-results/${test.info().project.name}-profile-mobile.png`, fullPage: true });
   const dimensions = await page.locator('#profileOverlay .modal').evaluate(el => ({
