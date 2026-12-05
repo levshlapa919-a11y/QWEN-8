@@ -7,7 +7,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const me = () => window.ME || null;
   const client = () => window.sb || null;
-  const groupChat = () => (window.CHATS || []).find(c => c.id === window.CURRENT && c.type === 'group');
+  const groupChat = () => (window.CHATS || []).find(c => c.id === window.CURRENT && (c.type === 'group' || c.type === 'direct'));
   const label = p => p && (p.display_name || p.username || 'Участник') || 'Участник';
   const ICE = { iceServers: [
     { urls: ['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478'] },
@@ -18,7 +18,7 @@
 
   const style = document.createElement('style');
   style.textContent = `
-  #yzgc{position:fixed;inset:0;z-index:12000;background:#101319;color:#f4f6fb;display:none;flex-direction:column;font:14px system-ui,sans-serif}
+   #callAudioBtn,#callVideoBtn{display:none!important} #yzgc{position:fixed;inset:0;z-index:12000;background:#101319;color:#f4f6fb;display:none;flex-direction:column;font:14px system-ui,sans-serif}
   #yzgc.open{display:flex}#yzgcTop{height:58px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid #ffffff18;background:#191e27}
   #yzgcTitle{font-weight:750;flex:1;min-width:0}#yzgcState{font-size:12px;color:#8da2b8}
   #yzgcBody{display:grid;grid-template-columns:minmax(0,1fr) 310px;min-height:0;flex:1}
@@ -86,7 +86,7 @@
 
   function syncListeners(){
     if(!me() || !client()) return;
-    (window.CHATS||[]).filter(c=>c.type==='group').slice(0,60).forEach(c=>channelFor(c.id));
+    (window.CHATS||[]).filter(c=>c.type==='group'||c.type==='direct').slice(0,60).forEach(c=>channelFor(c.id));
   }
   setInterval(syncListeners,2500);
 
@@ -176,14 +176,14 @@
   async function joinGroup(chatId,kind,host){
     if(active)return toast('Вы уже в звонке');
     const chat=(window.CHATS||[]).find(c=>c.id===chatId);
-    if(!chat || chat.type!=='group')return toast('Групповой чат не найден');
+    if(!chat || !['group','direct'].includes(chat.type))return toast('Чат не найден');
     const ch=channelFor(chatId);if(!ch)return toast('Supabase не подключён');
     invite=null;inviteBox.classList.remove('show');
     let media;
     try{media=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:kind==='video'?{facingMode:'user',width:{ideal:640},height:{ideal:480}}:false});}
     catch(e){return toast(e.name==='NotAllowedError'?'Разреши доступ к микрофону и камере':e.message||'Не удалось включить микрофон');}
     active={chatId,kind,host:!!host,channel:ch,peers:{},audioTrack:media.getAudioTracks()[0],videoTrack:media.getVideoTracks()[0]||null,media,screen:null};
-    $('#yzgcTitle').textContent=(chat.name||'Групповой чат')+' · звонок';
+    $('#yzgcTitle').textContent=(chat.name || (chat.members||[]).filter(p=>p.id!==me().id).map(label).join(', ') || 'Чат')+' · конференция';
     $('#yzgc').classList.add('open');status('Подключаем участников…');
     if(active.videoTrack){const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=media;v.style.cssText='position:absolute;right:10px;bottom:10px;width:120px;max-height:90px;object-fit:cover;border-radius:10px';$('#yzgcScreen').append(v);$('#yzgcScreenHint').textContent='Камера включена';}
     try{
@@ -236,7 +236,7 @@
   function injectButtons(){
     const dots=$('#dotsBtn');if(!dots||$('#yzgcAudioBtn'))return;
     const mk=(id,title,kind)=>{const b=document.createElement('button');b.id=id;b.className='icon-btn hide';b.title=title;b.type='button';b.textContent=kind==='audio'?'☎':'▣';b.onclick=()=>startGroup(kind);dots.parentNode.insertBefore(b,dots);};
-    mk('yzgcAudioBtn','Групповой аудиозвонок','audio');mk('yzgcVideoBtn','Групповой видеозвонок','video');
+    mk('yzgcAudioBtn','Аудиозвонок с общим чатом','audio');mk('yzgcVideoBtn','Видеозвонок с общим чатом','video');
   }
   setInterval(()=>{
     injectButtons();
