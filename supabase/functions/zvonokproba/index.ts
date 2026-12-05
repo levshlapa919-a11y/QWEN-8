@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
-const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? (() => { try { return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}").default ?? ""; } catch { return ""; } })();
 const BOT_TOKEN = Deno.env.get("ZVONOKPROBA_BOT_TOKEN") ?? "";
 const WEBHOOK_SECRET = Deno.env.get("ZVONOKPROBA_WEBHOOK_SECRET") ?? "";
 const SETUP_SECRET = Deno.env.get("ZVONOKPROBA_SETUP_SECRET") ?? "";
