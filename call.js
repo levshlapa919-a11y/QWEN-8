@@ -13,7 +13,7 @@
   };
   const RING_MS = 45000;
   let call = null;           // активный звонок
-  let rtChan = null, rtFor = null, rtReady = false, rtWaiters = [];
+  let rtChan = null, rtFor = null, rtReady = false, rtConnecting = false, rtRetryAt = 0, rtWaiters = [];
 
   const $q = s => document.querySelector(s);
   const T = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
@@ -571,29 +571,71 @@
   }
   function ensureRealtime() {
     const m = me();
-    if (!m || !sbc()) {
-      if (rtChan) { try { sbc().removeChannel(rtChan); } catch (_) {} rtChan = null; rtFor = null; }
+    const client = sbc();
+
+    if (!m || !client) {
+      const old = rtChan;
+      rtChan = null;
+      rtFor = null;
+      rtReady = false;
+      rtConnecting = false;
+      if (old && client) {
+        try { Promise.resolve(client.removeChannel(old)).catch(() => {}); } catch (_) {}
+      }
+      settleRealtimeWaiters(new Error('Нет активной сессии Supabase'));
       return;
     }
-    if (rtFor === m.id) return;
-    if (rtChan) { try { sbc().removeChannel(rtChan); } catch (_) {} }
-    rtFor = m.id;
+
+    // Не оставляем пользователя навсегда без звонков после первого CHANNEL_ERROR.
+    // Ранее rtFor оставался равен m.id, из-за чего повторная подписка не запускалась.
+    if (rtFor === m.id && rtChan && (rtReady || rtConnecting)) return;
+    if (Date.now() < rtRetryAt || rtConnecting) return;
+
+    const old = rtChan;
+    rtChan = null;
     rtReady = false;
-    rtChan = sbc().channel('golda-calls', { config: { broadcast: { self: false, ack: true } } })
+    rtConnecting = true;
+    rtFor = m.id;
+    if (old) {
+      try { Promise.resolve(client.removeChannel(old)).catch(() => {}); } catch (_) {}
+    }
+
+    const channel = client.channel('golda-calls', {
+      config: { broadcast: { self: false, ack: true } }
+    });
+    rtChan = channel;
+
+    channel
       .on('broadcast', { event: 'sig' }, ({ payload }) => {
-        if (call && payload && payload.call_id === call.id && payload.signal)
+        if (rtChan === channel && call && payload && payload.call_id === call.id && payload.signal)
           onSignal(payload.signal);
       })
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'calls' }, e => onIncoming(e.new, 0))
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'calls' }, e => onCallRow(e.new))
-      .subscribe(s => {
-        if (s === 'SUBSCRIBED') {
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'calls' }, e => {
+        if (rtChan === channel) onIncoming(e.new, 0);
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'calls' }, e => {
+        if (rtChan === channel) onCallRow(e.new);
+      })
+      .subscribe(status => {
+        // Ignore late callbacks from a channel that has already been replaced.
+        if (rtChan !== channel) return;
+
+        if (status === 'SUBSCRIBED') {
+          rtConnecting = false;
           rtReady = true;
+          rtRetryAt = 0;
           settleRealtimeWaiters();
           checkPending();
-        } else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') {
+          console.info('[YZITK call] Realtime connected');
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          console.warn('[YZITK call] Realtime channel lost:', status);
           rtReady = false;
-          settleRealtimeWaiters(new Error('Общий канал звонков: ' + s));
+          rtConnecting = false;
+          rtFor = null;
+          rtChan = null;
+          rtRetryAt = Date.now() + 1500;
+          // Keep active waiters alive; they can resolve after automatic reconnection.
+          try { Promise.resolve(client.removeChannel(channel)).catch(() => {}); } catch (_) {}
         }
       });
   }
