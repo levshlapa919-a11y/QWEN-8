@@ -79,7 +79,24 @@
       $('#yzgcJoin',inviteBox).onclick=()=>joinGroup(invite.chatId,invite.kind,false);
       $('#yzgcIgnore',inviteBox).onclick=()=>{invite=null;inviteBox.classList.remove('show');};
     });
-    ch.subscribe(s=>{if(s==='SUBSCRIBED')console.info('[YZITK group call] listening',chatId);});
+    ch.__yzReady = new Promise((resolve,reject)=>{
+      let settled=false;
+      const timer=setTimeout(()=>{
+        if(!settled){settled=true;reject(new Error('Тайм-аут подключения Realtime (12 секунд)'));}
+      },12000);
+      ch.subscribe((state,err)=>{
+        if(settled)return;
+        if(state==='SUBSCRIBED'){
+          settled=true;clearTimeout(timer);
+          console.info('[YZITK group call] listening',chatId);
+          resolve(ch);
+        }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
+          settled=true;clearTimeout(timer);
+          const detail=err&&(err.message||String(err));
+          reject(new Error('Realtime: '+state+(detail?' — '+detail:'')));
+        }
+      });
+    });
     channels.set(chatId,ch);
     return ch;
   }
@@ -179,6 +196,14 @@
     if(!chat || !['group','direct'].includes(chat.type))return toast('Чат не найден');
     const ch=channelFor(chatId);if(!ch)return toast('Supabase не подключён');
     invite=null;inviteBox.classList.remove('show');
+    status('Подключаем общий канал звонка…');
+    try{await ch.__yzReady;}catch(e){
+      console.error('[YZITK group call] channel subscribe failed',e);
+      channels.delete(chatId);
+      try{ch.unsubscribe();}catch(_){}
+      status('Ошибка подключения канала');
+      return toast('Не удалось подключить общий канал звонков: '+(e.message||e));
+    }
     let media;
     try{media=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:kind==='video'?{facingMode:'user',width:{ideal:640},height:{ideal:480}}:false});}
     catch(e){return toast(e.name==='NotAllowedError'?'Разреши доступ к микрофону и камере':e.message||'Не удалось включить микрофон');}
@@ -213,7 +238,7 @@
     $('#yzgc').classList.remove('open');$('#yzgcTiles').innerHTML='';$('#yzgcScreen').innerHTML='<div id="yzgcScreenHint">Демонстрация экрана появится здесь</div>';
     if(!silent)toast('Вы вышли из звонка');
   }
-  $('#yzgcClose').onclick=()=>$('#yzgc').classList.remove('open');
+  $('#yzgcClose').onclick=()=>leaveGroup(false);
   $('#yzgcLeave').onclick=()=>leaveGroup(false);
   $('#yzgcMic').onclick=()=>{if(!active)return;active.audioTrack.enabled=!active.audioTrack.enabled;$('#yzgcMic').textContent='Микрофон: '+(active.audioTrack.enabled?'вкл.':'выкл.');};
   $('#yzgcCam').onclick=()=>{if(!active)return;if(!active.videoTrack)return toast('Камера выключена при входе в звонок');active.videoTrack.enabled=!active.videoTrack.enabled;$('#yzgcCam').textContent='Камера: '+(active.videoTrack.enabled?'вкл.':'выкл.');};
