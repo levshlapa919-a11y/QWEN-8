@@ -346,6 +346,24 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
 </head>
 <body data-theme="dark">
 <noscript><main style="font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 20px"><h1>YZITK MESENG</h1><p>Бесплатный мессенджер: личные чаты и группы, каналы, голосовые и видеозвонки, стикеры, игры, подарки и NFT.</p><p>Для работы нужен включённый JavaScript. Приложение для Android можно скачать на странице <a href="https://github.com/levshlapa919-a11y/QWEN-8/releases/tag/apk-latest">релизов</a>.</p></main></noscript>
+<div class="overlay" id="profileOverlay">
+  <div class="modal">
+    <div class="m-head"><div class="m-title">Мой профиль</div><button class="icon-btn x" data-close>✕</button></div>
+    <div class="pf-ava">
+      <div class="ava-btn" id="pfAvaBtn" title="Загрузить аватар"><div id="pfAva"></div>
+        <div class="cam"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
+      </div>
+      <input type="file" id="pfAvaInput" accept="image/*" class="hidden">
+    </div>
+    <label class="lbl">Отображаемое имя</label><input class="inp" id="pfName" maxlength="30">
+    <label class="lbl">Юзернейм</label><input class="inp" id="pfUname" maxlength="20">
+    <label class="lbl">О себе</label><textarea class="inp" id="pfAbout" rows="3" maxlength="200" placeholder="Расскажи о себе…"></textarea>
+    <label class="lbl">Почта</label><input class="inp" id="pfEmail" disabled>
+    <button class="btn primary" id="pfSave">Сохранить</button>
+  </div>
+</div>
+
+
 <div id="seoText" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><h1>YZITK MESENG — мессенджер</h1><p>Личные чаты, группы и каналы, голосовые и видеозвонки, стикеры, игры (мины, монетка, кости, колесо), подарки и NFT. Работает в браузере и как приложение для Android.</p></div>
 <div class="bg-grid"></div><div class="orb o1"></div><div class="orb o2"></div>
 
@@ -546,24 +564,7 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
     </main>
   </div>
 </div>
-\n<div class="overlay" id="profileOverlay">
-  <div class="modal">
-    <div class="m-head"><div class="m-title">Мой профиль</div><button class="icon-btn x" data-close>✕</button></div>
-    <div class="pf-ava">
-      <div class="ava-btn" id="pfAvaBtn" title="Загрузить аватар"><div id="pfAva"></div>
-        <div class="cam"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
-      </div>
-      <input type="file" id="pfAvaInput" accept="image/*" class="hidden">
-    </div>
-    <label class="lbl">Отображаемое имя</label><input class="inp" id="pfName" maxlength="30">
-    <label class="lbl">Юзернейм</label><input class="inp" id="pfUname" maxlength="20">
-    <label class="lbl">О себе</label><textarea class="inp" id="pfAbout" rows="3" maxlength="200" placeholder="Расскажи о себе…"></textarea>
-    <label class="lbl">Почта</label><input class="inp" id="pfEmail" disabled>
-    <button class="btn primary" id="pfSave">Сохранить</button>
-  </div>
-</div>
-
-<div class="overlay" id="userOverlay">
+\n<div class="overlay" id="userOverlay">
   <div class="modal">
     <div class="m-head"><div class="m-title">Профиль</div><button class="icon-btn x" data-close>✕</button></div>
     <div class="prof-row">
