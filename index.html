@@ -399,6 +399,7 @@ body[data-theme="light"] .settings-row{background:rgba(0,0,0,.02)}
   <aside class="side">
     <div class="side-head">
       <div class="side-brand"><b>YZITK</b> Chats</div>
+      <button type="button" class="icon-btn" id="btnSettingsDesktop" aria-label="Настройки" title="Настройки">⚙</button>
       <button type="button" class="side-collapse" id="sideCollapse" aria-label="Свернуть меню" aria-expanded="true" title="Свернуть меню">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>
       </button>
@@ -834,7 +835,9 @@ $('#settingsInstall').onclick=async()=>{
     alert(isIOS?'Установка на iPhone:\n1. Нажми кнопку «Поделиться» в Safari\n2. Выбери «На экран Домой»':'Установка на Android:\n1. Нажми ⋮ в браузере\n2. Выбери «Установить приложение» или «Добавить на главный экран»');
   }
 };
-$('#btnSettings').onclick=()=>{$('#settingsEmail').textContent=ME?ME.email:'';$('#settingsOverlay').classList.add('open');};
+const openSettings=()=>{$('#settingsEmail').textContent=ME?ME.email:'';$('#settingsOverlay').classList.add('open');};
+$('#btnSettings').onclick=openSettings;
+$('#btnSettingsDesktop').onclick=openSettings;
 $('#settingsLogout').onclick=async()=>{$('#settingsOverlay').classList.remove('open');$('#btnLogout').click();};
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
