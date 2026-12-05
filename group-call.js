@@ -129,7 +129,7 @@
     entry.videoSender=vt.sender;
     if(active.videoTrack) vt.sender.replaceTrack(active.videoTrack).catch(()=>{});
     pc.ontrack=e=>{
-      if(e.track.kind==='video'){entry.video=true;stream.addTrack(e.track);renderRoster();}
+      if(e.track.kind==='video'){entry.video=true;stream.addTrack(e.track);const stage=$('#yzgcScreen');if(stage && !stage.querySelector('[data-stage-peer]')){stage.innerHTML='';const big=document.createElement('video');big.dataset.stagePeer=id;big.autoplay=true;big.playsInline=true;big.srcObject=stream;stage.append(big);big.play().catch(()=>{});}renderRoster();}
       else stream.addTrack(e.track);
       const tile=$('.yzgc-tile[data-peer="'+CSS.escape(id)+'"]');
       if(tile){let v=tile.querySelector('video');if(!v){v=document.createElement('video');v.autoplay=true;v.playsInline=true;tile.prepend(v);}v.srcObject=stream;v.play().catch(()=>{});}
@@ -141,7 +141,7 @@
     return entry;
   }
   async function signal(payload){
-    if(!active || !payload || payload.to!==me().id || payload.from===me().id)return;
+    if(!active || !payload || (payload.to!=='*' && payload.to!==me().id) || payload.from===me().id)return;
     const entry=createPeer(payload.from,false), pc=entry.pc, d=payload.data;
     try{
       if(d.t==='offer'){
@@ -152,6 +152,7 @@
       }else if(d.t==='answer'){await pc.setRemoteDescription(d.sdp);for(const c of entry.ice.splice(0))await pc.addIceCandidate(c).catch(()=>{});}
       else if(d.t==='ice'){if(pc.remoteDescription)await pc.addIceCandidate(d.c).catch(()=>{});else entry.ice.push(d.c);}
       else if(d.t==='kick'){leaveGroup(true);}
+      else if(d.t==='leave'){dropPeer(payload.from);}
       else if(d.t==='mute'){if(active.audioTrack)active.audioTrack.enabled=false;$('#yzgcMic').textContent='Микрофон: выкл.';toast('Учитель попросил выключить микрофон');}
       else if(d.t==='hand'){toast(peerName(payload.from)+' поднял руку');}
     }catch(e){console.warn('[YZITK group call] signal error',e);}
