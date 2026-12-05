@@ -98,6 +98,7 @@
     $('#yzgcCount').textContent='· '+(ids.length+1)+' участников';
     const self='<div class="yzgc-tile"><div class="yzgc-avatar">Вы</div><div class="yzgc-name">'+esc(label(me()))+'</div></div>';
     $('#yzgcTiles').innerHTML=self+ids.map(id=>'<div class="yzgc-tile" data-peer="'+esc(id)+'"><div class="yzgc-avatar">●</div><div class="yzgc-name">'+esc(peerName(id))+'</div></div>').join('');
+    if(active.host) $('#yzgcTiles').querySelectorAll('.yzgc-tile[data-peer]').forEach(tile=>{const id=tile.dataset.peer;const tools=document.createElement('div');tools.style.cssText='display:flex;gap:5px';tools.innerHTML='<button class="yzgc-btn" data-peer-action="mute" data-peer-id="'+esc(id)+'">Микрофон</button><button class="yzgc-btn danger" data-peer-action="kick" data-peer-id="'+esc(id)+'">Убрать</button>';tile.append(tools);});
     Object.entries(active.peers).forEach(([id,p])=>{
       const tile=$('.yzgc-tile[data-peer="'+CSS.escape(id)+'"]');
       if(tile && p.video && !tile.querySelector('video')){const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.srcObject=p.stream;tile.prepend(v);}
@@ -231,6 +232,7 @@
   };
   $('#yzgcHand').onclick=()=>{if(!active)return;send(active.channel,'signal',{to:'*',from:me().id,data:{t:'hand'}});toast('Рука поднята');};
   $('#yzgcComposer').onsubmit=e=>{e.preventDefault();sendMessage($('#yzgcInput').value);};
+  $('#yzgcTiles').addEventListener('click',e=>{const b=e.target.closest('[data-peer-action]');if(!b||!active||!active.host)return;const id=b.dataset.peerId;send(active.channel,'signal',{to:id,from:me().id,data:{t:b.dataset.peerAction}});if(b.dataset.peerAction==='kick')setTimeout(()=>dropPeer(id),250);});
   function injectButtons(){
     const dots=$('#dotsBtn');if(!dots||$('#yzgcAudioBtn'))return;
     const mk=(id,title,kind)=>{const b=document.createElement('button');b.id=id;b.className='icon-btn hide';b.title=title;b.type='button';b.textContent=kind==='audio'?'☎':'▣';b.onclick=()=>startGroup(kind);dots.parentNode.insertBefore(b,dots);};
