@@ -67,6 +67,10 @@
     if(channels.has(chatId)) return channels.get(chatId);
     const c = client(); if(!c) return null;
     const ch = c.channel('yz-group-call-'+chatId,{config:{broadcast:{self:false,ack:true},presence:{key:me().id}}});
+    ch.on('broadcast',{event:'signal'},({payload})=>signal(payload));
+    ch.on('presence',{event:'sync'},onPresence);
+    ch.on('presence',{event:'join'},onPresence);
+    ch.on('presence',{event:'leave'},onPresence);
     ch.on('broadcast',{event:'invite'},({payload})=>{
       if(!payload || payload.host_id===me().id || active || invite) return;
       invite={chatId,hostId:payload.host_id,hostName:payload.host_name||'Учитель',kind:payload.kind||'audio'};
@@ -182,10 +186,6 @@
     $('#yzgcTitle').textContent=(chat.name||'Групповой чат')+' · звонок';
     $('#yzgc').classList.add('open');status('Подключаем участников…');
     if(active.videoTrack){const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=media;v.style.cssText='position:absolute;right:10px;bottom:10px;width:120px;max-height:90px;object-fit:cover;border-radius:10px';$('#yzgcScreen').append(v);$('#yzgcScreenHint').textContent='Камера включена';}
-    ch.on('broadcast',{event:'signal'},({payload})=>signal(payload));
-    ch.on('presence',{event:'sync'},onPresence);
-    ch.on('presence',{event:'join'},onPresence);
-    ch.on('presence',{event:'leave'},onPresence);
     try{
       await ch.track({user_id:me().id,name:label(me()),joined_at:Date.now(),host:!!host});
       status('На связи');
