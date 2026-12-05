@@ -2,8 +2,9 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
-const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
+const BOT_TOKEN = Deno.env.get("ZVONOKPROBA_BOT_TOKEN") ?? "";
+const WEBHOOK_SECRET = Deno.env.get("ZVONOKPROBA_WEBHOOK_SECRET") ?? "";
+const SETUP_SECRET = Deno.env.get("ZVONOKPROBA_SETUP_SECRET") ?? "";
 
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8" } });
@@ -98,7 +99,14 @@ async function handleTelegram(req: Request): Promise<Response> {
 Deno.serve(async (req: Request) => {
   const url = new URL(req.url);
   if (req.method === "GET" && url.pathname.endsWith("/health"))
-    return json({ ok: true, service: "yzitk-call-check", configured: !!BOT_TOKEN && !!WEBHOOK_SECRET });
+    return json({ ok: true, service: "yzitk-call-check", configured: !!BOT_TOKEN && !!WEBHOOK_SECRET && !!SETUP_SECRET });
+  if (req.method === "GET" && url.pathname.endsWith("/setup")) {
+    if (!SETUP_SECRET || url.searchParams.get("secret") !== SETUP_SECRET) return json({ error: "unauthorized" }, 401);
+    if (!BOT_TOKEN || !WEBHOOK_SECRET) return json({ error: "bot_secrets_missing" }, 503);
+    const webhookUrl = SUPABASE_URL + "/functions/v1/zvonokproba";
+    await telegram("setWebhook", { url: webhookUrl, secret_token: WEBHOOK_SECRET, allowed_updates: ["message"] });
+    return json({ ok: true, webhook: "registered" });
+  }
   if (req.method === "POST") {
     try { return await handleTelegram(req); }
     catch (error) { console.error("[zvonokproba]", error); return json({ ok: false }, 200); }
